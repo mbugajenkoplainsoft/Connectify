@@ -12,9 +12,13 @@
 | ---------- | ----- | ----------- | ------- | --- | -------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- |
 | 04.02.2026 | 1.1   | 10:00-12:20 | 2h20min | LBS | Ideenfindung, Analyse, Projekthandbuch Bearbeitung |          | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement"), Eduvidual Kurs Vorlagen |
 | 05.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |          | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement"), Eduvidual Kurs Vorlagen |
+| 06.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |          | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement"), Eduvidual Kurs Vorlagen |
 
 ### [Miriam]
 
 | Datum      | AP NR | Zeitraum    | Aufwand | Ort | Tätigkeit                                          | Probleme | Quellen                                                                                        |
 | ---------- | ----- | ----------- | ------- | --- | -------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
 | 04.02.2026 | 1.1   | 10:00-12:20 | 2h20min | LBS | Ideenfindung, Analyse, Projekthandbuch Bearbeitung |          | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement") Eduvidual Kurs Vorlagen |
+| 05.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | UI Konzepierung und Ideensammlung    |          | [Nothing Phone Fonts]("https://fontsinuse.com/uses/59510/nothing-phone") |
+| 06.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | UI Konzepierung und Ideensammlung     |          | [Consumer Aesthetics Research Institute]("https://www.are.na/consumer-aesthetics-research-institute/channels"), [Fonts]("https://dumps.tadiphone.dev/dumps/nothing/pong/-/tree/qssi-user-15-AQ3A.240912.001-2410281925-release-keys/system/system/fonts")|
+| 06.02.2026 | 1.1   | 14:40-15:30 | 50min | LBS | UI Konzepierung, Ideensammlung, WorkFlow Konzept    |          | [Nothing Phone Fonts]("https://fontsinuse.com/uses/59510/nothing-phone") |
