@@ -15,6 +15,7 @@
 | 06.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |          | Eduvidual Kurs Vorlagen                                                                         |
 | 06.02.2026 | 1.1   | 14:40-15:30 | 50min   | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |          | Eduvidual Kurs                                                                                  |
 | 09.02.2026 | 1.1   | 10:50-12:20 | 1h30min | LBS | Arbeitspaketspezifikation ausarbeiten              |          | Eduvidual Kurs Vorlagen                                                                         |
+| 10.02.2026 | 1.1   | 07:30-10:45 | 3h15min | LBS | Arbeitspaketspezifikation fertigstellen            |          | Eduvidual Kurs Vorlagen                                                                         |
 
 ### [Miriam]
 
