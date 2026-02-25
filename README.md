@@ -8,17 +8,18 @@
 
 ### [Petronella]
 
-| Datum      | AP NR | Zeitraum    | Aufwand | Ort | Tätigkeit                                          | Probleme       | Quellen                                                                                         |
-| ---------- | ----- | ----------- | ------- | --- | -------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| 04.02.2026 | 1.1   | 10:00-12:20 | 2h20min | LBS | Ideenfindung, Analyse, Projekthandbuch Bearbeitung |                | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement"), Eduvidual Kurs Vorlagen |
-| 05.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs Vorlagen                                                                         |
-| 06.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs Vorlagen                                                                         |
-| 06.02.2026 | 1.1   | 14:40-15:30 | 50min   | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs                                                                                  |
-| 09.02.2026 | 1.1   | 10:50-12:20 | 1h30min | LBS | Arbeitspaketspezifikation ausarbeiten              |                | Eduvidual Kurs Vorlagen                                                                         |
-| 10.02.2026 | 1.1   | 07:30-10:45 | 3h15min | LBS | Arbeitspaketspezifikation fertigstellen            |                | Eduvidual Kurs Vorlagen                                                                         |
-| 11.02.2026 | 1.1   | 10:00-12:20 | 2h20min | LBS | Arbeitspaketspezifikation & PSP ergänzen           | Doku vergessen | Eduvidual Kurs Vorlagen                                                                         |
-| 12.02.2026 | 1.1   | 07:30-11:05 | 3h15min | LBS | Ganttchart anpassen                                |                | Eduvidual Kurs Vorlagen                                                                         |
-| 13.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | Funktionsanforderungen konkretisieren              |                | Eduvidual Kurs Vorlagen                                                                         |
+| Datum      | AP NR | Zeitraum      | Aufwand | Ort | Tätigkeit                                          | Probleme       | Quellen                                                                                         |
+| ---------- | ----- | ------------- | ------- | --- | -------------------------------------------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| 04.02.2026 | 1.1   | 10:00-12:20   | 2h20min | LBS | Ideenfindung, Analyse, Projekthandbuch Bearbeitung |                | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement"), Eduvidual Kurs Vorlagen |
+| 05.02.2026 | 1.1   | 07:30-11:05   | 3h35min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs Vorlagen                                                                         |
+| 06.02.2026 | 1.1   | 10:15-12:50   | 2h45min | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs Vorlagen                                                                         |
+| 06.02.2026 | 1.1   | 14:40-15:30   | 50min   | LBS | Projekthandbuch/Projektstrukturplan Bearbeitung    |                | Eduvidual Kurs                                                                                  |
+| 09.02.2026 | 1.1   | 10:50-12:20   | 1h30min | LBS | Arbeitspaketspezifikation ausarbeiten              |                | Eduvidual Kurs Vorlagen                                                                         |
+| 10.02.2026 | 1.1   | 07:30-10:45   | 3h15min | LBS | Arbeitspaketspezifikation fertigstellen            |                | Eduvidual Kurs Vorlagen                                                                         |
+| 11.02.2026 | 1.1   | 10:00-12:20   | 2h20min | LBS | Arbeitspaketspezifikation & PSP ergänzen           | Doku vergessen | Eduvidual Kurs Vorlagen                                                                         |
+| 12.02.2026 | 1.1   | 07:30-11:05   | 3h15min | LBS | Ganttchart anpassen                                |                | Eduvidual Kurs Vorlagen                                                                         |
+| 13.02.2026 | 1.1   | 10:15-12:50   | 2h45min | LBS | Funktionsanforderungen konkretisieren              |                | Eduvidual Kurs Vorlagen                                                                         |
+| 24.02.2026 | 1.3.2 | 07:30 - 10:00 | 2h30min | LBS | Datenbank- und Datenmodell konkretisieren          |                | Eduvidual Kurs Vorlagen                                                                         |
 
 ### [Miriam]
 
