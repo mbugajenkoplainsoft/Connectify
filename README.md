@@ -31,3 +31,8 @@
 | 06.02.2026 | 1.1   | 14:40-15:30 | 50min | LBS | UI Konzepierung, Ideensammlung, WorkFlow Konzept    |          | [Nothing Phone Fonts]("https://fontsinuse.com/uses/59510/nothing-phone") |
 | 09.02.2026 | 1.1   | 10:50-12:20 | 1h30min | LBS | WorkFlow Konzept    |          | |
 | 12.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | WorkFlow Konzept Finalisierung, UI Konzept PPT Finalisierung, Laravel + Vite + Tailwind Init Test    |          |[Laravel Init Documentation]("https://laravel.com/docs/12.x/installation"),[Vite Init Documentation]("https://laravel.com/docs/12.x/vite"),[Tailwind Install Documentation]("https://tailwindcss.com/docs/installation/framework-guides/laravel/vite")|
+| 24.02.2026 | 1.3.2   | 07:30-11:05 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 24.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 14:55-16:25 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
