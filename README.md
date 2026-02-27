@@ -36,3 +36,12 @@
 | 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
 | 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
 | 25.02.2026 | 1.3.2   | 14:55-16:25 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 26.02.2026 | 1.3.5   | 07:30-11:05 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API in einer Testumgebung Testen|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+| 26.02.2026 | 1.3.5   | 13:50-15:30 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API in einer Testumgebung Testen|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+| 27.02.2026 | 1.3.5   | 10:15-12:50 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API Interaktionen Erfolgreich|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+
+### [Erstinstalation]
+
+- zuerst -> Terminal: composer setup
+- STRG + SHIFT + P -> Run Task -> Start all Services
+
