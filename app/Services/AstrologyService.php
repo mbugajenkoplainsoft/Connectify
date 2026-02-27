@@ -1,0 +1,292 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use RuntimeException;
+
+class AstrologyService
+{
+    // Fixed: Removed trailing spaces from URL
+    protected string $baseUrl = 'https://api.starluck.io';
+    
+    protected int $timeout = 30;
+    protected int $cacheTtl = 3600; // 1 hour
+
+    /**
+     * Get birth chart data from the astrology API
+     *
+     * @param array $data Must contain: birthdate, birthtime, birthplace, timezone (optional)
+     * @return array Normalized chart data
+     * @throws RuntimeException if API call fails
+     */
+    public function getBirthChart(array $data): array
+    {
+        // Validate required fields
+        $required = ['birthdate', 'birthtime', 'birthplace'];
+        foreach ($required as $field) {
+            if (empty($data[$field])) {
+                throw new RuntimeException("Missing required field: {$field}");
+            }
+        }
+
+        // Create cache key from validated input
+        $cacheKey = 'birthchart_' . md5(serialize([
+            'date' => $data['birthdate'],
+            'time' => $data['birthtime'],
+            'place' => $data['birthplace'],
+            'tz' => $data['timezone'] ?? 'UTC',
+        ]));
+        
+        return Cache::remember($cacheKey, $this->cacheTtl, function () use ($data) {
+            // Transform user input to API format
+            $apiData = $this->transformToApiFormat($data);
+            return $this->fetchFromApi($apiData, $data['birthplace']);
+        });
+    }
+
+    /**
+     * Transform user-friendly input (birthdate, birthtime, birthplace) 
+     * into API format (datetime_local, location as lat/lon)
+     */
+    private function transformToApiFormat(array $data): array
+    {
+        // Combine date and time into ISO format: YYYY-MM-DD HH:MM
+        $datetime_local = $data['birthdate'] . ' ' . substr($data['birthtime'], 0, 5);
+        
+        // Geocode the birthplace to get lat/lon
+        $geoData = $this->geocodeLocation($data['birthplace']);
+        
+        if (!$geoData) {
+            throw new RuntimeException("Could not geocode birth place: {$data['birthplace']}");
+        }
+
+        return [
+            'datetime_local' => $datetime_local,
+            'timezone' => $data['timezone'] ?? 'UTC',
+            'location' => [
+                'lat' => $geoData['latitude'],
+                'lon' => $geoData['longitude'],
+                'elevation_m' => 0,
+            ],
+            'house_system' => 'PLACIDUS', // More accurate than WHOLE for most locations
+        ];
+    }
+
+    /**
+     * Internal method to fetch from API with proper error handling
+     */
+    protected function fetchFromApi(array $data, string $birthplace = null): array
+    {
+        $endpoint = config('services.api.endpoint') ?? $this->baseUrl;
+        $token = config('services.api.token');
+
+        if (empty($endpoint)) {
+            Log::error('AstrologyService: API endpoint is not configured');
+            throw new \RuntimeException('API endpoint not configured');
+        }
+
+        // Ensure we call the natal endpoint when a base API URL is provided
+        if (!str_ends_with($endpoint, '/natal')) {
+            $endpoint = rtrim($endpoint, '/') . '/natal';
+        }
+
+        $request = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])
+        ->withOptions([
+            'verify' => config('app.env') === 'production',
+        ])
+        ->timeout($this->timeout);
+
+        if (!empty($token)) {
+            $request = $request->withHeaders(['Authorization' => 'Bearer ' . $token]);
+        }
+
+        Log::info('AstrologyService: POSTing to endpoint', ['endpoint' => $endpoint, 'data' => $data]);
+        $response = $request->post($endpoint, $data);
+
+        if ($response->failed()) {
+            Log::error('API request failed', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'endpoint' => $endpoint,
+                'data' => $data,
+            ]);
+            
+            throw new \RuntimeException('Failed to fetch data from external API');
+        }
+
+        $apiResponse = $response->json() ?? [];
+        
+        // Normalize the API response to a consistent structure for views
+        return $this->normalizeApiResponse($apiResponse, $birthplace);
+    }
+
+    /**
+     * Normalize API response to ensure consistent structure for views
+     */
+    protected function normalizeApiResponse(array $raw, string $birthplace = null): array
+    {
+        return [
+            // Core chart data
+            'planets' => $this->extractPlanets($raw),
+            'houses' => $this->extractHouses($raw),
+            'aspects' => $this->extractAspects($raw),
+            
+            // Chart metadata
+            'chart_info' => [
+                'location' => $birthplace ?? $raw['location'] ?? $raw['birth_place'] ?? null,
+                'coordinates' => $raw['coordinates'] ?? null,
+                'datetime_utc' => $raw['datetime_utc'] ?? null,
+                'timezone' => $raw['timezone'] ?? 'UTC',
+                'julian_day' => $raw['julian_day'] ?? null,
+                'sidereal_time' => $raw['sidereal_time'] ?? null,
+            ],
+            
+            // Raw data for debugging/extensibility
+            '_raw' => $raw,
+        ];
+    }
+
+    protected function extractPlanets(array $raw): array
+    {
+        $planets = $raw['planets'] ?? $raw['bodies'] ?? $raw['positions'] ?? [];
+        
+        // Starluck API returns planets as Dict[str, PlanetPosition]
+        // where each planet has: lon, sign, deg, house, retro
+        $normalized = [];
+        foreach ($planets as $name => $planet) {
+            // Handle both string keys (planet names) and numeric keys (indices)
+            $planetName = is_string($name) ? $name : ($planet['name'] ?? $planet['planet'] ?? "Object $name");
+            
+            $normalized[] = [
+                'name' => $planetName,
+                'sign' => $planet['sign'] ?? '-',
+                'degree' => is_numeric($planet['deg'] ?? $planet['degree'] ?? null)
+                    ? round((float)($planet['deg'] ?? $planet['degree']), 2)
+                    : ($planet['deg'] ?? $planet['degree'] ?? null),
+                'house' => $planet['house'] ?? null,
+                'retrograde' => $planet['retro'] ?? $planet['is_retrograde'] ?? false,
+                'longitude' => is_numeric($planet['lon'] ?? $planet['longitude'] ?? null)
+                    ? round((float)($planet['lon'] ?? $planet['longitude']), 2)
+                    : null,
+            ];
+        }
+        return $normalized;
+    }
+
+    protected function extractHouses(array $raw): array
+    {
+        $houses = $raw['houses'] ?? $raw['cusps'] ?? [];
+        
+        // Return as associative array: house_number => {sign, degree, cusp}
+        // Handle both simple list of floats (from Starluck API) and complex objects
+        $normalized = [];
+        
+        foreach ($houses as $index => $house) {
+            $houseNum = (int)$index + 1; // Houses are 0-indexed, convert to 1-12
+            
+            // If house is a simple float (cusp in degrees ecliptic longitude)
+            if (is_numeric($house)) {
+                $cusp = (float)$house;
+                // Normalize to 0-360 range
+                $normalized_cusp = fmod($cusp, 360);
+                if ($normalized_cusp < 0) $normalized_cusp += 360;
+                
+                // Calculate degree within sign (0-30°)
+                $degree_in_sign = fmod($normalized_cusp, 30);
+                
+                $normalized[$houseNum] = [
+                    'sign' => $this->degreesToSign($normalized_cusp),
+                    'degree' => round($degree_in_sign, 2), // Degree within sign (0-30°)
+                    'cusp' => round($normalized_cusp, 2),
+                ];
+            } 
+            // If house is an object/array with properties
+            elseif (is_array($house)) {
+                $cusp = $house['cusp'] ?? $house['longitude'] ?? $house['degree'] ?? 0;
+                $normalized_cusp = fmod((float)$cusp, 360);
+                if ($normalized_cusp < 0) $normalized_cusp += 360;
+                
+                $normalized[$houseNum] = [
+                    'sign' => $house['sign'] ?? $house['zodiac'] ?? $this->degreesToSign($normalized_cusp),
+                    'degree' => is_numeric($house['degree'] ?? null) 
+                        ? round((float)$house['degree'], 2) 
+                        : round(fmod($normalized_cusp, 30), 2),
+                    'cusp' => is_numeric($cusp) ? round($normalized_cusp, 2) : null,
+                ];
+            }
+        }
+        return $normalized;
+    }
+
+    /**
+     * Convert ecliptic longitude (0-360) to zodiac sign name
+     */
+    private function degreesToSign(float $degrees): string
+    {
+        $signs = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 
+                  'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+        $normalized = fmod($degrees, 360);
+        if ($normalized < 0) $normalized += 360;
+        $signIndex = (int)($normalized / 30);
+        return $signs[$signIndex] ?? '-';
+    }
+
+    protected function extractAspects(array $raw): array
+    {
+        $aspects = $raw['aspects'] ?? $raw['major_aspects'] ?? [];
+        
+        // Starluck API returns aspects with: p1, p2, aspect, glyph, orb, off
+        return array_map(function($aspect) {
+            return [
+                'planet1' => $aspect['p1'] ?? $aspect['planet1'] ?? $aspect['body1'] ?? '-',
+                'planet2' => $aspect['p2'] ?? $aspect['planet2'] ?? $aspect['body2'] ?? '-',
+                'type' => $aspect['aspect'] ?? $aspect['type'] ?? '-',
+                'glyph' => $aspect['glyph'] ?? $aspect['symbol'] ?? '',
+                'orb' => is_numeric($aspect['orb'] ?? null) 
+                    ? round((float)$aspect['orb'], 2) 
+                    : ($aspect['orb'] ?? null),
+                'applying' => $aspect['applying'] ?? ($aspect['off'] ?? null),
+            ];
+        }, is_array($aspects) ? $aspects : []);
+    }
+
+    /**
+     * Optional: Geocode location to coordinates if API requires them
+     * Uses Nominatim (OpenStreetMap) as free fallback
+     */
+    public function geocodeLocation(string $location): ?array
+    {
+        $cacheKey = 'geocode_' . md5($location);
+        
+        return Cache::remember($cacheKey, 86400, function () use ($location) {
+            try {
+                $response = Http::timeout(10)
+                    ->withUserAgent(config('app.name', 'StarluckApp'))
+                    ->get('https://nominatim.openstreetmap.org/search', [
+                        'q' => $location,
+                        'format' => 'json',
+                        'limit' => 1,
+                        'addressdetails' => 0,
+                    ]);
+
+                if ($response->successful() && !empty($response->json()[0])) {
+                    $result = $response->json()[0];
+                    return [
+                        'latitude' => (float)$result['lat'],
+                        'longitude' => (float)$result['lon'],
+                        'display_name' => $result['display_name'] ?? $location,
+                    ];
+                }
+                return null;
+            } catch (\Exception $e) {
+                Log::warning('Geocoding failed', ['location' => $location, 'error' => $e->getMessage()]);
+                return null;
+            }
+        });
+    }
+}
