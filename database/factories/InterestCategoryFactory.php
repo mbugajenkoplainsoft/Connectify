@@ -5,9 +5,9 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Horoscope_type>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\InterestCategory>
  */
-class Horoscope_typeFactory extends Factory
+class InterestCategoryFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -17,7 +17,8 @@ class Horoscope_typeFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'name' => $this->faker->name(),
+            'definition' => $this->faker->sentence(3),
         ];
     }
 }

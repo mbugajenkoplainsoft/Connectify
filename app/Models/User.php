@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Model;
  * @property Carbon|null $deactivated_at
  * @property Carbon|null $updated_at
  * 
- * @property Collection|Match[] $matches
+ * @property Collection|Matching[] $matchings
  * @property Collection|Profile[] $profiles
  * @property Collection|SettingsUser[] $settings_users
  *
@@ -55,9 +55,9 @@ class User extends Model
 		'deactivated_at'
 	];
 
-	public function matches()
+	public function matchings()
 	{
-		return $this->hasMany(Match::class, 'user_id_2');
+		return $this->hasMany(Matching::class, 'user_id_2');
 	}
 
 	public function profiles()

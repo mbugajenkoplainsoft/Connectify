@@ -5,9 +5,9 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Settings_accessibility>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Interest_categorie>
  */
-class Settings_accessibilityFactory extends Factory
+class Interest_categorieFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -17,7 +17,7 @@ class Settings_accessibilityFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+
         ];
     }
 }

@@ -5,9 +5,9 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Interest_tag>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Settings_preference>
  */
-class Interest_tagFactory extends Factory
+class Settings_preferenceFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -17,7 +17,9 @@ class Interest_tagFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'name' => null,
+            'definition' => null,
+            'toggle' => null,
         ];
     }
 }

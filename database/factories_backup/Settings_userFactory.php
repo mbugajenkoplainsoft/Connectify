@@ -17,7 +17,11 @@ class Settings_userFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'user_id' => $this->faker->numberBetween(1, 100),
+            'profile_transparency_id' => $this->faker->numberBetween(1, 100),
+            'accessibility_id' => $this->faker->numberBetween(1, 100),
+            'data_privacy_id' => $this->faker->numberBetween(1, 100),
+            'preferences_id' => $this->faker->numberBetween(1, 100),
         ];
     }
 }

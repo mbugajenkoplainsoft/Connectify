@@ -5,9 +5,9 @@ namespace Database\Factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Interest_categorie>
+ * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Settings_profile_transparency>
  */
-class Interest_categorieFactory extends Factory
+class Settings_profile_transparencyFactory extends Factory
 {
     /**
      * Define the model's default state.
@@ -17,7 +17,9 @@ class Interest_categorieFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'name' => null,
+            'definition' => null,
+            'toggle' => null,
         ];
     }
 }

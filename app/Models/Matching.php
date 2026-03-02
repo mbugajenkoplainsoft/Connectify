@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Class Match
+ * Class Matching
  * 
  * @property int $id
  * @property int $user_id_1
@@ -26,9 +26,9 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @package App\Models
  */
-class Match extends Model
+class Matching extends Model
 {
-	protected $table = 'matches';
+	protected $table = 'matching';
 
 	protected $casts = [
 		'user_id_1' => 'int',

@@ -17,7 +17,17 @@ class ProfileFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'user_id' => $this->faker->numberBetween(1, 10),
+            'username' => $this->faker->userName(),
+            'display_name' => $this->faker->name(),
+            'biography' => $this->faker->sentence(3),
+            'birthdate' => $this->faker->dateTime()->format('Y-m-d H:i:s'),
+            'gender' => null,
+            'pronouns' => $this->faker->sentence(3),
+            'location' => $this->faker->sentence(3),
+            'mbti_id' => $this->faker->numberBetween(1, 10),
+            'horoscope_id' => $this->faker->numberBetween(1, 10),
+            'interests_user_id' => $this->faker->numberBetween(1, 10),
         ];
     }
 }

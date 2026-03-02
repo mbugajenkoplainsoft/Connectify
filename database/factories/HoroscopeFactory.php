@@ -17,7 +17,8 @@ class HoroscopeFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'hs_id' => $this->faker->numberBetween(1, 10),
+            'ht_id' => $this->faker->numberBetween(1, 10),
         ];
     }
 }

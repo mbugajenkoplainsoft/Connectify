@@ -17,7 +17,7 @@ class MbtiFactory extends Factory
     public function definition(): array
     {
         return [
-            // Add your fake data here
+            'type' => $this->faker->sentence(3),
         ];
     }
 }
