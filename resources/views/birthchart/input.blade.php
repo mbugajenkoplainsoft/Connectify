@@ -1,28 +1,32 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8 bg-y2k-gradient">
-    <div class="max-w-2xl mx-auto">
-        <div class="text-center mb-10">
-            <h1 class="text-4xl font-header text-y2k">✨ Your Birth Chart</h1>
-            <p class="mt-2 font-sans text-y2k-pink">Enter your birth details to unlock your cosmic blueprint</p>
+<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+    <!-- Animated Background Canvas -->
+    <canvas id="animated-bg"></canvas>
+    
+    <div class="max-w-2xl mx-auto relative z-10">
+        <div class="text-center mb-10 animate-fade-in">
+            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">✨ Your Birth Chart</h1>
+            <p class="mt-2 font-subheader text-y2k-pink text-lg">Enter your birth details to unlock your cosmic blueprint</p>
         </div>
 
         @if(session('error'))
-            <div class="mb-6 p-4 bg-red-100 border border-red-300 rounded-lg text-red-700" role="alert">
-                {{ session('error') }}
+            <div class="mb-6 p-4 card-y2k border-red-400/50 animate-shake" role="alert">
+                <p class="font-subheader text-red-700">{{ session('error') }}</p>
             </div>
         @endif
 
         <form action="{{ route('birthchart.generate') }}" 
               method="POST" 
-              class="bg-y2k-blue/10 rounded-2xl shadow-y2k-glow p-8 space-y-6"
+              class="card-y2k space-y-6 animate-fade-in"
+              style="animation-delay: 100ms"
               id="birthchart-form">
             @csrf
             
             <!-- Birth Date -->
-            <div>
-                <label for="birthdate" class="block text-sm font-medium text-y2k mb-2">
+            <div class="animate-fade-in" style="animation-delay: 200ms">
+                <label for="birthdate" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     Birth Date *
                 </label>
                 <input type="date" 
@@ -31,15 +35,15 @@
                        value="{{ old('birthdate') }}"
                        required
                        max="{{ date('Y-m-d', strtotime('-1 day')) }}"
-                       class="w-full px-4 py-3 border border-y2k rounded-lg focus:ring-2 focus:ring-y2k focus:border-y2k transition @error('birthdate') border-red-500 @enderror">
+                       class="input-y2k @error('birthdate') border-red-400 @enderror">
                 @error('birthdate')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                 @enderror
             </div>
 
             <!-- Birth Time -->
-            <div>
-                <label for="birthtime" class="block text-sm font-medium text-y2k mb-2">
+            <div class="animate-fade-in" style="animation-delay: 300ms">
+                <label for="birthtime" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     Birth Time * (24h format)
                 </label>
                 <input type="time" 
@@ -47,16 +51,16 @@
                        name="birthtime" 
                        value="{{ old('birthtime') }}"
                        required
-                       class="w-full px-4 py-3 border border-y2k rounded-lg focus:ring-2 focus:ring-y2k focus:border-y2k transition @error('birthtime') border-red-500 @enderror">
+                       class="input-y2k @error('birthtime') border-red-400 @enderror">
                 @error('birthtime')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                 @enderror
-                <p class="mt-1 text-xs text-y2k-violet">Accuracy within 4 minutes affects house positions</p>
+                <p class="mt-1 text-xs text-y2k-violet-dark/70 font-sans">Accuracy within 4 minutes affects house positions</p>
             </div>
 
             <!-- Birth Place -->
-            <div>
-                <label for="birthplace" class="block text-sm font-medium text-y2k mb-2">
+            <div class="animate-fade-in" style="animation-delay: 400ms">
+                <label for="birthplace" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     Birth Place *
                 </label>
                 <input type="text" 
@@ -65,20 +69,20 @@
                        value="{{ old('birthplace') }}"
                        placeholder="e.g., Vienna, Austria"
                        required
-                       class="w-full px-4 py-3 border border-y2k rounded-lg focus:ring-2 focus:ring-y2k focus:border-y2k transition @error('birthplace') border-red-500 @enderror">
-                <p class="mt-1 text-xs text-y2k-violet">City and country for accurate coordinates</p>
+                       class="input-y2k @error('birthplace') border-red-400 @enderror">
+                <p class="mt-1 text-xs text-y2k-violet-dark/70 font-sans">City and country for accurate coordinates</p>
                 @error('birthplace')
-                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                 @enderror
             </div>
 
             <!-- Timezone (optional) -->
-            <div>
-                <label for="timezone" class="block text-sm font-medium text-y2k mb-2">
+            <div class="animate-fade-in" style="animation-delay: 500ms">
+                <label for="timezone" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     Timezone <span class="text-y2k-violet">(optional)</span>
                 </label>
                 <select id="timezone" name="timezone" 
-                        class="w-full px-4 py-3 border border-y2k rounded-lg focus:ring-2 focus:ring-y2k focus:border-y2k transition">
+                        class="input-y2k cursor-pointer">
                     <option value="">Auto-detect from location</option>
                     @foreach(timezone_identifiers_list() as $tz)
                         <option value="{{ $tz }}" {{ old('timezone') == $tz ? 'selected' : '' }}>
@@ -86,25 +90,25 @@
                         </option>
                     @endforeach
                 </select>
-                <p class="mt-1 text-xs text-y2k-violet">Leave empty to auto-detect based on birth place</p>
+                <p class="mt-1 text-xs text-y2k-violet-dark/70 font-sans">Leave empty to auto-detect based on birth place</p>
             </div>
 
             <!-- Submit Button -->
-            <div class="pt-4">
+            <div class="pt-4 animate-fade-in" style="animation-delay: 600ms">
                 <button type="submit" 
                         id="submit-btn"
-                        class="w-full bg-y2k text-white font-header py-4 px-6 rounded-xl hover:bg-y2k-pink focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-y2k transition-all transform hover:scale-[1.02] shadow-y2k-glow disabled:opacity-50 disabled:cursor-not-allowed">
-                    <span id="btn-text">✨ Generate My Birth Chart</span>
-                    <span id="btn-loading" class="hidden">⏳ Generating...</span>
+                        class="btn-gradient w-full py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="btn-text" class="font-subheader">✨ Generate My Birth Chart</span>
+                    <span id="btn-loading" class="hidden font-subheader">⏳ Generating...</span>
                 </button>
-                <p class="mt-3 text-center text-xs text-y2k-violet">
+                <p class="mt-3 text-center text-xs text-y2k-violet-dark/70 font-sans">
                     Results open in new tab • Your data is processed securely and not stored
                 </p>
             </div>
         </form>
 
         <!-- Privacy Notice -->
-        <div class="mt-8 text-center text-xs text-y2k-blue">
+        <div class="mt-8 text-center text-xs text-y2k-violet-dark/70 font-sans animate-fade-in" style="animation-delay: 700ms">
             <p>🔒 Your birth data is sent directly to the astrology API and never stored on our servers.</p>
         </div>
     </div>
@@ -124,12 +128,10 @@ document.getElementById('birthchart-form')?.addEventListener('submit', function(
     }
 });
 
-// Auto-fill timezone based on browser if user hasn't selected one
 document.addEventListener('DOMContentLoaded', function() {
     const timezoneSelect = document.getElementById('timezone');
     if (timezoneSelect && !timezoneSelect.value && Intl.DateTimeFormat().resolvedOptions().timeZone) {
         const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        // Only auto-select if it exists in the options
         if ([...timezoneSelect.options].some(opt => opt.value === browserTz)) {
             timezoneSelect.value = browserTz;
         }

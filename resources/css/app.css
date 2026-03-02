@@ -1,23 +1,46 @@
 ﻿@import "tailwindcss/preflight";
 @import "tailwindcss/utilities";
 
-/* 🔮 Y2K Theme Configuration */
+/* 🔮 Y2K Theme Configuration - Tailwind v4 */
 @theme {
+  /* Fonts */
   --font-header: "Philologic XP", ui-serif, Georgia, serif;
   --font-subheader: "DotGothic16", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "NType82", ui-sans-serif, system-ui, sans-serif;
-  
+
+  /* Colors - Original Palette */
   --color-y2k: #4421F5;
   --color-y2k-pink: #D625FA;
   --color-y2k-violet: #9B42F5;
   --color-y2k-blue: #6E82F5;
   --color-y2k-magenta: #F54CC5;
-  
-  --bg-y2k-gradient: linear-gradient(135deg, #4421F5 0%, #9B42F5 35%, #D625FA 65%, #F54CC5 100%);
-  --shadow-y2k-glow: 0 4px 24px rgba(68,33,245,0.18), 0 0 40px rgba(214,37,250,0.12);
+  --color-y2k-lavender: #C493F5;
+
+  /* PASTEL Versions for backgrounds */
+  --color-y2k-pastel: #B8A9FF;
+  --color-y2k-pink-pastel: #F0A9FF;
+  --color-y2k-violet-pastel: #D4B9FF;
+  --color-y2k-blue-pastel: #B8C9FF;
+  --color-y2k-lavender-pastel: #E0D0FF;
+
+  /* Backgrounds - SOFTER/PASTEL gradients */
+  --bg-y2k-gradient: linear-gradient(135deg, #B8A9FF 0%, #D4B9FF 35%, #F0A9FF 65%, #FFB8E0 100%);
+  --bg-y2k-gradient-soft: linear-gradient(135deg, #B8C9FF 0%, #D4B9FF 50%, #E0D0FF 100%);
+  --bg-y2k-gradient-reverse: linear-gradient(135deg, #FFB8E0 0%, #F0A9FF 35%, #D4B9FF 65%, #B8A9FF 100%);
+
+  /* Shadows */
+  --shadow-y2k-glow: 0 4px 24px rgba(68,33,245,0.20), 0 0 40px rgba(214,37,250,0.15);
+  --shadow-y2k-glow-lg: 0 8px 32px rgba(68,33,245,0.30), 0 0 60px rgba(214,37,250,0.25);
+  --shadow-soft: 0 4px 16px rgba(68,33,245,0.12), 0 2px 8px rgba(155,66,245,0.08);
+
+  /* Border Radius */
+  --radius-y2k: 16px;
+  --radius-y2k-lg: 24px;
+  --radius-y2k-xl: 32px;
+  --radius-y2k-full: 9999px;
 }
 
-/* 🎨 Font Imports - Vite will process these */
+/* 🎨 Font Imports */
 @font-face {
   font-family: 'Philologic XP';
   src: url('../fonts/PhiloLogicXP-ExpandedRegular.ttf') format('truetype');
@@ -40,4 +63,166 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
+}
+
+/* 🌟 Global Styles */
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: var(--bg-y2k-gradient);
+  background-size: 400% 400%;
+  animation: gradientShift 20s ease infinite;
+  min-height: 100vh;
+  color: #2D1B69;
+}
+
+/* 🔑 KEYFRAMES - OUTSIDE @theme block */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* 🔘 Gradient Button */
+.btn-gradient {
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-subheader);
+  font-weight: 600;
+  color: white;
+  padding: 1rem 2rem;
+  border-radius: var(--radius-y2k-xl);
+  background: linear-gradient(135deg, #4421F5 0%, #9B42F5 50%, #D625FA 100%);
+  background-size: 200% 200%;
+  box-shadow: var(--shadow-y2k-glow);
+  transition: all 0.5s ease;
+  cursor: pointer;
+  border: none;
+  letter-spacing: 0.5px;
+}
+
+.btn-gradient:hover {
+  animation: gradientShift 6s ease infinite;
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-y2k-glow-lg);
+}
+
+.btn-gradient:active {
+  transform: translateY(-1px);
+}
+
+/* 🎴 Card Styles - GLASSMORPHISM */
+.card-y2k {
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-y2k-lg);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: var(--shadow-soft);
+  padding: 1.5rem;
+  transition: all 0.4s ease;
+}
+
+.card-y2k:hover {
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: var(--shadow-y2k-glow);
+  transform: translateY(-4px);
+}
+
+/* 📝 Input Styles */
+.input-y2k {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border-radius: var(--radius-y2k-xl);
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(184, 169, 255, 0.4);
+  color: #2D1B69;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  transition: all 0.3s ease;
+}
+
+.input-y2k::placeholder {
+  color: #6B5B9F;
+  opacity: 0.7;
+}
+
+.input-y2k:focus {
+  outline: none;
+  border-color: var(--color-y2k-violet);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 4px rgba(155, 66, 245, 0.15);
+}
+
+/* 🌀 Animated Background */
+#animated-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+/* 🌀 Custom Scrollbar */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(184, 169, 255, 0.2);
+  border-radius: var(--radius-y2k-full);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-y2k-violet);
+  border-radius: var(--radius-y2k-full);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-y2k-pink);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-y2k-violet) rgba(184, 169, 255, 0.2);
+}
+
+/* 🎬 Entrance Animations */
+.animate-fade-in {
+  animation: fadeIn 0.8s ease forwards;
+  opacity: 0;
+}
+
+.animate-shake {
+  animation: shake 0.4s ease;
+}
+
+/* Glass morphism utilities */
+.glass {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.glass-strong {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
 }
