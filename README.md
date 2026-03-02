@@ -48,3 +48,24 @@
 - zuerst -> Terminal: composer setup
 - STRG + SHIFT + P -> Run Task -> Start all Services
 
+### [DB Migration]
+
+- Migration Ausführen: `php artisan migrate`
+- Migration Hinzufügen: `php artisan make:migration name_name_name`
+- Migration Status anzeigen: `php artisan migrate:status`
+- Alle Migrationen erneut ausführen (Datenbank zurücksetzen): `php artisan migrate:fresh`
+- Migrationen zurücksetzen und neu ausführen (inkl. Seeds): `php artisan migrate:fresh --seed`
+- Migrationen aktualisieren (neu ausführen ohne Datenverlust, Schema-Abgleich): `php artisan migrate:refresh`
+- Migrationen zurücksetzen (uninstall): `php artisan migrate:reset`
+- Etappenweise zurückrollen (z. B. 1 Schritt): `php artisan migrate:rollback --step=1`
+- Letzte Migration rückgängig machen: `php artisan migrate:rollback`
+- Migrations-Tabelle erstellen (normalerweise automatisch): `php artisan migrate:install`
+- Datenbank-Seeder ausführen: `php artisan db:seed`
+- Seeder mit Option angeben: `php artisan db:seed --class=UserSeeder`
+- Factory-basierte Seed-Daten erzeugen: `php artisan migrate:fresh --seed --seeder=YourSeeder`
+- Migration manuell löschen: 
+  1. Eintrag in der `migrations`-Tabelle entfernen
+  2. Die entsprechende Datei aus `database/migrations` löschen
+
+
+
