@@ -7,17 +7,17 @@
         "dev": "vite"
     },
     "devDependencies": {
-        "@tailwindcss/postcss": "^4.1.18",
+        "@tailwindcss/postcss": "^4.2.1",
         "@tailwindcss/vite": "^4.1.18",
-        "autoprefixer": "^10.4.24",
+        "autoprefixer": "^10.4.27",
         "axios": "^1.11.0",
         "concurrently": "^9.0.1",
         "laravel-vite-plugin": "^2.0.0",
         "postcss": "^8.5.6",
-        "tailwindcss": "^4.1.18",
+        "tailwindcss": "^4.2.1",
         "vite": "^7.0.7"
     },
     "dependencies": {
-    "d3": "^7.8.0"
-  }
+        "d3": "^7.8.0"
+    }
 }

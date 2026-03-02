@@ -14,8 +14,8 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="bg-white">
+    <body class="font-sans antialiased bg-y2k-gradient">
+        <div class="min-h-screen">
             @yield('content')
         </div>
 
