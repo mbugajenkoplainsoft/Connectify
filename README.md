@@ -30,18 +30,20 @@
 | ---------- | ----- | ----------- | ------- | --- | -------------------------------------------------- | -------- | ---------------------------------------------------------------------------------------------- |
 | 04.02.2026 | 1.1   | 10:00-12:20 | 2h20min | LBS | Ideenfindung, Analyse, Projekthandbuch Bearbeitung |          | [Projektmanagement]("https://de.wikipedia.org/wiki/Projektmanagement") Eduvidual Kurs Vorlagen |
 | 05.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | UI Konzepierung und Ideensammlung    |          | [Nothing Phone Fonts]("https://fontsinuse.com/uses/59510/nothing-phone") |
-| 06.02.2026 | 1.1   | 10:15-12:50 | 2h45min | LBS | UI Konzepierung und Ideensammlung     |          | [Consumer Aesthetics Research Institute]("https://www.are.na/consumer-aesthetics-research-institute/channels"), [Fonts]("https://dumps.tadiphone.dev/dumps/nothing/pong/-/tree/qssi-user-15-AQ3A.240912.001-2410281925-release-keys/system/system/fonts")|
+| 06.02.2026 | 1.1   | 10:15-12:50 | 2h35min | LBS | UI Konzepierung und Ideensammlung     |          | [Consumer Aesthetics Research Institute]("https://www.are.na/consumer-aesthetics-research-institute/channels"), [Fonts]("https://dumps.tadiphone.dev/dumps/nothing/pong/-/tree/qssi-user-15-AQ3A.240912.001-2410281925-release-keys/system/system/fonts")|
 | 06.02.2026 | 1.1   | 14:40-15:30 | 50min | LBS | UI Konzepierung, Ideensammlung, WorkFlow Konzept    |          | [Nothing Phone Fonts]("https://fontsinuse.com/uses/59510/nothing-phone") |
 | 09.02.2026 | 1.1   | 10:50-12:20 | 1h30min | LBS | WorkFlow Konzept    |          | |
 | 12.02.2026 | 1.1   | 07:30-11:05 | 3h35min | LBS | WorkFlow Konzept Finalisierung, UI Konzept PPT Finalisierung, Laravel + Vite + Tailwind Init Test    |          |[Laravel Init Documentation]("https://laravel.com/docs/12.x/installation"),[Vite Init Documentation]("https://laravel.com/docs/12.x/vite"),[Tailwind Install Documentation]("https://tailwindcss.com/docs/installation/framework-guides/laravel/vite")|
 | 24.02.2026 | 1.3.2   | 07:30-11:05 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
-| 24.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
-| 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
-| 25.02.2026 | 1.3.2   | 07:30-11:05 | 45min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
-| 25.02.2026 | 1.3.2   | 14:55-16:25 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 24.02.2026 | 1.3.2   | 07:30-11:05 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 07:30-11:05 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 07:30-11:05 | 3h35min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
+| 25.02.2026 | 1.3.2   | 14:55-16:25 | 1h30min | LBS | Datenbank- und Datenmodell konkretisieren |          | |
 | 26.02.2026 | 1.3.5   | 07:30-11:05 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API in einer Testumgebung Testen|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
-| 26.02.2026 | 1.3.5   | 13:50-15:30 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API in einer Testumgebung Testen|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
-| 27.02.2026 | 1.3.5   | 10:15-12:50 | 3h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API Interaktionen Erfolgreich|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+| 26.02.2026 | 1.3.5   | 13:50-15:30 | 1h40min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API in einer Testumgebung Testen|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+| 27.02.2026 | 1.3.5   | 10:15-12:50 | 2h35min | LBS | Persönlichkeitsmodell (MBTI, Horoskop), Suche nach richtigen Horoskop API, API Interaktionen Erfolgreich|          | [Starluck-Epoch](https://github.com/BerkePalamutcu/starluck-epoch) |
+| 02.03.2026 | 1.4.3   | 10:00-10:45 | 45min | LBS | Datenbankmigration, modelle, Factory, Data Seeding |          | |
+| 02.03.2026 | 1.4.3, 1.3.5   | 10:50-12:20 | 1h30min | LBS | Datenbankmigration, modelle, Factory, Data Seeding, Persönlichkeitsmodell (MBTI, Horoskop) finalisierung |          | |
 
 ### [Erstinstalation]
 
