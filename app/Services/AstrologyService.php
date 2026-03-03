@@ -78,7 +78,7 @@ class AstrologyService
     /**
      * Internal method to fetch from API with proper error handling
      */
-    protected function fetchFromApi(array $data, string $birthplace = null): array
+    protected function fetchFromApi(array $data, ?string $birthplace = null): array
     {
         $endpoint = config('services.api.endpoint') ?? $this->baseUrl;
         $token = config('services.api.token');
@@ -128,11 +128,12 @@ class AstrologyService
     /**
      * Normalize API response to ensure consistent structure for views
      */
-    protected function normalizeApiResponse(array $raw, string $birthplace = null): array
+    protected function normalizeApiResponse(array $raw, ?string $birthplace = null): array
     {
         return [
             // Core chart data
             'planets' => $this->extractPlanets($raw),
+            'extended_points' => $this->extractExtendedPoints($raw),
             'houses' => $this->extractHouses($raw),
             'aspects' => $this->extractAspects($raw),
             
@@ -155,6 +156,9 @@ class AstrologyService
     {
         $planets = $raw['planets'] ?? $raw['bodies'] ?? $raw['positions'] ?? [];
         
+        // Core planets to keep (exclude extended points)
+        $corePlanets = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'];
+        
         // Starluck API returns planets as Dict[str, PlanetPosition]
         // where each planet has: lon, sign, deg, house, retro
         $normalized = [];
@@ -162,18 +166,97 @@ class AstrologyService
             // Handle both string keys (planet names) and numeric keys (indices)
             $planetName = is_string($name) ? $name : ($planet['name'] ?? $planet['planet'] ?? "Object $name");
             
-            $normalized[] = [
-                'name' => $planetName,
-                'sign' => $planet['sign'] ?? '-',
-                'degree' => is_numeric($planet['deg'] ?? $planet['degree'] ?? null)
-                    ? round((float)($planet['deg'] ?? $planet['degree']), 2)
-                    : ($planet['deg'] ?? $planet['degree'] ?? null),
-                'house' => $planet['house'] ?? null,
-                'retrograde' => $planet['retro'] ?? $planet['is_retrograde'] ?? false,
-                'longitude' => is_numeric($planet['lon'] ?? $planet['longitude'] ?? null)
-                    ? round((float)($planet['lon'] ?? $planet['longitude']), 2)
-                    : null,
-            ];
+            // Only include core planets here
+            if (in_array($planetName, $corePlanets)) {
+                $normalized[] = [
+                    'name' => $planetName,
+                    'sign' => $planet['sign'] ?? '-',
+                    'degree' => is_numeric($planet['deg'] ?? $planet['degree'] ?? null)
+                        ? round((float)($planet['deg'] ?? $planet['degree']), 2)
+                        : ($planet['deg'] ?? $planet['degree'] ?? null),
+                    'house' => $planet['house'] ?? null,
+                    'retrograde' => $planet['retro'] ?? $planet['is_retrograde'] ?? false,
+                    'longitude' => is_numeric($planet['lon'] ?? $planet['longitude'] ?? null)
+                        ? round((float)($planet['lon'] ?? $planet['longitude']), 2)
+                        : null,
+                ];
+            }
+        }
+        return $normalized;
+    }
+
+    /**
+     * Extract extended points: Lilith, North Node, etc.
+     */
+    protected function extractExtendedPoints(array $raw): array
+    {
+        // First check if the API returns extended_points as a separate field (new format)
+        if (isset($raw['extended_points']) && is_array($raw['extended_points'])) {
+            $normalized = [];
+            foreach ($raw['extended_points'] as $name => $point) {
+                // The API returns extended_points as Dict[str, PlanetPosition]
+                $normalized[] = [
+                    'name' => $name,
+                    'sign' => $point['sign'] ?? '-',
+                    'degree' => is_numeric($point['deg'] ?? $point['degree'] ?? null)
+                        ? round((float)($point['deg'] ?? $point['degree']), 2)
+                        : ($point['deg'] ?? $point['degree'] ?? null),
+                    'house' => $point['house'] ?? null,
+                    'retrograde' => $point['retro'] ?? $point['is_retrograde'] ?? false,
+                    'longitude' => is_numeric($point['lon'] ?? $point['longitude'] ?? null)
+                        ? round((float)($point['lon'] ?? $point['longitude']), 2)
+                        : null,
+                ];
+            }
+            return $normalized;
+        }
+        
+        // Fallback: look for extended points mixed in with planets
+        $planets = $raw['planets'] ?? $raw['bodies'] ?? $raw['positions'] ?? [];
+        
+        // Map of possible API names to standard display names
+        $extendedPointsMap = [
+            'Lilith' => 'Lilith',
+            'Black Moon Lilith' => 'Lilith',
+            'Black Moon' => 'Lilith',
+            'Lilith (BML)' => 'Lilith',
+            'North Node' => 'N Node',
+            'N Node' => 'N Node',
+            'Lunar Node' => 'N Node',
+            'Mean Node' => 'N Node',
+            'True Node' => 'N Node',
+            'Lunar North Node' => 'N Node',
+            'South Node' => 'S Node',
+            'Chiron' => 'Chiron',
+            'Pars Fortuna' => 'Pars Fortuna',
+            'Part of Fortune' => 'Pars Fortuna',
+        ];
+        
+        $normalized = [];
+        foreach ($planets as $name => $planet) {
+            // Handle both string keys (planet names) and numeric keys (indices)
+            $planetName = is_string($name) ? $name : ($planet['name'] ?? $planet['planet'] ?? "Object $name");
+            
+            // Check if this is an extended point
+            if (isset($extendedPointsMap[$planetName])) {
+                $displayName = $extendedPointsMap[$planetName];
+                
+                // Only add if not already added (in case multiple aliases exist)
+                if (!collect($normalized)->firstWhere('name', $displayName)) {
+                    $normalized[] = [
+                        'name' => $displayName,
+                        'sign' => $planet['sign'] ?? '-',
+                        'degree' => is_numeric($planet['deg'] ?? $planet['degree'] ?? null)
+                            ? round((float)($planet['deg'] ?? $planet['degree']), 2)
+                            : ($planet['deg'] ?? $planet['degree'] ?? null),
+                        'house' => $planet['house'] ?? null,
+                        'retrograde' => $planet['retro'] ?? $planet['is_retrograde'] ?? false,
+                        'longitude' => is_numeric($planet['lon'] ?? $planet['longitude'] ?? null)
+                            ? round((float)($planet['lon'] ?? $planet['longitude']), 2)
+                            : null,
+                    ];
+                }
+            }
         }
         return $normalized;
     }
@@ -253,6 +336,125 @@ class AstrologyService
                 'applying' => $aspect['applying'] ?? ($aspect['off'] ?? null),
             ];
         }, is_array($aspects) ? $aspects : []);
+    }
+
+    /**
+     * Get SVG chart wheel visualization from Starluck API
+     */
+    public function getSvgChartWheel(array $chartData): ?string
+    {
+        try {
+            $endpoint = config('services.api.endpoint') ?? $this->baseUrl;
+            $token = config('services.api.token');
+
+            if (!str_ends_with($endpoint, '/svg')) {
+                $endpoint = rtrim($endpoint, '/') . '/svg';
+            }
+
+            $payload = [
+                'chart_data' => $chartData['_raw'] ?? $chartData,
+                'size' => 900,
+                'show_aspects' => true,
+            ];
+
+            $request = Http::withHeaders(['Accept' => 'application/json'])
+                ->timeout($this->timeout);
+
+            if (!empty($token)) {
+                $request = $request->withHeaders(['Authorization' => 'Bearer ' . $token]);
+            }
+
+            $response = $request->post($endpoint, $payload);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                return $data['svg_content'] ?? $data['svg'] ?? null;
+            }
+        } catch (\Exception $e) {
+            Log::warning('Failed to fetch SVG chart wheel', ['error' => $e->getMessage()]);
+        }
+        return null;
+    }
+
+    /**
+     * Calculate element distribution (Fire, Earth, Air, Water)
+     * Can include both planets and extended points
+     */
+    public function calculateElementDistribution(array $planets, array $extendedPoints = []): array
+    {
+        $elementMap = [
+            'Aries' => 'Fire', 'Leo' => 'Fire', 'Sagittarius' => 'Fire',
+            'Taurus' => 'Earth', 'Virgo' => 'Earth', 'Capricorn' => 'Earth',
+            'Gemini' => 'Air', 'Libra' => 'Air', 'Aquarius' => 'Air',
+            'Cancer' => 'Water', 'Scorpio' => 'Water', 'Pisces' => 'Water',
+        ];
+
+        $distribution = ['Fire' => 0, 'Earth' => 0, 'Air' => 0, 'Water' => 0];
+        
+        // Include both core planets and extended points
+        $allPoints = array_merge($planets, $extendedPoints);
+
+        foreach ($allPoints as $planet) {
+            $sign = $planet['sign'] ?? null;
+            if ($sign && isset($elementMap[$sign])) {
+                $distribution[$elementMap[$sign]]++;
+            }
+        }
+
+        return $distribution;
+    }
+
+    /**
+     * Calculate modality distribution (Cardinal, Fixed, Mutable)
+     * Can include both planets and extended points
+     */
+    public function calculateModalityDistribution(array $planets, array $extendedPoints = []): array
+    {
+        $modalityMap = [
+            'Aries' => 'Cardinal', 'Cancer' => 'Cardinal', 'Libra' => 'Cardinal', 'Capricorn' => 'Cardinal',
+            'Taurus' => 'Fixed', 'Leo' => 'Fixed', 'Scorpio' => 'Fixed', 'Aquarius' => 'Fixed',
+            'Gemini' => 'Mutable', 'Virgo' => 'Mutable', 'Sagittarius' => 'Mutable', 'Pisces' => 'Mutable',
+        ];
+
+        $distribution = ['Cardinal' => 0, 'Fixed' => 0, 'Mutable' => 0];
+        
+        // Include both core planets and extended points
+        $allPoints = array_merge($planets, $extendedPoints);
+
+        foreach ($allPoints as $planet) {
+            $sign = $planet['sign'] ?? null;
+            if ($sign && isset($modalityMap[$sign])) {
+                $distribution[$modalityMap[$sign]]++;
+            }
+        }
+
+        return $distribution;
+    }
+
+    /**
+     * Get gender distribution (Masculine/Feminine) by sign
+     * Can include both planets and extended points
+     */
+    public function calculateGenderDistribution(array $planets, array $extendedPoints = []): array
+    {
+        $masculineSigns = ['Aries', 'Gemini', 'Leo', 'Libra', 'Sagittarius', 'Aquarius'];
+        $distribution = ['Masculine' => 0, 'Feminine' => 0];
+        
+        // Include both core planets and extended points
+        $allPoints = array_merge($planets, $extendedPoints);
+
+        foreach ($allPoints as $planet) {
+            $sign = $planet['sign'] ?? null;
+            if ($sign) {
+                if (in_array($sign, $masculineSigns)) {
+                    $distribution['Masculine']++;
+                } else {
+                    $distribution['Feminine']++;
+                }
+            }
+        }
+
+        return $distribution;
     }
 
     /**

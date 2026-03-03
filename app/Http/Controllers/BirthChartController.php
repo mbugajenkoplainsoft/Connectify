@@ -41,6 +41,16 @@ class BirthChartController extends Controller
             $validated = $validator->validated();
             $chartData = $this->astrologyService->getBirthChart($validated);
             
+            // Get SVG chart wheel visualization
+            $svgWheel = $this->astrologyService->getSvgChartWheel($chartData);
+            
+            // Calculate element and modality distributions
+            $planets = $chartData['planets'] ?? [];
+            $extendedPoints = $chartData['extended_points'] ?? [];
+            $elementDistribution = $this->astrologyService->calculateElementDistribution($planets, $extendedPoints);
+            $modalityDistribution = $this->astrologyService->calculateModalityDistribution($planets, $extendedPoints);
+            $genderDistribution = $this->astrologyService->calculateGenderDistribution($planets, $extendedPoints);
+            
             // Store in session for the result page (avoids re-calling API)
             session()->flash('birthchart_data', [
                 'input' => $validated,
@@ -51,6 +61,10 @@ class BirthChartController extends Controller
             return view('birthchart.result', [
                 'chartData' => $chartData,
                 'input' => $validated,
+                'svgWheel' => $svgWheel,
+                'elementDistribution' => $elementDistribution,
+                'modalityDistribution' => $modalityDistribution,
+                'genderDistribution' => $genderDistribution,
             ]);
             
         } catch (\Exception $e) {

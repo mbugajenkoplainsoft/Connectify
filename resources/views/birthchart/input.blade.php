@@ -1,10 +1,14 @@
 @extends('layouts.app')
 
+@section('title','Enter Your Birth Details • '.config('app.name'))
+@push('head')
+    <meta name="description" content="Provide your birth information to generate a personal natal chart">
+@endpush
+
+@section('body-classes','relative')
+@section('wrapper-classes','min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden')
+
 @section('content')
-<div class="min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
-    <!-- Animated Background Canvas -->
-    <canvas id="animated-bg"></canvas>
-    
     <div class="max-w-2xl mx-auto relative z-10">
         <div class="text-center mb-10 animate-fade-in">
             <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">✨ Your Birth Chart</h1>
@@ -112,7 +116,7 @@
             <p>🔒 Your birth data is sent directly to the astrology API and never stored on our servers.</p>
         </div>
     </div>
-</div>
+@endsection
 
 @push('scripts')
 <script>
@@ -139,4 +143,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 @endpush
-@endsection
