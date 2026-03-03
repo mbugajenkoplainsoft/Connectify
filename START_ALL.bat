@@ -31,4 +31,4 @@ REM Terminal 5: Vite Dev Server
 echo.
 echo ✅ All processes started!
 timeout /t 3 /nobreak
-start http://127.0.0.1:8000/birthchart
+@REM start http://127.0.0.1:8000/birthchart

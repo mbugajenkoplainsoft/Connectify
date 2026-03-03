@@ -18,7 +18,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 500px;
+            min-height: 250px;
         }
         
         .chart-svg-container svg {
