@@ -23,6 +23,7 @@
 | 25.02.2026 | 1.3.3 | 10:00-12:20   | 2h20min | LBS | Matching berechnen konkretisiseren                         |                | Eduvidual Kurs Vorlagen                                                                         |
 | 26.02.2026 | 1.3.4 | 07:30-11:05   | 3h35min | LBS | Mac aufsetzen / Interessen Kategorien konkretisiseren      |                | Eduvidual Kurs Vorlagen                                                                         |
 | 27.02.2026 | 1.3.4 | 07:30-11:05   | 3h35min | LBS | Interessen Kategorien konkretisiseren                      |                | Eduvidual Kurs Vorlagen                                                                         |
+| 02.03.2026 | 1.4.1 | 10:50-11:50   | 1h      | LBS | Laravel lokal aufsetzen mit Datenbank                      |                | Eduvidual Kurs Vorlagen                                                                         |
 
 ### [Miriam]
 
