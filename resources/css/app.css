@@ -240,3 +240,44 @@ body {
 	-webkit-backdrop-filter: blur(16px);
 	border: 1px solid rgba(255, 255, 255, 0.5);
 }
+/* 🔮 Guest Layout Styles - Centered Auth Pages */
+.guest-layout {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	min-height: 100vh;
+	padding: 3rem 1rem;
+	position: relative;
+	z-index: 10;
+}
+
+.guest-layout-header {
+	margin-bottom: 2rem;
+	text-align: center;
+	animation: fadeIn 0.8s ease forwards;
+}
+
+.guest-layout-header h1 {
+	margin-bottom: 0.5rem;
+	filter: drop-shadow(0 4px 6px rgba(68, 33, 245, 0.2));
+}
+
+.guest-layout-header p {
+	font-size: 0.875rem;
+	color: rgba(155, 66, 245, 0.8);
+}
+
+.guest-layout-card {
+	width: 100%;
+	max-width: 28rem;
+	animation: fadeIn 0.8s ease 100ms both;
+}
+
+.guest-layout-footer {
+	margin-top: 2rem;
+	text-align: center;
+	font-size: 0.75rem;
+	color: rgba(155, 66, 245, 0.4);
+	animation: fadeIn 0.8s ease 200ms both;
+}
