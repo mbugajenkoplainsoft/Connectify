@@ -44,11 +44,19 @@
         </div>
 
         <!-- Navigation Back -->
-        <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">
-            <a href="{{ route('dashboard') }}" 
+        <div class="mt-8 flex flex-col gap-3 justify-center animate-fade-in" style="animation-delay: 250ms">
+            <a href="{{ route('hub') }}" 
                class="text-y2k-pink hover:text-y2k font-subheader transition flex items-center gap-1 justify-center rounded-y2k hover:bg-white/10 px-4 py-2">
-                ← Back to Dashboard
+                ← Back to Hub
             </a>
+            
+            <form method="POST" action="{{ route('logout') }}" class="w-full">
+                @csrf
+                <button type="submit"
+                   class="w-full text-red-400 hover:text-red-300 font-subheader transition flex items-center gap-1 justify-center rounded-y2k hover:bg-red-500/10 px-4 py-2">
+                    🚪 Log Out
+                </button>
+            </form>
         </div>
     </div>
 @endsection
