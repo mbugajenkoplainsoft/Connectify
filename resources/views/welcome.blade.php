@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Connectify • Your Cosmic Connection Platform</title>
+    <title>Connectify • Your Connection Platform</title>
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -14,10 +14,10 @@
         <!-- Header -->
         <div class="text-center mb-12 animate-fade-in">
             <h1 class="text-6xl font-header text-y2k drop-shadow-lg mb-4">✨ Connectify</h1>
-            <p class="font-subheader text-y2k-pink text-xl">Discover Your Cosmic Connection</p>
+            {{-- <p class="font-subheader text-y2k-pink text-xl">Discover Your Cosmic Connection</p>
             <p class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto">
                 Explore astrology, find your cosmic blueprint, and connect with like-minded souls
-            </p>
+            </p> --}}
         </div>
 
         <!-- Main Card -->
