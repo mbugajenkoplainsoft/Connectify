@@ -1,52 +1,75 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('register') }}">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-header text-y2k mb-2">✨ Create Your Account</h1>
+        <p class="font-sans text-y2k-violet/80 text-sm">Join us on your cosmic journey</p>
+    </div>
+
+    <form method="POST" action="{{ route('register') }}" class="space-y-6">
         @csrf
 
         <!-- Name -->
         <div>
-            <x-input-label for="name" :value="__('Name')" />
-            <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2" />
+            <label for="name" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Name') }}
+            </label>
+            <input id="name" class="input-y2k @error('name') border-red-400 @enderror" 
+                   type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
+            @error('name')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Email Address -->
-        <div class="mt-4">
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div>
+            <label for="email" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Email') }}
+            </label>
+            <input id="email" class="input-y2k @error('email') border-red-400 @enderror" 
+                   type="email" name="email" :value="old('email')" required autocomplete="username" />
+            @error('email')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label for="password" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Password') }}
+            </label>
+            <input id="password" class="input-y2k @error('password') border-red-400 @enderror"
+                   type="password" name="password" required autocomplete="new-password" />
+            @error('password')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                            type="password"
-                            name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <label for="password_confirmation" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Confirm Password') }}
+            </label>
+            <input id="password_confirmation" class="input-y2k @error('password_confirmation') border-red-400 @enderror"
+                   type="password" name="password_confirmation" required autocomplete="new-password" />
+            @error('password_confirmation')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
-                {{ __('Already registered?') }}
-            </a>
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-3 pt-4">
+            <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">
+                {{ __('Create Account') }}
+            </button>
+        </div>
 
-            <x-primary-button class="ms-4">
-                {{ __('Register') }}
-            </x-primary-button>
+        <!-- Login Link -->
+        <div class="text-center border-t border-y2k-violet/20 pt-4">
+            <p class="text-sm text-y2k-violet/80 font-sans">
+                {{ __('Already have an account?') }}
+                <a href="{{ route('login') }}" class="text-y2k-pink hover:text-y2k font-subheader transition">
+                    {{ __('Log in here') }}
+                </a>
+            </p>
         </div>
     </form>
 </x-guest-layout>

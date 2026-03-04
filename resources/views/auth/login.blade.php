@@ -1,47 +1,72 @@
 <x-guest-layout>
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if (session('status'))
+        <div class="mb-4 p-4 bg-emerald-300/20 rounded-y2k border border-emerald-300/40">
+            <p class="text-sm text-emerald-700 font-subheader">{{ session('status') }}</p>
+        </div>
+    @endif
 
-    <form method="POST" action="{{ route('login') }}">
+    <div class="text-center mb-8">
+        <h1 class="text-3xl font-header text-y2k mb-2">🔮 Welcome Back</h1>
+        <p class="font-sans text-y2k-violet/80 text-sm">Log in to explore your cosmic journey</p>
+    </div>
+
+    <form method="POST" action="{{ route('login') }}" class="space-y-6">
         @csrf
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <label for="email" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Email') }}
+            </label>
+            <input id="email" class="input-y2k @error('email') border-red-400 @enderror" 
+                   type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            @error('email')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <label for="password" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Password') }}
+            </label>
+            <input id="password" class="input-y2k @error('password') border-red-400 @enderror"
+                   type="password" name="password" required autocomplete="current-password" />
+            @error('password')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
         </div>
 
         <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+        <div class="flex items-center">
+            <input id="remember_me" type="checkbox" class="w-4 h-4 rounded border-y2k-violet/40 text-y2k focus:ring-y2k" name="remember">
+            <label for="remember_me" class="ms-2 text-sm font-sans text-y2k-violet/80">
+                {{ __('Remember me') }}
             </label>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <!-- Action Buttons -->
+        <div class="flex flex-col gap-3 pt-4">
+            <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">
+                {{ __('Log In') }}
+            </button>
+
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                <a class="text-center text-sm text-y2k-pink hover:text-y2k font-subheader transition" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
+        </div>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+        <!-- Register Link -->
+        <div class="text-center border-t border-y2k-violet/20 pt-4">
+            <p class="text-sm text-y2k-violet/80 font-sans">
+                {{ __("Don't have an account?") }}
+                <a href="{{ route('register') }}" class="text-y2k-pink hover:text-y2k font-subheader transition">
+                    {{ __('Register here') }}
+                </a>
+            </p>
         </div>
     </form>
 </x-guest-layout>
