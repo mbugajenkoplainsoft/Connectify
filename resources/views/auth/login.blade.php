@@ -7,7 +7,7 @@
     @endif
 
     <div class="text-center mb-8">
-        <h1 class="text-3xl font-header text-y2k mb-2">🔮 Welcome Back</h1>
+        <h1 class="text-3xl font-header text-y2k mb-2">WELCOME BACK</h1>
         <p class="font-sans text-y2k-violet/80 text-sm">Log in to explore your cosmic journey</p>
     </div>
 
