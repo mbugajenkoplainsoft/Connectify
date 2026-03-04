@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="relative min-h-screen">
-    <div class="fixed inset-0 -z-10 bg-gradient-to-br from-y2k-pastel via-y2k-blue-pastel to-y2k-pink-pastel"></div>
+    <div class="fixed inset-0 -z-10 bg-linear-to-br from-y2k-pastel via-y2k-blue-pastel to-y2k-pink-pastel"></div>
     
     <div class="relative min-h-screen flex flex-col items-center justify-center px-4 py-12">
         <!-- Header -->

@@ -14,7 +14,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="relative min-h-screen bg-gradient-to-br from-y2k-pastel via-y2k-blue-pastel to-y2k-pink-pastel">
+    <body class="relative min-h-screen bg-linear-to-br from-y2k-pastel via-y2k-blue-pastel to-y2k-pink-pastel">
         <div class="min-h-screen flex flex-col justify-center items-center py-12 px-4 relative z-10">
             <!-- Logo/Branding -->
             <div class="mb-8 text-center animate-fade-in">
