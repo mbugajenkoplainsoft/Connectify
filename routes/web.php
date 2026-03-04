@@ -1,57 +1,28 @@
 <?php
 
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\BirthChartController;
 
-Route::prefix('welcome')->name('login_or_register.')->group(function () {
 Route::get('/', function () {
-     return view('login_or_register.index'); 
-});
-});
-
-Route::prefix('hub')->name('hub.')->group(function () {
-Route::get('/', function () {
-     return view('hub.index'); 
-});
+    return view('welcome');
 });
 
-Route::prefix('profile')->name('profile.')->group(function () {
-Route::get('/', function () {
-     return view('profile.index'); 
-});
-});
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::prefix('connectify')->name('connectify.')->group(function () {
-Route::get('/', function () {
-     return view('connectify.index'); 
-});
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::prefix('chat')->name('chat.')->group(function () {
-Route::get('/', function () {
-     return view('chat.index'); 
-});
-});
+Route::get('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'create'])
+    ->name('birthchart.input');
+Route::post('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'store'])
+    ->name('birthchart.generate');
 
-Route::prefix('settings')->name('settings.')->group(function () {
-Route::get('/', function () {
-     return view('settings.index'); 
-});
-});
+Route::post('/birthchart/api', [\App\Http\Controllers\BirthChartController::class, 'apiGenerate'])
+    ->name('birthchart.api');
 
-
-
-
-
-
-
-
-
-
-
-// Birth chart routes
-Route::prefix('birthchart')->name('birthchart.')->group(function () {
-    Route::get('/', [BirthChartController::class, 'create'])->name('input');
-    Route::post('/', [BirthChartController::class, 'store'])->name('generate');
-    Route::post('/api', [BirthChartController::class, 'apiGenerate'])->name('api');
-});
+require __DIR__.'/auth.php';
