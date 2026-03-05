@@ -53,7 +53,7 @@
 | 04.03.2026 | 1.5.1          | 10:00-12:20 | 2h20min | LBS     | UI Fine-Tuning                                                                                            |          | |
 | 04.03.2026 | 1.5.1          | 14:55-16:25 | 1h30min | LBS     | UI Fine-Tuning, Auth Views angepasst, Font Darstellung Bugfix, UI falsch geladen Bugfix, Routing angepasst|          | |
 | 04.03.2026 | 1.5.1          | 21:00-22:40 | 1h40min | Zuhause | UI Fine-Tuning, Routing Issue Fix, Bloat entfernt                                                         |          | |
-| 05.03.2026 | 1.5.1          |             |         | LBS | UI Fine-Tuning, Routing Issue Fix                                                                         |          | |
+| 05.03.2026 | 1.5.1, 1.3.7          |             |         | LBS | UI Fine-Tuning, Routing Issue Fix, Projektdokumentation bearbeiten                                                                         |          | |
 
 ### [Erstinstalation]
 
