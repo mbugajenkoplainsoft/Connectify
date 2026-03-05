@@ -49,11 +49,11 @@
 | 02.03.2026 | 1.4.3, 1.3.5   | 10:50-12:20 | 1h30min | LBS | Datenbankmigration, modelle, Factory, Data Seeding, Persönlichkeitsmodell (MBTI, Horoskop) finalisierung |          | |
 | 02.03.2026 | 1.5.1          | 19:00-20:30 | 1h30min | Zuhause | UI Grundstruktur, Fonts eingebunden (NType82, Ndot-57, PhiloLogicXP), CSS & Tailwind Konfiguration        |          | |
 | 02.03.2026 | 1.5.1, 1.6.4   | 20:30-22:00 | 1h30min | Zuhause | UI Stabilisierung, AnimatedBackground.js & Button.js Komponente, app.js Integration                      |          | |
-| 03.03.2026 | 1.5.1, 1.3.5   | 07:30-10:00 | 2h30min | LBS | Pages Grundstruktur erstellt (chat, connectify, hub, login/register, settings), Routing, starluck-epoch Submodule & Startup Skripts integriert |          | |
-| 04.03.2026 | 1.5.1          | 10:00-12:20 | 2h20min | LBS     | UI Fine-Tuning                                                                                            |          | |
-| 04.03.2026 | 1.5.1          | 14:55-16:25 | 1h30min | LBS     | UI Fine-Tuning, Auth Views angepasst, Font Darstellung Bugfix, UI falsch geladen Bugfix, Routing angepasst|          | |
-| 04.03.2026 | 1.5.1          | 21:00-22:40 | 1h40min | Zuhause | UI Fine-Tuning, Routing Issue Fix, Bloat entfernt                                                         |          | |
-| 05.03.2026 | 1.5.1, 1.3.7          |             |         | LBS | UI Fine-Tuning, Routing Issue Fix, Projektdokumentation bearbeiten                                                                         |          | |
+| 03.03.2026 | 1.5.1, 1.6.4, 1.3.5   | 07:30-10:00 | 2h30min | LBS | Pages Grundstruktur erstellt (chat, connectify, hub, login/register, settings), Routing, starluck-epoch Submodule & Startup Skripts integriert |          | |
+| 04.03.2026 | 1.5.1, 1.6.4          | 10:00-12:20 | 2h20min | LBS     | UI Fine-Tuning                                                                                            |          | |
+| 04.03.2026 | 1.5.1, 1.6.4          | 14:55-16:25 | 1h30min | LBS     | UI Fine-Tuning, Auth Views angepasst, Font Darstellung Bugfix, UI falsch geladen Bugfix, Routing angepasst|          | |
+| 04.03.2026 | 1.5.1, 1.6.4          | 21:00-22:40 | 1h40min | Zuhause | UI Fine-Tuning, Routing Issue Fix, Bloat entfernt                                                         |          | |
+| 05.03.2026 | 1.5.1, 1.3.7, 1.6.4          |             |         | LBS | UI Fine-Tuning, Routing Issue Fix, Projektdokumentation bearbeiten                                                                         |          | |
 
 ### [Erstinstalation]
 
