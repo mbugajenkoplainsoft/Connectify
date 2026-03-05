@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 /* 🎨 Font Utility Classes */
 @layer utilities {
@@ -16,7 +14,7 @@
 }
 
 /* 🔮 Y2K Theme Configuration - Tailwind v4 */
-:root {
+@theme {
 	/* Fonts */
 	--font-header: "Philologic XP", ui-serif, Georgia, serif;
 	--font-subheader: "DotGothic16", ui-sans-serif, system-ui, sans-serif;
@@ -37,6 +35,14 @@
 	--color-y2k-blue-pastel: #B8C9FF;
 	--color-y2k-lavender-pastel: #E0D0FF;
 
+	/* Border Radius */
+	--radius-y2k: 16px;
+	--radius-y2k-lg: 24px;
+	--radius-y2k-xl: 32px;
+	--radius-y2k-full: 9999px;
+}
+
+:root {
 	/* Backgrounds - SOFTER/PASTEL gradients */
 	--bg-y2k-gradient: linear-gradient(135deg, #B8A9FF 0%, #D4B9FF 35%, #F0A9FF 65%, #FFB8E0 100%);
 	--bg-y2k-gradient-soft: linear-gradient(135deg, #B8C9FF 0%, #D4B9FF 50%, #E0D0FF 100%);
@@ -46,12 +52,6 @@
 	--shadow-y2k-glow: 0 4px 24px rgba(68,33,245,0.20), 0 0 40px rgba(214,37,250,0.15);
 	--shadow-y2k-glow-lg: 0 8px 32px rgba(68,33,245,0.30), 0 0 60px rgba(214,37,250,0.25);
 	--shadow-soft: 0 4px 16px rgba(68,33,245,0.12), 0 2px 8px rgba(155,66,245,0.08);
-
-	/* Border Radius */
-	--radius-y2k: 16px;
-	--radius-y2k-lg: 24px;
-	--radius-y2k-xl: 32px;
-	--radius-y2k-full: 9999px;
 }
 
 /* 🎨 Font Imports */
@@ -163,7 +163,6 @@ body {
 	background: rgba(255, 255, 255, 0.45);
 	box-shadow: var(--shadow-y2k-glow);
 	transform: translateY(-4px) scale(1.015);
-	z-index: 10;
 }
 
 .card-y2k + .card-y2k {
