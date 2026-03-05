@@ -19,11 +19,13 @@
 | 11.02.2026 | 1.1   | 10:00-12:20   | 2h20min | LBS | Arbeitspaketspezifikation & PSP ergänzen                   | Doku vergessen | Eduvidual Kurs Vorlagen                                                                         |
 | 12.02.2026 | 1.1   | 07:30-11:05   | 3h15min | LBS | Ganttchart anpassen                                        |                | Eduvidual Kurs Vorlagen                                                                         |
 | 13.02.2026 | 1.1   | 10:15-12:50   | 2h45min | LBS | Funktionsanforderungen konkretisieren                      |                | Eduvidual Kurs Vorlagen                                                                         |
-| 24.02.2026 | 1.3.2 | 07:30 - 10:00 | 2h30min | LBS | Datenbank- und Datenmodell konkretisieren / Laravel lernen |                | [Laracast Kurs]("https://laracasts.com/")                                                       |
+| 24.02.2026 | 1.3.2 | 07:30-10:00 | 2h30min | LBS | Datenbank- und Datenmodell konkretisieren / Laravel lernen |                | [Laracast Kurs]("https://laracasts.com/")                                                       |
 | 25.02.2026 | 1.3.3 | 10:00-12:20   | 2h20min | LBS | Matching berechnen konkretisiseren                         |                | Eduvidual Kurs Vorlagen                                                                         |
 | 26.02.2026 | 1.3.4 | 07:30-11:05   | 3h35min | LBS | Mac aufsetzen / Interessen Kategorien konkretisiseren      |                | Eduvidual Kurs Vorlagen                                                                         |
 | 27.02.2026 | 1.3.4 | 07:30-11:05   | 3h35min | LBS | Interessen Kategorien konkretisiseren                      |                | Eduvidual Kurs Vorlagen                                                                         |
-| 02.03.2026 | 1.4.1 | 10:50-11:50   | 1h      | LBS | Laravel lokal aufsetzen mit Datenbank                      |                | Eduvidual Kurs Vorlagen                                                                         |
+| 02.03.2026 | 1.4.1 | 10:50-11:50   | 1h      | LBS | Laravel lokal aufsetzen mit Datenbank                      |     viele Fehlermeldungen           | Eduvidual Kurs Vorlagen                                                                         |
+| 03.03.2026 | 1.3.7 | 07:30-11:05   | 3h35min | LBS | Projektdoku Struktur                      |                | Eduvidual Kurs Vorlagen                                                                         |
+| 04.03.2026 | 1.4.2 | 10:50-12:20   | 2h      | LBS | Laravel lokal aufsetzen mit Datenbank                      |                | Eduvidual Kurs Vorlagen                                                                         |
 
 ### [Miriam]
 
