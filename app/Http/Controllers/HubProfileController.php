@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Horoscope;
+use App\Models\HoroscopeSign;
+use App\Models\HoroscopeType;
+use App\Models\InterestCategory;
+use App\Models\InterestTag;
+use App\Models\Mbti;
+use App\Models\Profile;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+
+class HubProfileController extends Controller
+{
+    private function getOrCreateProfile(): Profile
+    {
+        $user = Auth::user();
+
+        return Profile::firstOrCreate(
+            ['user_id' => $user->id],
+            [
+                'username'          => strtolower(preg_replace('/\s+/', '_', $user->name)),
+                'display_name'      => $user->name,
+                'biography'         => null,
+                'birthdate'         => now()->subYears(18)->startOfDay(),
+                'gender'            => 0,
+                'pronouns'          => null,
+                'location'          => null,
+                'interests_user_id' => $user->id,
+            ]
+        );
+    }
+
+    public function index(): View
+    {
+        $profile = $this->getOrCreateProfile();
+        $profile->load(['mbti', 'horoscope.horoscope_sign', 'interest_tags']);
+
+        return view('hub.profile.index', compact('profile'));
+    }
+
+    public function show(): View
+    {
+        $profile = $this->getOrCreateProfile();
+        $profile->load(['mbti', 'horoscope.horoscope_sign', 'horoscope.horoscope_type', 'interest_tags']);
+
+        return view('hub.profile.show', compact('profile'));
+    }
+
+    public function editProfile(): View
+    {
+        $profile        = $this->getOrCreateProfile();
+        $profile->load(['mbti', 'horoscope.horoscope_sign']);
+        $mbtiTypes      = Mbti::orderBy('type')->get();
+        $horoscopeSigns = HoroscopeSign::orderBy('id')->get();
+
+        return view('hub.profile.edit', compact('profile', 'mbtiTypes', 'horoscopeSigns'));
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'username'          => 'required|string|max:20|alpha_dash',
+            'display_name'      => 'required|string|max:25',
+            'biography'         => 'nullable|string|max:100',
+            'pronouns'          => 'nullable|string|max:100',
+            'location'          => 'nullable|string|max:100',
+            'prompts'           => 'nullable|array',
+            'prompts.*'         => 'nullable|string|max:200',
+            'mbti_id'           => 'nullable|integer|exists:mbti,id',
+            'horoscope_sign_id' => 'nullable|integer|exists:horoscope_signs,id',
+        ]);
+
+        // Resolve horoscope (default to Sun sign type)
+        $horoscopeId = null;
+        if (!empty($validated['horoscope_sign_id'])) {
+            $sunType     = HoroscopeType::first();
+            $horoscope   = Horoscope::firstOrCreate([
+                'hs_id' => (int) $validated['horoscope_sign_id'],
+                'ht_id' => $sunType ? $sunType->id : 1,
+            ]);
+            $horoscopeId = $horoscope->id;
+        }
+
+        $profile = $this->getOrCreateProfile();
+        $profile->update([
+            'username'     => $validated['username'],
+            'display_name' => $validated['display_name'],
+            'biography'    => $validated['biography'],
+            'pronouns'     => $validated['pronouns'],
+            'location'     => $validated['location'],
+            'prompts'      => array_filter($validated['prompts'] ?? [], fn($v) => $v !== null && $v !== ''),
+            'mbti_id'      => $validated['mbti_id'] ?? $profile->mbti_id,
+            'horoscope_id' => $horoscopeId ?? $profile->horoscope_id,
+        ]);
+
+        return redirect()->route('hub.profile.edit')->with('status', 'profile-updated');
+    }
+
+    public function editInformation(): View
+    {
+        $user    = Auth::user();
+        $profile = $this->getOrCreateProfile();
+
+        return view('hub.profile.information', compact('user', 'profile'));
+    }
+
+    public function updateInformation(Request $request): RedirectResponse
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'email'     => 'required|email|unique:users,email,' . $user->id,
+            'birthdate' => 'required|date|before:today',
+            'gender'    => 'required|integer|in:0,1,2,3',
+        ]);
+
+        if ($validated['email'] !== $user->email) {
+            $user->email_verified_at = null;
+        }
+        $user->email = $validated['email'];
+        $user->save();
+
+        $profile = $this->getOrCreateProfile();
+        $profile->update([
+            'birthdate' => $validated['birthdate'],
+            'gender'    => (int) $validated['gender'],
+        ]);
+
+        return redirect()->route('hub.profile.information')->with('status', 'information-updated');
+    }
+
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => 'required|current_password',
+            'password'         => 'required|string|min:8|confirmed',
+        ]);
+
+        Auth::user()->update([
+            'password' => Hash::make($request->password),
+        ]);
+
+        return redirect()->route('hub.profile.information')->with('status', 'password-updated');
+    }
+
+    public function mbtiTest(): View
+    {
+        $profile   = $this->getOrCreateProfile();
+        $mbtis     = Mbti::orderBy('type')->get();
+        $questions = self::mbtiQuestions();
+
+        return view('hub.profile.mbti', compact('profile', 'mbtis', 'questions'));
+    }
+
+    public function saveMbti(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'mbti_type' => 'required|string|size:4',
+        ]);
+
+        $mbti = Mbti::where('type', strtoupper($validated['mbti_type']))->first();
+
+        if (!$mbti) {
+            return redirect()->route('hub.profile.mbti')->withErrors(['mbti_type' => 'Invalid MBTI type.']);
+        }
+
+        $profile = $this->getOrCreateProfile();
+        $profile->update(['mbti_id' => $mbti->id]);
+
+        return redirect()->route('hub.profile.mbti')->with('status', 'mbti-saved');
+    }
+
+    private static function mbtiQuestions(): array
+    {
+        return [
+            // E vs I
+            ['id' => 1,  'dim' => 'EI', 'text' => 'At a party, you tend to...', 'a' => ['label' => 'Talk to many different people', 'letter' => 'E'], 'b' => ['label' => 'Spend time with a few close friends', 'letter' => 'I']],
+            ['id' => 2,  'dim' => 'EI', 'text' => 'After a long day, you recharge by...', 'a' => ['label' => 'Going out and being social', 'letter' => 'E'], 'b' => ['label' => 'Having quiet alone time', 'letter' => 'I']],
+            ['id' => 3,  'dim' => 'EI', 'text' => 'When solving a problem, you prefer to...', 'a' => ['label' => 'Talk it through with others', 'letter' => 'E'], 'b' => ['label' => 'Think it over privately first', 'letter' => 'I']],
+            ['id' => 4,  'dim' => 'EI', 'text' => 'You feel most comfortable in...', 'a' => ['label' => 'Group settings and team environments', 'letter' => 'E'], 'b' => ['label' => 'One-on-one conversations', 'letter' => 'I']],
+            ['id' => 5,  'dim' => 'EI', 'text' => 'When you meet someone new, you...', 'a' => ['label' => 'Start conversations easily', 'letter' => 'E'], 'b' => ['label' => 'Wait for them to approach you', 'letter' => 'I']],
+            // N vs S
+            ['id' => 6,  'dim' => 'NS', 'text' => 'You are more drawn to...', 'a' => ['label' => 'Abstract ideas and future possibilities', 'letter' => 'N'], 'b' => ['label' => 'Concrete facts and present realities', 'letter' => 'S']],
+            ['id' => 7,  'dim' => 'NS', 'text' => 'When learning something new, you prefer...', 'a' => ['label' => 'Understanding the big concept first', 'letter' => 'N'], 'b' => ['label' => 'Clear step-by-step instructions', 'letter' => 'S']],
+            ['id' => 8,  'dim' => 'NS', 'text' => 'In conversations, you tend to...', 'a' => ['label' => 'Jump between ideas and explore connections', 'letter' => 'N'], 'b' => ['label' => 'Stay focused on the topic at hand', 'letter' => 'S']],
+            ['id' => 9,  'dim' => 'NS', 'text' => 'You trust more in...', 'a' => ['label' => 'Gut feelings and hunches', 'letter' => 'N'], 'b' => ['label' => 'Direct experience and solid evidence', 'letter' => 'S']],
+            ['id' => 10, 'dim' => 'NS', 'text' => 'You prefer stories that...', 'a' => ['label' => 'Explore metaphors, symbols and big ideas', 'letter' => 'N'], 'b' => ['label' => 'Describe events and facts vividly', 'letter' => 'S']],
+            // T vs F
+            ['id' => 11, 'dim' => 'TF', 'text' => 'When making a decision, you prioritise...', 'a' => ['label' => 'Logic and objective analysis', 'letter' => 'T'], 'b' => ['label' => 'People\'s feelings and personal values', 'letter' => 'F']],
+            ['id' => 12, 'dim' => 'TF', 'text' => 'In a disagreement, you focus on...', 'a' => ['label' => 'What is factually correct', 'letter' => 'T'], 'b' => ['label' => 'Preserving the relationship and harmony', 'letter' => 'F']],
+            ['id' => 13, 'dim' => 'TF', 'text' => 'Others would describe you as...', 'a' => ['label' => 'Direct, analytical and decisive', 'letter' => 'T'], 'b' => ['label' => 'Warm, empathetic and supportive', 'letter' => 'F']],
+            ['id' => 14, 'dim' => 'TF', 'text' => 'You believe it is more important to be...', 'a' => ['label' => 'Honest and truthful, even if it stings', 'letter' => 'T'], 'b' => ['label' => 'Tactful and considerate of feelings', 'letter' => 'F']],
+            ['id' => 15, 'dim' => 'TF', 'text' => 'When giving feedback, you tend to be...', 'a' => ['label' => 'Straightforward and to the point', 'letter' => 'T'], 'b' => ['label' => 'Gentle and encouraging', 'letter' => 'F']],
+            // J vs P
+            ['id' => 16, 'dim' => 'JP', 'text' => 'You prefer your daily schedule to be...', 'a' => ['label' => 'Planned and structured', 'letter' => 'J'], 'b' => ['label' => 'Flexible and open-ended', 'letter' => 'P']],
+            ['id' => 17, 'dim' => 'JP', 'text' => 'When starting a project, you...', 'a' => ['label' => 'Plan it all out before starting', 'letter' => 'J'], 'b' => ['label' => 'Dive in and figure it out as you go', 'letter' => 'P']],
+            ['id' => 18, 'dim' => 'JP', 'text' => 'Deadlines make you feel...', 'a' => ['label' => 'Focused and motivated', 'letter' => 'J'], 'b' => ['label' => 'Restricted and under pressure', 'letter' => 'P']],
+            ['id' => 19, 'dim' => 'JP', 'text' => 'You prefer to...', 'a' => ['label' => 'Make decisions and stick to them', 'letter' => 'J'], 'b' => ['label' => 'Keep your options open as long as possible', 'letter' => 'P']],
+            ['id' => 20, 'dim' => 'JP', 'text' => 'Your living space is usually...', 'a' => ['label' => 'Organised and tidy', 'letter' => 'J'], 'b' => ['label' => 'A bit scattered — you know where things are', 'letter' => 'P']],
+        ];
+    }
+
+    public function horoscope(): View
+    {
+        $profile = $this->getOrCreateProfile();
+        $profile->load(['horoscope.horoscope_sign']);
+        $signs = HoroscopeSign::orderBy('id')->get();
+
+        return view('hub.profile.horoscope', compact('profile', 'signs'));
+    }
+
+    public function saveHoroscope(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'sign_id' => 'required|exists:horoscope_signs,id',
+        ]);
+
+        // type id=1 is Sun sign (first horoscope type seeded)
+        $sunType   = HoroscopeType::first();
+        $horoscope = Horoscope::firstOrCreate([
+            'hs_id' => (int) $validated['sign_id'],
+            'ht_id' => $sunType ? $sunType->id : 1,
+        ]);
+
+        $profile = $this->getOrCreateProfile();
+        $profile->update(['horoscope_id' => $horoscope->id]);
+
+        return redirect()->route('hub.profile.horoscope')->with('status', 'horoscope-saved');
+    }
+
+    public function interests(): View
+    {
+        $profile    = $this->getOrCreateProfile();
+        $profile->load('interest_tags');
+        $categories = InterestCategory::with(['interest_tags' => function ($q) {
+            $q->where('approval_status', 1)->orderBy('name');
+        }])->get();
+
+        return view('hub.profile.interests', compact('profile', 'categories'));
+    }
+
+    public function saveInterests(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'interests'   => 'nullable|array|max:15',
+            'interests.*' => 'exists:interest_tags,id',
+        ]);
+
+        $profile = $this->getOrCreateProfile();
+        $profile->interest_tags()->sync($validated['interests'] ?? []);
+
+        return redirect()->route('hub.profile.interests')->with('status', 'interests-saved');
+    }
+}

@@ -29,7 +29,7 @@
                         <p class="text-y2k-violet/80 font-sans text-sm">View your birth chart details</p>
                     </a>
 
-                    <a href="{{ route('profile.edit') }}" 
+                    <a href="{{ route('hub.profile.index') }}"
                        class="p-4 bg-y2k-pink/20 rounded-y2k hover:bg-y2k-pink/40 transition border border-y2k-pink/30 text-center">
                         <div class="font-subheader text-y2k-pink mb-2">👤 Profile</div>
                         <p class="text-y2k-violet/80 font-sans text-sm">Manage your account</p>

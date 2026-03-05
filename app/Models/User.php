@@ -68,6 +68,11 @@ class User extends Authenticatable
 		return $this->hasMany(Profile::class);
 	}
 
+	public function profile()
+	{
+		return $this->hasOne(Profile::class);
+	}
+
 	public function settings_users()
 	{
 		return $this->hasMany(SettingsUser::class);

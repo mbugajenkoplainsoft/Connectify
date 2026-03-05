@@ -25,6 +25,11 @@ class InterestCategory extends Model
 {
 	protected $table = 'interest_categories';
 
+	protected $fillable = [
+		'name',
+		'definition'
+	];
+
 	public function interest_tags()
 	{
 		return $this->hasMany(InterestTag::class, 'category_id');

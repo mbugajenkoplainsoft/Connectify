@@ -92,7 +92,7 @@
             
             <!-- Chart Wheel - Main Visual (Spans 2 columns) -->
             <div class="xl:col-span-2 animate-fade-in" style="animation-delay: 50ms">
-                <div class="card-y2k h-full flex flex-col">
+                <div class="card-y2k h-min flex flex-col">
                     <h2 class="text-2xl font-subheader mb-4 flex items-center gap-2 text-y2k">
                         <span>🔮</span> Chart Wheel
                     </h2>
