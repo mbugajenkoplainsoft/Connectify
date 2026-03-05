@@ -2,7 +2,7 @@
 
 @section('title','Enter Your Birth Details • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Provide your birth information to generate a personal natal chart">
+    <meta name="description" content="Enter your birth details to generate your personal birth chart and unlock astrological matching filters.">
 @endpush
 
 @section('body-classes','relative')
@@ -12,7 +12,7 @@
     <div class="max-w-2xl mx-auto relative z-10">
         <div class="text-center mb-10 animate-fade-in">
             <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">✨ Your Birth Chart</h1>
-            <p class="mt-2 font-subheader text-y2k-pink text-lg">Enter your birth details to unlock your cosmic blueprint</p>
+            <p class="mt-2 font-subheader text-y2k-pink text-lg">Enter your birth details to generate your birth chart</p>
         </div>
 
         @if(session('error'))
@@ -113,7 +113,7 @@
 
         <!-- Privacy Notice -->
         <div class="mt-8 text-center text-xs text-y2k-violet-dark/70 font-sans animate-fade-in" style="animation-delay: 700ms">
-            <p>🔒 Your birth data is sent directly to the astrology API and never stored on our servers.</p>
+            <p>🔒 Your birth data is sent directly to the chart API and never stored on our servers.</p>
         </div>
     </div>
 @endsection

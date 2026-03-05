@@ -165,9 +165,9 @@ body {
 	transform: translateY(-4px) scale(1.015);
 }
 
-.card-y2k + .card-y2k {
+/* .card-y2k + .card-y2k {
 	margin-top: 2rem;
-}
+} */
 
 /* 📝 Input Styles */
 .input-y2k {

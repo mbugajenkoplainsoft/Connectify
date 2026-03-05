@@ -2,13 +2,13 @@
 
 @section('title', 'Log In • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Log in to Connectify and explore your cosmic journey. Access your birth chart, manage your profile, and connect with like-minded individuals.">
+    <meta name="description" content="Log in to Connectify and continue matching with people who share your interests, personality type, and values.">
 @endpush
 
 @section('content')
     <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">🔮 WELCOME BACK</h1>
-        <p class="font-sans text-y2k-violet/80 text-sm">Log in to explore your cosmic journey</p>
+        <p class="font-sans text-y2k-violet/80 text-sm">Log in to keep connecting with your matches</p>
     </div>
 
     <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">

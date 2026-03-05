@@ -5,7 +5,7 @@
 @section('content')
     <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">🔐 Set New Password</h1>
-        <p class="font-sans text-y2k-violet/80 text-sm">Create a strong password for your cosmic account</p>
+        <p class="font-sans text-y2k-violet/80 text-sm">Create a strong password for your Connectify account</p>
     </div>
 
     <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">

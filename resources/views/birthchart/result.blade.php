@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title','Your Birth Chart • '.config('app.name','Starluck'))
+@section('title','Your Birth Chart • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Your personalized natal birth chart with complete astrological analysis">
+    <meta name="description" content="Your personalized birth chart with complete planetary positions and astrological data.">
     <style>
         @media print {
             .no-print { display: none !important; }
@@ -66,7 +66,7 @@
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-6 border-b border-white/20 animate-fade-in">
         <div>
-            <h1 class="text-4xl font-header text-y2k drop-shadow">🌟 Your Natal Chart</h1>
+            <h1 class="text-4xl font-header text-y2k drop-shadow">🌟 Your Birth Chart</h1>
             @if(isset($input))
             <p class="text-y2k-pink/90 mt-2 font-subheader text-sm">
                 <span class="font-medium">{{ $input['birthplace'] }}</span> 
@@ -293,7 +293,7 @@
         @if(!empty($extendedPoints))
         <div class="mt-6 card-y2k animate-fade-in" style="animation-delay: 175ms">
             <h2 class="text-2xl font-subheader mb-4 flex items-center gap-2 text-y2k">
-                <span>✨</span> Extended Astrological Points
+                <span>✨</span> Extended Chart Points
             </h2>
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($extendedPoints as $point)
@@ -456,6 +456,6 @@
 
     <!-- Footer Note -->
     <div class="mt-12 text-center text-xs text-y2k-violet/70 font-sans no-print animate-fade-in" style="animation-delay: 400ms">
-        <p>Powered by Starluck Epoch API • Data processed securely • ✨ Cosmic insights at your fingertips</p>
+        <p>Powered by the Epoch API • Data processed securely • Your chart, your way</p>
     </div>
 @endsection
