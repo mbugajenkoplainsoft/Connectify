@@ -3,12 +3,12 @@
 @section('title', 'Verify Email • '.config('app.name'))
 
 @section('content')
-    <div class="guest-layout-header">
+    <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">✉️ Verify Email</h1>
         <p class="font-sans text-y2k-violet/80 text-sm">Confirm your email address to complete signup</p>
     </div>
 
-    <div class="card-y2k guest-layout-card">
+    <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">
 
         <!-- Verification Message -->
         <div class="p-4 bg-y2k-blue/20 rounded-y2k border border-y2k-blue/40 mb-6">
@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <div class="guest-layout-footer">
+    <div class="mt-8 text-center text-xs text-y2k-violet/40 font-sans animate-fade-in" style="animation-delay: 200ms">
         <p>🔒 Your data is secure and encrypted</p>
     </div>
 @endsection

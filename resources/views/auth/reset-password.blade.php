@@ -3,12 +3,12 @@
 @section('title', 'Reset Password • '.config('app.name'))
 
 @section('content')
-    <div class="guest-layout-header">
+    <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">🔐 Set New Password</h1>
         <p class="font-sans text-y2k-violet/80 text-sm">Create a strong password for your cosmic account</p>
     </div>
 
-    <div class="card-y2k guest-layout-card">
+    <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">
 
         <form method="POST" action="{{ route('password.store') }}" class="space-y-6">
             @csrf
@@ -65,7 +65,7 @@
         </form>
     </div>
 
-    <div class="guest-layout-footer">
+    <div class="mt-8 text-center text-xs text-y2k-violet/40 font-sans animate-fade-in" style="animation-delay: 200ms">
         <p>🔒 Your data is secure and encrypted</p>
     </div>
 @endsection

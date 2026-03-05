@@ -22,7 +22,7 @@
                 </div>
 
                 <!-- Quick Actions Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-8">
                     <a href="{{ route('birthchart.input') }}" 
                        class="p-4 bg-y2k-blue/20 rounded-y2k hover:bg-y2k-blue/40 transition border border-y2k-violet/30 text-center">
                         <div class="font-subheader text-y2k mb-2">🔮 Birth Chart</div>

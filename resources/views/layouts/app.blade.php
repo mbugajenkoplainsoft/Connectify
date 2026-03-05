@@ -7,10 +7,6 @@
 
         <title>@yield('title', config('app.name', 'Connectify'))</title>
 
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -21,12 +17,11 @@
         {{-- animated background always available --}}
         <canvas id="animated-bg"></canvas>
 
-        {{-- wrapper may supply extra layout classes (padding, positioning, etc.) --}}
-        <div class="@yield('wrapper-classes','guest-layout')">
+        {{-- wrapper: pages can override via @section('wrapper-classes', '...') --}}
+        <div class="w-full @yield('wrapper-classes', 'flex flex-col items-center justify-center min-h-screen px-4 py-12 relative z-10')">
             @yield('content')
         </div>
 
         @stack('scripts')
     </body>
 </html>
-

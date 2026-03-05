@@ -6,12 +6,12 @@
 @endpush
 
 @section('content')
-    <div class="guest-layout-header">
+    <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">🔮 WELCOME BACK</h1>
         <p class="font-sans text-y2k-violet/80 text-sm">Log in to explore your cosmic journey</p>
     </div>
 
-    <div class="card-y2k guest-layout-card">
+    <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">
 
         <form method="POST" action="{{ route('login') }}" class="space-y-6">
             @csrf
@@ -21,7 +21,7 @@
                 <label for="email" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     {{ __('Email') }}
                 </label>
-                <input id="email" class="input-y2k @error('email') border-red-400 @enderror" 
+                <input id="email" class="input-y2k @error('email') border-red-400 @enderror"
                        type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
                 @error('email')
                     <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
@@ -73,7 +73,7 @@
         </form>
     </div>
 
-    <div class="guest-layout-footer">
+    <div class="mt-8 text-center text-xs text-y2k-violet/40 font-sans animate-fade-in" style="animation-delay: 200ms">
         <p>🔒 Your data is secure and encrypted</p>
     </div>
 @endsection

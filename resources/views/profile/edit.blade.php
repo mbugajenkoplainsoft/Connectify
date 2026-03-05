@@ -24,7 +24,7 @@
         </div>
 
         <!-- Password Update Section -->
-        <div class="card-y2k animate-fade-in space-y-6 mt-6" style="animation-delay: 150ms">
+        <div class="card-y2k animate-fade-in space-y-6 mt-10" style="animation-delay: 150ms">
             <div>
                 <h2 class="text-2xl font-header text-y2k mb-6 flex items-center gap-2">
                     <span>🔐</span> Update Password
@@ -34,7 +34,7 @@
         </div>
 
         <!-- Delete Account Section -->
-        <div class="card-y2k animate-fade-in space-y-6 mt-6" style="animation-delay: 200ms">
+        <div class="card-y2k animate-fade-in space-y-6 mt-10" style="animation-delay: 200ms">
             <div>
                 <h2 class="text-2xl font-header text-y2k mb-6 flex items-center gap-2">
                     <span>🗑️</span> Delete Account

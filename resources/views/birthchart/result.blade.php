@@ -88,7 +88,7 @@
 
     @if(!empty($chartData))
         <!-- Main Grid Layout -->
-        <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
+        <div class="grid grid-cols-1 xl:grid-cols-4 gap-10">
             
             <!-- Chart Wheel - Main Visual (Spans 2 columns) -->
             <div class="xl:col-span-2 animate-fade-in" style="animation-delay: 50ms">
@@ -112,7 +112,7 @@
             </div>
 
             <!-- Right Column: Key Info Cards -->
-            <div class="xl:col-span-2 space-y-6 animate-fade-in" style="animation-delay: 100ms">
+            <div class="xl:col-span-2 space-y-10 animate-fade-in" style="animation-delay: 100ms">
                 
                 <!-- Sun, Moon, Rising (Angles) -->
                 <div class="card-y2k">
@@ -185,7 +185,7 @@
                 @if($elementDistribution)
                 <div class="card-y2k">
                     <h3 class="text-xl font-subheader mb-4 text-y2k">🔥 Elements</h3>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-6">
                         <div class="p-3 bg-red-400/20 rounded-y2k text-center">
                             <div class="text-2xl font-bold text-red-500">{{ $elementDistribution['Fire'] ?? 0 }}</div>
                             <div class="text-xs text-y2k-violet/80 font-subheader mt-1">Fire</div>
@@ -210,7 +210,7 @@
                 @if($modalityDistribution)
                 <div class="card-y2k">
                     <h3 class="text-xl font-subheader mb-4 text-y2k">♻️ Modalities</h3>
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-3 gap-6">
                         <div class="p-3 bg-purple-400/20 rounded-y2k text-center">
                             <div class="text-2xl font-bold text-purple-500">{{ $modalityDistribution['Cardinal'] ?? 0 }}</div>
                             <div class="text-xs text-y2k-violet/80 font-subheader mt-1">Cardinal</div>
@@ -231,7 +231,7 @@
                 @if($genderDistribution)
                 <div class="card-y2k">
                     <h3 class="text-xl font-subheader mb-4 text-y2k">♂️♀️ Polarity</h3>
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="grid grid-cols-2 gap-6">
                         <div class="p-3 bg-orange-400/20 rounded-y2k text-center">
                             <div class="text-2xl font-bold text-orange-600">{{ $genderDistribution['Masculine'] ?? 0 }}</div>
                             <div class="text-xs text-y2k-violet/80 font-subheader mt-1">Yang (Masculine)</div>
@@ -251,7 +251,7 @@
             <h2 class="text-2xl font-subheader mb-4 flex items-center gap-2 text-y2k">
                 <span>☿️</span> Planetary Positions
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @php $planets = $chartData['planets'] ?? []; @endphp
                 @forelse($planets as $planet)
                     @php
@@ -295,7 +295,7 @@
             <h2 class="text-2xl font-subheader mb-4 flex items-center gap-2 text-y2k">
                 <span>✨</span> Extended Astrological Points
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 @foreach($extendedPoints as $point)
                     @php
                         $houseNum = $point['house'] ?? null;
@@ -343,7 +343,7 @@
             <h2 class="text-2xl font-subheader mb-4 flex items-center gap-2 text-y2k">
                 <span>🏠</span> Houses & Cusps
             </h2>
-            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
                 @for($i = 1; $i <= 12; $i++)
                     @php $house = $chartData['houses'][$i] ?? null; @endphp
                     <div class="p-3 bg-y2k-blue/20 rounded-y2k hover:bg-y2k-blue/30 transition border border-y2k-violet/20">

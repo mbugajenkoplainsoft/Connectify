@@ -6,12 +6,12 @@
 @endpush
 
 @section('content')
-    <div class="guest-layout-header">
+    <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">🔑 Reset Password</h1>
         <p class="font-sans text-y2k-violet/80 text-sm">Enter your email to receive a reset link</p>
     </div>
 
-    <div class="card-y2k guest-layout-card">
+    <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">
 
         <!-- Session Status -->
         @if (session('status'))
@@ -48,7 +48,7 @@
         </form>
     </div>
 
-    <div class="guest-layout-footer">
+    <div class="mt-8 text-center text-xs text-y2k-violet/40 font-sans animate-fade-in" style="animation-delay: 200ms">
         <p>🔒 Your data is secure and encrypted</p>
     </div>
 @endsection
