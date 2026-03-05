@@ -166,11 +166,16 @@ body {
 	z-index: 10;
 }
 
+.card-y2k + .card-y2k {
+	margin-top: 2rem;
+}
+
 /* 📝 Input Styles */
 .input-y2k {
+	box-sizing: border-box;
 	width: 100%;
 	padding: 0.875rem 1.25rem;
-	border-radius: var(--radius-y2k-xl);
+	border-radius: var(--radius-y2k);
 	background: rgba(255, 255, 255, 0.6);
 	backdrop-filter: blur(8px);
 	border: 2px solid rgba(184, 169, 255, 0.4);
