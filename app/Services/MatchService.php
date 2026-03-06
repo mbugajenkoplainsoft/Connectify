@@ -3,239 +3,422 @@
 namespace App\Services;
 
 use App\Models\Profile;
+use Illuminate\Support\Collection;
 
 class MatchService
 {
+    private const DEFAULT_WEIGHTS_PERCENT = [
+        'interests' => 70.0,
+        'mbti' => 20.0,
+        'zodiac' => 10.0,
+    ];
+
+    private const MIN_REQUIRED_INTERESTS = 5;
+
+    private const SEMANTIC_CATEGORY_SIMILARITY = 0.7;
+
     /**
-     * Calculate match score from 0..100 and return diagnostics.
+     * Calculate match score (0..100) without persisting it.
      *
-     * @param  array<string, float|int>|null  $weights
+     * @param  array<string, float|int>|null  $overrideWeights
      * @return array{
-     *   score: int,
-     *   similarities: array{interests:?float,mbti:?float,zodiac:?float},
+     *   final_score: int,
+     *   interest_similarity: float,
+     *   mbti_similarity: ?float,
+     *   zodiac_similarity: ?float,
+     *   used_weights: array{interests:float,mbti:float,zodiac:float},
      *   weights_input: array{interests:float,mbti:float,zodiac:float},
-     *   weights_effective: array{interests:float,mbti:float,zodiac:float},
-     *   ignored: string[]
+     *   skipped_factors: string[],
+     *   explanation: string[]
      * }
      */
-    public function calculateMatch(Profile $profileA, Profile $profileB, ?array $weights = null): array
+    public function calculateMatch(Profile $a, Profile $b, ?array $overrideWeights = null): array
     {
-        $profileA->loadMissing(['interest_tags', 'mbti', 'horoscope.horoscope_sign']);
-        $profileB->loadMissing(['interest_tags', 'mbti', 'horoscope.horoscope_sign']);
+        $a->loadMissing(['interest_tags', 'mbti', 'horoscope.horoscope_sign']);
+        $b->loadMissing(['interest_tags', 'mbti', 'horoscope.horoscope_sign']);
+
+        $weightsInput = $this->getUserWeights($a, $overrideWeights);
+        $weightsNormalized = $this->normalizeWeights($weightsInput);
+
+        $interestResult = $this->calculateInterestSimilarity($a, $b);
+        $mbtiSimilarity = $this->calculateMbtiSimilarity($a, $b);
+        $zodiacSimilarity = $this->calculateZodiacSimilarity($a, $b);
 
         $similarities = [
-            'interests' => $this->interestSimilarity($profileA, $profileB),
-            'mbti' => $this->mbtiSimilarity($profileA, $profileB),
-            'zodiac' => $this->zodiacSimilarity($profileA, $profileB),
+            'interests' => $interestResult['value'],
+            'mbti' => $mbtiSimilarity,
+            'zodiac' => $zodiacSimilarity,
         ];
 
-        $normalizedInput = $this->normalizeInputWeights($weights);
-        $effectiveWeights = $this->normalizeEffectiveWeights($normalizedInput, $similarities);
+        [$usedWeights, $skippedFactors] = $this->redistributeWeightsForMissingData($weightsNormalized, $similarities);
+        $finalScore = $this->calculateFinalScore($similarities, $usedWeights);
 
-        $final = 0.0;
-        foreach ($effectiveWeights as $factor => $weight) {
-            $similarity = $similarities[$factor];
-            if ($similarity !== null) {
-                $final += $similarity * $weight;
-            }
+        return [
+            'final_score' => $finalScore,
+            'interest_similarity' => $similarities['interests'],
+            'mbti_similarity' => $similarities['mbti'],
+            'zodiac_similarity' => $similarities['zodiac'],
+            'used_weights' => $usedWeights,
+            'weights_input' => $weightsNormalized,
+            'skipped_factors' => $skippedFactors,
+            'explanation' => $this->buildExplanation(
+                $similarities,
+                $weightsNormalized,
+                $usedWeights,
+                $skippedFactors,
+                $interestResult['notes']
+            ),
+        ];
+    }
+
+    public function calculateScore(Profile $a, Profile $b, ?array $overrideWeights = null): int
+    {
+        return $this->calculateMatch($a, $b, $overrideWeights)['final_score'];
+    }
+
+    /**
+     * Resolve weights for user A.
+     * Priority: method parameter -> profile fields -> config/default.
+     *
+     * @param  array<string, float|int>|null  $overrideWeights
+     * @return array{interests:float,mbti:float,zodiac:float}
+     */
+    private function getUserWeights(Profile $a, ?array $overrideWeights = null): array
+    {
+        if ($overrideWeights !== null) {
+            return $this->mapWeightKeys($overrideWeights);
         }
 
-        $ignored = [];
-        foreach ($similarities as $factor => $value) {
-            if ($value === null) {
-                $ignored[] = $factor;
-            }
+        $fromProfile = [
+            'interests' => $a->match_weight_interests ?? null,
+            'mbti' => $a->match_weight_mbti ?? null,
+            'zodiac' => $a->match_weight_zodiac ?? null,
+        ];
+
+        $hasCustomProfileWeights = $fromProfile['interests'] !== null
+            || $fromProfile['mbti'] !== null
+            || $fromProfile['zodiac'] !== null;
+
+        if ($hasCustomProfileWeights) {
+            return $this->mapWeightKeys($fromProfile);
+        }
+
+        $fromConfig = (array) config('matching.weights', self::DEFAULT_WEIGHTS_PERCENT);
+        return $this->mapWeightKeys($fromConfig);
+    }
+
+    /**
+     * Accept aliases and ensure numeric range 0..100 before normalization.
+     *
+     * @param  array<string, mixed>  $rawWeights
+     * @return array{interests:float,mbti:float,zodiac:float}
+     */
+    private function mapWeightKeys(array $rawWeights): array
+    {
+        return [
+            'interests' => $this->clampWeightPercent($rawWeights['interests'] ?? $rawWeights['interest'] ?? self::DEFAULT_WEIGHTS_PERCENT['interests']),
+            'mbti' => $this->clampWeightPercent($rawWeights['mbti'] ?? self::DEFAULT_WEIGHTS_PERCENT['mbti']),
+            'zodiac' => $this->clampWeightPercent($rawWeights['zodiac'] ?? $rawWeights['horoscope'] ?? self::DEFAULT_WEIGHTS_PERCENT['zodiac']),
+        ];
+    }
+
+    /**
+     * Normalize weights to 0..1. If sum != 100, auto-normalize.
+     *
+     * @param  array{interests:float,mbti:float,zodiac:float}  $weights
+     * @return array{interests:float,mbti:float,zodiac:float}
+     */
+    private function normalizeWeights(array $weights): array
+    {
+        $sum = array_sum($weights);
+
+        if ($sum <= 0.0) {
+            $weights = self::DEFAULT_WEIGHTS_PERCENT;
+            $sum = array_sum($weights);
         }
 
         return [
-            'score' => (int) round($final * 100),
-            'similarities' => $similarities,
-            'weights_input' => $normalizedInput,
-            'weights_effective' => $effectiveWeights,
-            'ignored' => $ignored,
+            'interests' => $weights['interests'] / $sum,
+            'mbti' => $weights['mbti'] / $sum,
+            'zodiac' => $weights['zodiac'] / $sum,
         ];
     }
 
-    public function calculateScore(Profile $profileA, Profile $profileB, ?array $weights = null): int
+    /**
+     * Missing MBTI/Zodiac are deactivated and remaining weights are redistributed.
+     * Interests are mandatory for scoring and therefore never deactivated.
+     *
+     * @param  array{interests:float,mbti:float,zodiac:float}  $weights
+     * @param  array{interests:float,mbti:?float,zodiac:?float}  $similarities
+     * @return array{0: array{interests:float,mbti:float,zodiac:float}, 1: string[]}
+     */
+    private function redistributeWeightsForMissingData(array $weights, array $similarities): array
     {
-        return $this->calculateMatch($profileA, $profileB, $weights)['score'];
+        $adjusted = $weights;
+        $skippedFactors = [];
+
+        foreach (['mbti', 'zodiac'] as $optionalFactor) {
+            if ($similarities[$optionalFactor] === null) {
+                $adjusted[$optionalFactor] = 0.0;
+                $skippedFactors[] = $optionalFactor;
+            }
+        }
+
+        $activeSum = array_sum($adjusted);
+        if ($activeSum <= 0.0) {
+            return [
+                ['interests' => 1.0, 'mbti' => 0.0, 'zodiac' => 0.0],
+                $skippedFactors,
+            ];
+        }
+
+        $normalized = [
+            'interests' => $adjusted['interests'] / $activeSum,
+            'mbti' => $adjusted['mbti'] / $activeSum,
+            'zodiac' => $adjusted['zodiac'] / $activeSum,
+        ];
+
+        return [$normalized, $skippedFactors];
     }
 
     /**
-     * Jaccard on tags + optional category overlap boost.
+     * Interest similarity 0..1 with semantic placeholder strategy.
+     *
+     * @return array{value:float,notes:string[]}
      */
-    private function interestSimilarity(Profile $profileA, Profile $profileB): ?float
+    private function calculateInterestSimilarity(Profile $a, Profile $b): array
     {
-        $tagsA = $profileA->interest_tags;
-        $tagsB = $profileB->interest_tags;
+        $tagsA = $a->interest_tags instanceof Collection ? $a->interest_tags : collect();
+        $tagsB = $b->interest_tags instanceof Collection ? $b->interest_tags : collect();
 
         if ($tagsA->isEmpty() || $tagsB->isEmpty()) {
-            return null;
+            return [
+                'value' => 0.0,
+                'notes' => ['At least one profile has no interests; interest similarity set to 0.0.'],
+            ];
         }
 
-        $idsA = $tagsA->pluck('id')->all();
-        $idsB = $tagsB->pluck('id')->all();
+        $pairScoreAB = $this->averageBestTagMatches($tagsA, $tagsB);
+        $pairScoreBA = $this->averageBestTagMatches($tagsB, $tagsA);
+        $baseSimilarity = ($pairScoreAB + $pairScoreBA) / 2;
 
-        $sharedTags = count(array_intersect($idsA, $idsB));
-        $allTags = count(array_unique(array_merge($idsA, $idsB)));
-        $tagScore = $allTags > 0 ? ($sharedTags / $allTags) : 0.0;
+        $countA = $tagsA->count();
+        $countB = $tagsB->count();
+        $notes = [];
 
-        $categoriesA = $tagsA->pluck('category_id')->filter()->unique()->values()->all();
-        $categoriesB = $tagsB->pluck('category_id')->filter()->unique()->values()->all();
-
-        if (empty($categoriesA) || empty($categoriesB)) {
-            return $this->clamp01($tagScore);
+        if ($countA < self::MIN_REQUIRED_INTERESTS || $countB < self::MIN_REQUIRED_INTERESTS) {
+            $completenessFactor = min($countA, $countB) / self::MIN_REQUIRED_INTERESTS;
+            $baseSimilarity *= $this->clamp01($completenessFactor);
+            $notes[] = sprintf(
+                'Insufficient interests (required: %d). Applied completeness factor %.2f.',
+                self::MIN_REQUIRED_INTERESTS,
+                $this->clamp01($completenessFactor)
+            );
         }
 
-        $sharedCategories = count(array_intersect($categoriesA, $categoriesB));
-        $allCategories = count(array_unique(array_merge($categoriesA, $categoriesB)));
-        $categoryScore = $allCategories > 0 ? ($sharedCategories / $allCategories) : 0.0;
-
-        return $this->clamp01(($tagScore * 0.7) + ($categoryScore * 0.3));
+        return [
+            'value' => $this->clamp01($baseSimilarity),
+            'notes' => $notes,
+        ];
     }
 
     /**
-     * Exact match: 1.0, otherwise letter-overlap ratio (0.0..0.75).
+     * Placeholder semantic strategy:
+     * - exact same tag -> 1.0
+     * - same category_id -> 0.7
+     * - otherwise -> 0.0
+     * This is easy to replace later with NLP/embedding similarity.
      */
-    private function mbtiSimilarity(Profile $profileA, Profile $profileB): ?float
+    private function tagToTagSimilarity(object $tagA, object $tagB): float
     {
-        if (!$profileA->mbti || !$profileB->mbti) {
-            return null;
+        if ((int) ($tagA->id ?? 0) === (int) ($tagB->id ?? -1)) {
+            return 1.0;
         }
 
-        $typeA = strtoupper((string) $profileA->mbti->type);
-        $typeB = strtoupper((string) $profileB->mbti->type);
+        $categoryA = $tagA->category_id ?? null;
+        $categoryB = $tagB->category_id ?? null;
+        if ($categoryA !== null && $categoryB !== null && (int) $categoryA === (int) $categoryB) {
+            return self::SEMANTIC_CATEGORY_SIMILARITY;
+        }
 
+        return 0.0;
+    }
+
+    private function averageBestTagMatches(Collection $source, Collection $target): float
+    {
+        if ($source->isEmpty() || $target->isEmpty()) {
+            return 0.0;
+        }
+
+        $sum = 0.0;
+        foreach ($source as $sourceTag) {
+            $best = 0.0;
+            foreach ($target as $targetTag) {
+                $score = $this->tagToTagSimilarity($sourceTag, $targetTag);
+                if ($score > $best) {
+                    $best = $score;
+                }
+            }
+            $sum += $best;
+        }
+
+        return $sum / $source->count();
+    }
+
+    /**
+     * MBTI similarity by letter position.
+     * 4/4 => 1.0, 3/4 => 0.75, etc.
+     */
+    private function calculateMbtiSimilarity(Profile $a, Profile $b): ?float
+    {
+        $typeA = strtoupper((string) ($a->mbti?->type ?? ''));
+        $typeB = strtoupper((string) ($b->mbti?->type ?? ''));
         if (strlen($typeA) !== 4 || strlen($typeB) !== 4) {
             return null;
         }
 
-        if ($typeA === $typeB) {
-            return 1.0;
-        }
-
-        $same = 0;
+        $matches = 0;
         for ($i = 0; $i < 4; $i++) {
             if ($typeA[$i] === $typeB[$i]) {
-                $same++;
+                $matches++;
             }
         }
 
-        return $this->clamp01($same / 4);
+        return $this->clamp01($matches / 4);
     }
 
     /**
-     * Same sign: 1.0, same element: 0.65, complementary elements: 0.35, else: 0.15.
+     * Zodiac similarity via compatibility matrix (fallback to element logic).
      */
-    private function zodiacSimilarity(Profile $profileA, Profile $profileB): ?float
+    private function calculateZodiacSimilarity(Profile $a, Profile $b): ?float
     {
-        $signA = $profileA->horoscope?->horoscope_sign?->name;
-        $signB = $profileB->horoscope?->horoscope_sign?->name;
-
+        $signA = $a->horoscope?->horoscope_sign?->name;
+        $signB = $b->horoscope?->horoscope_sign?->name;
         if (!$signA || !$signB) {
             return null;
         }
 
-        if ($signA === $signB) {
-            return 1.0;
+        $matrix = $this->zodiacCompatibilityMatrix();
+        if (isset($matrix[$signA][$signB])) {
+            return $this->clamp01((float) $matrix[$signA][$signB]);
         }
 
-        $elementMap = [
+        $element = [
             'Aries' => 'fire', 'Leo' => 'fire', 'Sagittarius' => 'fire',
             'Taurus' => 'earth', 'Virgo' => 'earth', 'Capricorn' => 'earth',
             'Gemini' => 'air', 'Libra' => 'air', 'Aquarius' => 'air',
             'Cancer' => 'water', 'Scorpio' => 'water', 'Pisces' => 'water',
         ];
 
-        $elementA = $elementMap[$signA] ?? null;
-        $elementB = $elementMap[$signB] ?? null;
-
-        if (!$elementA || !$elementB) {
-            return null;
+        $aEl = $element[$signA] ?? null;
+        $bEl = $element[$signB] ?? null;
+        if (!$aEl || !$bEl) {
+            return 0.5;
         }
 
-        if ($elementA === $elementB) {
-            return 0.65;
+        if ($aEl === $bEl) {
+            return 0.7;
         }
 
-        $isComplementary =
-            ($elementA === 'fire' && $elementB === 'air') ||
-            ($elementA === 'air' && $elementB === 'fire') ||
-            ($elementA === 'water' && $elementB === 'earth') ||
-            ($elementA === 'earth' && $elementB === 'water');
+        $complementary = ($aEl === 'fire' && $bEl === 'air')
+            || ($aEl === 'air' && $bEl === 'fire')
+            || ($aEl === 'water' && $bEl === 'earth')
+            || ($aEl === 'earth' && $bEl === 'water');
 
-        return $isComplementary ? 0.35 : 0.15;
+        return $complementary ? 0.6 : 0.3;
     }
 
     /**
-     * @param  array<string, float|int>|null  $weights
-     * @return array{interests:float,mbti:float,zodiac:float}
-     */
-    private function normalizeInputWeights(?array $weights): array
-    {
-        $defaults = config('matching.weights', [
-            'interests' => 0.7,
-            'mbti' => 0.2,
-            'zodiac' => 0.1,
-        ]);
-
-        $input = [
-            'interests' => (float) ($weights['interests'] ?? $weights['interest'] ?? $defaults['interests'] ?? 0.7),
-            'mbti' => (float) ($weights['mbti'] ?? $defaults['mbti'] ?? 0.2),
-            'zodiac' => (float) ($weights['zodiac'] ?? $weights['horoscope'] ?? $defaults['zodiac'] ?? 0.1),
-        ];
-
-        foreach ($input as $key => $value) {
-            $input[$key] = max(0.0, $value);
-        }
-
-        $sum = array_sum($input);
-        if ($sum <= 0) {
-            return ['interests' => 0.7, 'mbti' => 0.2, 'zodiac' => 0.1];
-        }
-
-        foreach ($input as $key => $value) {
-            $input[$key] = $value / $sum;
-        }
-
-        return $input;
-    }
-
-    /**
-     * Redistribute weights only among factors with available data.
+     * Intentionally partial matrix for easy extension.
+     * Missing combinations fall back to element-based logic.
      *
-     * @param  array{interests:float,mbti:float,zodiac:float}  $weights
-     * @param  array{interests:?float,mbti:?float,zodiac:?float}  $similarities
-     * @return array{interests:float,mbti:float,zodiac:float}
+     * @return array<string, array<string, float>>
      */
-    private function normalizeEffectiveWeights(array $weights, array $similarities): array
+    private function zodiacCompatibilityMatrix(): array
     {
-        $active = [];
-        foreach ($similarities as $factor => $value) {
-            if ($value !== null) {
-                $active[$factor] = $weights[$factor];
-            }
-        }
-
-        if (empty($active)) {
-            return ['interests' => 0.0, 'mbti' => 0.0, 'zodiac' => 0.0];
-        }
-
-        $sum = array_sum($active);
-        if ($sum <= 0) {
-            $equal = 1.0 / count($active);
-            return [
-                'interests' => isset($active['interests']) ? $equal : 0.0,
-                'mbti' => isset($active['mbti']) ? $equal : 0.0,
-                'zodiac' => isset($active['zodiac']) ? $equal : 0.0,
-            ];
-        }
-
         return [
-            'interests' => isset($active['interests']) ? ($active['interests'] / $sum) : 0.0,
-            'mbti' => isset($active['mbti']) ? ($active['mbti'] / $sum) : 0.0,
-            'zodiac' => isset($active['zodiac']) ? ($active['zodiac'] / $sum) : 0.0,
+            'Aries' => ['Leo' => 0.9, 'Sagittarius' => 0.9, 'Gemini' => 0.8, 'Aquarius' => 0.8, 'Aries' => 1.0],
+            'Taurus' => ['Virgo' => 0.9, 'Capricorn' => 0.9, 'Cancer' => 0.8, 'Pisces' => 0.8, 'Taurus' => 1.0],
+            'Gemini' => ['Libra' => 0.9, 'Aquarius' => 0.9, 'Aries' => 0.8, 'Leo' => 0.8, 'Gemini' => 1.0],
+            'Cancer' => ['Scorpio' => 0.9, 'Pisces' => 0.9, 'Taurus' => 0.8, 'Virgo' => 0.8, 'Cancer' => 1.0],
+            'Leo' => ['Aries' => 0.9, 'Sagittarius' => 0.9, 'Gemini' => 0.8, 'Libra' => 0.8, 'Leo' => 1.0],
+            'Virgo' => ['Taurus' => 0.9, 'Capricorn' => 0.9, 'Cancer' => 0.8, 'Scorpio' => 0.8, 'Virgo' => 1.0],
+            'Libra' => ['Gemini' => 0.9, 'Aquarius' => 0.9, 'Leo' => 0.8, 'Sagittarius' => 0.8, 'Libra' => 1.0],
+            'Scorpio' => ['Cancer' => 0.9, 'Pisces' => 0.9, 'Virgo' => 0.8, 'Capricorn' => 0.8, 'Scorpio' => 1.0],
+            'Sagittarius' => ['Aries' => 0.9, 'Leo' => 0.9, 'Libra' => 0.8, 'Aquarius' => 0.8, 'Sagittarius' => 1.0],
+            'Capricorn' => ['Taurus' => 0.9, 'Virgo' => 0.9, 'Scorpio' => 0.8, 'Pisces' => 0.8, 'Capricorn' => 1.0],
+            'Aquarius' => ['Gemini' => 0.9, 'Libra' => 0.9, 'Aries' => 0.8, 'Sagittarius' => 0.8, 'Aquarius' => 1.0],
+            'Pisces' => ['Cancer' => 0.9, 'Scorpio' => 0.9, 'Taurus' => 0.8, 'Capricorn' => 0.8, 'Pisces' => 1.0],
         ];
+    }
+
+    /**
+     * @param  array{interests:float,mbti:?float,zodiac:?float}  $similarities
+     * @param  array{interests:float,mbti:float,zodiac:float}  $usedWeights
+     */
+    private function calculateFinalScore(array $similarities, array $usedWeights): int
+    {
+        $final = ($similarities['interests'] * $usedWeights['interests'])
+            + (($similarities['mbti'] ?? 0.0) * $usedWeights['mbti'])
+            + (($similarities['zodiac'] ?? 0.0) * $usedWeights['zodiac']);
+
+        return (int) round($this->clamp01($final) * 100);
+    }
+
+    /**
+     * @param  array{interests:float,mbti:?float,zodiac:?float}  $similarities
+     * @param  array{interests:float,mbti:float,zodiac:float}  $weightsInput
+     * @param  array{interests:float,mbti:float,zodiac:float}  $usedWeights
+     * @param  string[]  $skippedFactors
+     * @param  string[]  $interestNotes
+     * @return string[]
+     */
+    private function buildExplanation(
+        array $similarities,
+        array $weightsInput,
+        array $usedWeights,
+        array $skippedFactors,
+        array $interestNotes
+    ): array {
+        $messages = [];
+        $messages[] = sprintf(
+            'Input weights normalized: interests %.2f, mbti %.2f, zodiac %.2f.',
+            $weightsInput['interests'],
+            $weightsInput['mbti'],
+            $weightsInput['zodiac']
+        );
+
+        if (!empty($skippedFactors)) {
+            $messages[] = 'Skipped factors due to missing data: ' . implode(', ', $skippedFactors) . '.';
+            $messages[] = sprintf(
+                'Redistributed weights: interests %.2f, mbti %.2f, zodiac %.2f.',
+                $usedWeights['interests'],
+                $usedWeights['mbti'],
+                $usedWeights['zodiac']
+            );
+        }
+
+        foreach ($interestNotes as $note) {
+            $messages[] = $note;
+        }
+
+        $messages[] = sprintf(
+            'Similarities -> interests %.2f, mbti %s, zodiac %s.',
+            $similarities['interests'],
+            $similarities['mbti'] === null ? 'n/a' : number_format($similarities['mbti'], 2),
+            $similarities['zodiac'] === null ? 'n/a' : number_format($similarities['zodiac'], 2)
+        );
+
+        return $messages;
+    }
+
+    private function clampWeightPercent(mixed $value): float
+    {
+        if (!is_numeric($value)) {
+            return 0.0;
+        }
+
+        return max(0.0, min(100.0, (float) $value));
     }
 
     private function clamp01(float $value): float
