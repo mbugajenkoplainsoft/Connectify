@@ -80,4 +80,6 @@
   2. Die entsprechende Datei aus `database/migrations` löschen
 
 
+### Dokumentation
 
+- [MatchService Testanleitung](docs/testing/MATCHSERVICE_TESTING.md)
