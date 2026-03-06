@@ -109,10 +109,13 @@ class DatabaseSeeder extends Seeder
                 'mbti_id' => \App\Models\Mbti::inRandomOrder()->first()->id,
                 'horoscope_id' => \App\Models\Horoscope::inRandomOrder()->first()->id,
                 'interests_user_id' => $user->id,
+                'match_weight_interests' => 70,
+                'match_weight_mbti' => 20,
+                'match_weight_zodiac' => 10,
             ]);
 
             $profile->interest_tags()
-                    ->attach(\App\Models\InterestTag::inRandomOrder()->limit(3)->pluck('id')->toArray());
+                    ->attach(\App\Models\InterestTag::inRandomOrder()->limit(5)->pluck('id')->toArray());
 
             \App\Models\SettingsUser::create([
                 'user_id' => $user->id,

@@ -26,6 +26,9 @@ use Illuminate\Database\Eloquent\Model;
  * @property int|null $mbti_id
  * @property int|null $horoscope_id
  * @property int $interests_user_id
+ * @property int $match_weight_interests
+ * @property int $match_weight_mbti
+ * @property int $match_weight_zodiac
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -47,6 +50,9 @@ class Profile extends Model
 		'mbti_id' => 'int',
 		'horoscope_id' => 'int',
 		'interests_user_id' => 'int',
+		'match_weight_interests' => 'int',
+		'match_weight_mbti' => 'int',
+		'match_weight_zodiac' => 'int',
 		'prompts' => 'array',
 	];
 
@@ -63,6 +69,9 @@ class Profile extends Model
 		'mbti_id',
 		'horoscope_id',
 		'interests_user_id',
+		'match_weight_interests',
+		'match_weight_mbti',
+		'match_weight_zodiac',
 	];
 
 	public function horoscope()

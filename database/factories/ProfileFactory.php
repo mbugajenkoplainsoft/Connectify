@@ -22,12 +22,15 @@ class ProfileFactory extends Factory
             'display_name' => $this->faker->name(),
             'biography' => $this->faker->sentence(3),
             'birthdate' => $this->faker->dateTime()->format('Y-m-d H:i:s'),
-            'gender' => null,
+            'gender' => $this->faker->numberBetween(0, 3),
             'pronouns' => $this->faker->sentence(3),
             'location' => $this->faker->sentence(3),
             'mbti_id' => $this->faker->numberBetween(1, 10),
             'horoscope_id' => $this->faker->numberBetween(1, 10),
             'interests_user_id' => $this->faker->numberBetween(1, 10),
+            'match_weight_interests' => 70,
+            'match_weight_mbti' => 20,
+            'match_weight_zodiac' => 10,
         ];
     }
 }
