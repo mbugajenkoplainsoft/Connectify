@@ -41,6 +41,9 @@ Route::middleware('auth')->group(function () {
 
 Route::get('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'create'])
     ->name('birthchart.input');
+Route::get('/birthchart/saved', [\App\Http\Controllers\BirthChartController::class, 'showSaved'])
+    ->name('birthchart.saved')
+    ->middleware('auth');
 Route::post('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'store'])
     ->name('birthchart.generate');
 

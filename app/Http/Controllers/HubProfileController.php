@@ -209,19 +209,25 @@ class HubProfileController extends Controller
     public function horoscope(): View
     {
         $profile = $this->getOrCreateProfile();
-        $profile->load(['horoscope.horoscope_sign']);
-        $signs = HoroscopeSign::orderBy('id')->get();
+        $profile->load([
+            'horoscope.horoscope_sign',
+            'horoscope.horoscope_type',
+            'horoscope.placements.horoscope_sign',
+            'horoscope.placements.horoscope_type',
+        ]);
 
-        return view('hub.profile.horoscope', compact('profile', 'signs'));
+        $hasFullChart = (bool) $profile->horoscope?->is_full_chart;
+        $signs        = HoroscopeSign::orderBy('id')->get();
+
+        return view('hub.profile.horoscope', compact('profile', 'hasFullChart', 'signs'));
     }
 
     public function saveHoroscope(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'sign_id' => 'required|exists:horoscope_signs,id',
+            'sign_id' => 'required|integer|exists:horoscope_signs,id',
         ]);
 
-        // type id=1 is Sun sign (first horoscope type seeded)
         $sunType   = HoroscopeType::first();
         $horoscope = Horoscope::firstOrCreate([
             'hs_id' => (int) $validated['sign_id'],

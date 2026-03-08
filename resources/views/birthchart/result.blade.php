@@ -79,12 +79,27 @@
             @endif
         </div>
         <div class="flex items-center gap-3 no-print">
-            <a href="{{ route('birthchart.input') }}" 
+            @if(auth()->check())
+            <a href="{{ route('hub.profile.horoscope') }}"
                class="px-4 py-2 text-y2k-pink hover:text-y2k font-subheader transition flex items-center gap-1 rounded-y2k hover:bg-white/10">
-                ← New Chart
+                ← Profile
+            </a>
+            @endif
+            <a href="{{ route('birthchart.input') }}"
+               class="px-4 py-2 text-y2k-pink hover:text-y2k font-subheader transition flex items-center gap-1 rounded-y2k hover:bg-white/10">
+                ↺ New Chart
             </a>
         </div>
     </div>
+
+    @if(!empty($savedToProfile))
+    <div class="mb-6 p-4 card-y2k border-green-400/50 animate-fade-in no-print" role="alert">
+        <p class="font-subheader text-green-700">
+            Chart saved to your profile —
+            <a href="{{ route('hub.profile.horoscope') }}" class="underline hover:no-underline">view it here</a>
+        </p>
+    </div>
+    @endif
 
     @if(!empty($chartData))
         <!-- Main Grid Layout -->
@@ -428,18 +443,24 @@
 
         <!-- Action Buttons -->
         <div class="mt-8 flex flex-wrap gap-3 justify-center no-print animate-fade-in" style="animation-delay: 350ms">
-            <button onclick="window.print()" 
+            <button onclick="window.print()"
                     class="btn-gradient flex items-center gap-2 rounded-y2k-xl">
                 <span>🖨️</span> <span class="font-subheader">Print / Save PDF</span>
             </button>
-            <button onclick="navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied!'))" 
+            <button onclick="navigator.clipboard.writeText(window.location.href).then(() => alert('Link copied!'))"
                     class="btn-gradient flex items-center gap-2 rounded-y2k-xl">
                 <span>🔗</span> <span class="font-subheader">Copy Link</span>
             </button>
-            <a href="{{ route('birthchart.input') }}" 
+            <a href="{{ route('birthchart.input') }}"
                class="px-6 py-3 border border-y2k-violet/40 text-y2k rounded-y2k-xl hover:bg-y2k-blue/20 transition flex items-center gap-2 font-subheader">
                 <span>↺</span> New Chart
             </a>
+            @if(auth()->check())
+            <a href="{{ route('hub.profile.horoscope') }}"
+               class="px-6 py-3 border border-y2k-violet/40 text-y2k rounded-y2k-xl hover:bg-y2k-blue/20 transition flex items-center gap-2 font-subheader">
+                <span>←</span> Back to Profile
+            </a>
+            @endif
         </div>
 
     @else

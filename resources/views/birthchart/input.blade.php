@@ -106,14 +106,19 @@
                     <span id="btn-loading" class="hidden font-subheader">⏳ Generating...</span>
                 </button>
                 <p class="mt-3 text-center text-xs text-y2k-violet-dark/70 font-sans">
-                    Results open in new tab • Your data is processed securely and not stored
+                    Results open in new tab • Your data is processed securely
+                    @if(auth()->check()) • Chart saved to your profile @endif
                 </p>
             </div>
         </form>
 
         <!-- Privacy Notice -->
         <div class="mt-8 text-center text-xs text-y2k-violet-dark/70 font-sans animate-fade-in" style="animation-delay: 700ms">
-            <p>🔒 Your birth data is sent directly to the chart API and never stored on our servers.</p>
+            @if(auth()->check())
+                <p>🔒 Your birth chart will be saved to your profile for use in matching. Birth data is sent securely to the chart API.</p>
+            @else
+                <p>🔒 Your birth data is sent directly to the chart API and is not stored (sign in to save your chart to your profile).</p>
+            @endif
         </div>
     </div>
 @endsection

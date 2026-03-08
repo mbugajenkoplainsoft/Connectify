@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\BirthChartMapper;
+use App\Models\Horoscope;
 use App\Services\AstrologyService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\View\View;
 
 class BirthChartController extends Controller
 {
@@ -16,9 +20,54 @@ class BirthChartController extends Controller
     /**
      * Show the birth data input form
      */
-    public function create()
+    public function create(): View
     {
         return view('birthchart.input');
+    }
+
+    /**
+     * Display the saved birth chart for the authenticated user's profile.
+     * Reconstructs chartData from DB records via BirthChartMapper::load().
+     */
+    public function showSaved(): View|RedirectResponse
+    {
+        $profile = auth()->user()->profile;
+
+        if (! $profile?->horoscope_id) {
+            return redirect()->route('birthchart.input');
+        }
+
+        $anchor = Horoscope::find($profile->horoscope_id);
+
+        if (! $anchor || ! $anchor->is_full_chart) {
+            return redirect()->route('birthchart.input');
+        }
+
+        $chartData      = BirthChartMapper::load($anchor);
+        $planets        = $chartData['planets'] ?? [];
+        $extendedPoints = $chartData['extended_points'] ?? [];
+
+        // SVG wheel: non-fatal; result view shows a placeholder when null
+        $svgWheel = null;
+        try {
+            $svgWheel = $this->astrologyService->getSvgChartWheel($chartData);
+        } catch (\Exception) {}
+
+        $elementDistribution  = $this->astrologyService->calculateElementDistribution($planets, $extendedPoints);
+        $modalityDistribution = $this->astrologyService->calculateModalityDistribution($planets, $extendedPoints);
+        $genderDistribution   = $this->astrologyService->calculateGenderDistribution($planets, $extendedPoints);
+
+        $input = [
+            'birthplace' => $anchor->birth_location ?? '',
+            'birthdate'  => $anchor->birth_datetime_utc?->format('Y-m-d') ?? '',
+            'birthtime'  => $anchor->birth_datetime_utc?->format('H:i') ?? '',
+            'timezone'   => $anchor->birth_timezone ?? '',
+        ];
+
+        return view('birthchart.result', compact(
+            'chartData', 'input', 'svgWheel',
+            'elementDistribution', 'modalityDistribution', 'genderDistribution'
+        ));
     }
 
     /**
@@ -50,7 +99,32 @@ class BirthChartController extends Controller
             $elementDistribution = $this->astrologyService->calculateElementDistribution($planets, $extendedPoints);
             $modalityDistribution = $this->astrologyService->calculateModalityDistribution($planets, $extendedPoints);
             $genderDistribution = $this->astrologyService->calculateGenderDistribution($planets, $extendedPoints);
-            
+
+            // Persist the full birth chart for authenticated users who have a profile
+            $savedToProfile = false;
+            if (auth()->check()) {
+                $profile = auth()->user()->profile;
+                if ($profile) {
+                    try {
+                        $anchor = BirthChartMapper::save($profile, $chartData, $validated);
+
+                        // Update profile.horoscope_id when a new anchor was created
+                        if ($profile->horoscope_id !== $anchor->id) {
+                            $profile->horoscope_id = $anchor->id;
+                            $profile->save();
+                        }
+
+                        $savedToProfile = true;
+                    } catch (\Exception $e) {
+                        // Non-fatal: chart display still works; log for debugging
+                        Log::warning('BirthChartMapper: failed to persist birth chart', [
+                            'user_id' => auth()->id(),
+                            'error'   => $e->getMessage(),
+                        ]);
+                    }
+                }
+            }
+
             // Store in session for the result page (avoids re-calling API)
             session()->flash('birthchart_data', [
                 'input' => $validated,
@@ -59,12 +133,13 @@ class BirthChartController extends Controller
             ]);
 
             return view('birthchart.result', [
-                'chartData' => $chartData,
-                'input' => $validated,
-                'svgWheel' => $svgWheel,
-                'elementDistribution' => $elementDistribution,
+                'chartData'            => $chartData,
+                'input'                => $validated,
+                'svgWheel'             => $svgWheel,
+                'elementDistribution'  => $elementDistribution,
                 'modalityDistribution' => $modalityDistribution,
-                'genderDistribution' => $genderDistribution,
+                'genderDistribution'   => $genderDistribution,
+                'savedToProfile'       => $savedToProfile,
             ]);
             
         } catch (\Exception $e) {
