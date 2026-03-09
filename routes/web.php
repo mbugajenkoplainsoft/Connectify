@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -37,6 +38,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'verified'])->prefix('connectify')->name('connectify.')->group(function () {
+    Route::get('/',                   [ConnectifyController::class, 'index'])->name('index');
+    Route::get('/horoscope-matching', [ConnectifyController::class, 'horoscopeMatching'])->name('horoscope-matching');
+    Route::post('/horoscope-matching',[ConnectifyController::class, 'calculateSynastry'])->name('horoscope-matching.calculate');
 });
 
 Route::get('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'create'])

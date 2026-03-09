@@ -339,6 +339,89 @@ class AstrologyService
     }
 
     /**
+     * Calculate synastry (inter-chart) aspects between two birth charts.
+     *
+     * @param  array  $chartDataA  Normalised chart from BirthChartMapper::load() or getBirthChart()
+     * @param  array  $chartDataB  Same format for the second person
+     * @return array{interaspects: array<array{p1:string,p2:string,aspect:string,glyph:string,orb:float,off:float}>}
+     * @throws RuntimeException
+     */
+    public function getSynastry(array $chartDataA, array $chartDataB): array
+    {
+        $endpoint = $this->resolvePath('/synastry');
+        $token    = config('services.api.token');
+
+        $request = Http::withHeaders(['Accept' => 'application/json'])
+            ->withOptions(['verify' => config('app.env') === 'production'])
+            ->timeout($this->timeout);
+
+        if (!empty($token)) {
+            $request = $request->withHeaders(['Authorization' => 'Bearer ' . $token]);
+        }
+
+        $payload = [
+            'chart_a' => $this->buildSynastryChartPayload($chartDataA),
+            'chart_b' => $this->buildSynastryChartPayload($chartDataB),
+        ];
+
+        Log::info('AstrologyService: POST /synastry', ['endpoint' => $endpoint]);
+        $response = $request->post($endpoint, $payload);
+
+        if ($response->failed()) {
+            Log::error('AstrologyService: synastry request failed', [
+                'status'   => $response->status(),
+                'body'     => $response->body(),
+                'endpoint' => $endpoint,
+            ]);
+            throw new RuntimeException('Synastry API call failed (HTTP ' . $response->status() . ')');
+        }
+
+        $data = $response->json() ?? [];
+
+        return [
+            'interaspects' => $data['interaspects'] ?? [],
+        ];
+    }
+
+    /**
+     * Convert a normalised chartData array into the planet dict format the Starluck API expects:
+     *   { "Sun": { "lon": 123.45, "sign": "Aries", "deg": 3.45, "house": 1, "retro": false }, … }
+     */
+    private function buildSynastryChartPayload(array $chartData): array
+    {
+        $planets = [];
+
+        foreach (array_merge($chartData['planets'] ?? [], $chartData['extended_points'] ?? []) as $p) {
+            if (empty($p['name']) || !isset($p['longitude'])) {
+                continue;
+            }
+            $planets[$p['name']] = [
+                'lon'   => (float) $p['longitude'],
+                'sign'  => $p['sign']       ?? '',
+                'deg'   => (float) ($p['degree']    ?? 0),
+                'house' => (int)   ($p['house']     ?? 1),
+                'retro' => (bool)  ($p['retrograde'] ?? false),
+            ];
+        }
+
+        return ['planets' => $planets];
+    }
+
+    /**
+     * Resolve a Starluck API path relative to the configured base URL.
+     * Strips any known action suffix from the configured endpoint first.
+     *   e.g. "http://localhost:8001/api/v1" + "/synastry" -> "http://localhost:8001/api/v1/synastry"
+     *        "http://localhost:8001/api/v1/natal" + "/synastry" -> "http://localhost:8001/api/v1/synastry"
+     */
+    private function resolvePath(string $path): string
+    {
+        $base = rtrim(config('services.api.endpoint') ?? $this->baseUrl, '/');
+        // Strip any previously appended endpoint action
+        $base = preg_replace('#/(natal|synastry|svg|biwheel|composite|report|forecast)$#', '', $base);
+        return $base . $path;
+    }
+
+    /**
      * Get SVG chart wheel visualization from Starluck API
      */
     public function getSvgChartWheel(array $chartData): ?string

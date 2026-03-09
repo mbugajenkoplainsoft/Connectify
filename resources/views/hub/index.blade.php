@@ -34,6 +34,23 @@
                         <div class="font-subheader text-y2k-pink mb-2">👤 Profile</div>
                         <p class="text-y2k-violet/80 font-sans text-sm">Manage your account</p>
                     </a>
+
+                    <a href="{{ route('connectify.index') }}"
+                       class="p-4 bg-y2k-violet/20 rounded-y2k hover:bg-y2k-violet/40 transition border border-y2k-violet/30 text-center sm:col-span-2">
+                        <div class="font-subheader text-y2k mb-2">💫 Connectify</div>
+                        <p class="text-y2k-violet/80 font-sans text-sm">Discover your cosmic compatibility with others</p>
+                    </a>
+                </div>
+
+                <!-- Logout -->
+                <div class="mt-8 text-center">
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit"
+                                class="px-6 py-2 font-subheader text-sm text-y2k-pink border border-y2k-pink/40 rounded-y2k hover:bg-y2k-pink/20 transition">
+                            🚪 Log Out
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

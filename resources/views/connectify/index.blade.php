@@ -1,6 +1,46 @@
 @extends('layouts.app')
 
-@section('title','Hub • '.config('app.name'))
+@section('title', 'Connectify • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Match and connect with people on Connectify. Browse profiles filtered by horoscope, MBTI, interests, and more to find compatible connections.">
+    <meta name="description" content="Discover your cosmic compatibility — Connectify brings horoscope synastry to life.">
 @endpush
+
+@section('body-classes', 'relative')
+@section('wrapper-classes', 'min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden')
+
+@section('content')
+<div class="max-w-3xl mx-auto relative z-10">
+
+    {{-- Header --}}
+    <div class="text-center mb-10 animate-fade-in">
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">CONNECTIFY</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">Let the stars show you the way</p>
+    </div>
+
+    {{-- Single feature card --}}
+    <div class="card-y2k animate-fade-in" style="animation-delay: 100ms">
+        <a href="{{ route('connectify.horoscope-matching') }}"
+           class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
+            <div class="text-5xl select-none">🔭</div>
+            <div>
+                <p class="font-subheader text-y2k text-xl mb-1">Horoscope Matching</p>
+                <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
+                    Compare birth charts through synastry — see which planetary energies flow together
+                    and which create friction between you and any other profile.
+                </p>
+                <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
+                    Calculate Synastry →
+                </p>
+            </div>
+        </a>
+    </div>
+
+    {{-- Back link --}}
+    <div class="mt-8 text-center animate-fade-in" style="animation-delay: 200ms">
+        <a href="{{ route('hub') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
+            ← Back to Hub
+        </a>
+    </div>
+
+</div>
+@endsection
