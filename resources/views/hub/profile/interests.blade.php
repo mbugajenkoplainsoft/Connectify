@@ -30,6 +30,12 @@
         </div>
     @endif
 
+    @if(session('status') === 'tag-suggested')
+        <div class="mb-6 p-4 card-y2k border-y2k/40 animate-fade-in" role="alert">
+            <p class="font-subheader text-y2k">✅ Tag suggestion submitted! It will appear once an admin approves it.</p>
+        </div>
+    @endif
+
     @php
         $selectedIds = $profile->interest_tags->pluck('id')->toArray();
     @endphp
@@ -93,6 +99,53 @@
         @php
             $uncategorised = $categories->flatMap(fn($c) => []); // populated below
         @endphp
+        {{-- Suggest a tag --}}
+        <div class="card-y2k animate-fade-in mt-2 mb-2" x-data="{ open: false }"
+             style="animation-delay: {{ $categories->count() * 60 }}ms">
+            <button type="button" @click="open = !open"
+                    class="w-full flex items-center justify-between font-subheader text-y2k-violet/70 text-sm hover:text-y2k transition">
+                <span>💡 Suggest a new tag</span>
+                <span x-text="open ? '▲' : '▼'" class="text-xs"></span>
+            </button>
+            <div x-show="open" x-transition class="mt-4 pt-4 border-t border-y2k-violet/10">
+                <p class="font-sans text-y2k-violet/60 text-xs mb-3">
+                    Can't find what you're looking for? Submit a tag suggestion — it will be reviewed by an admin before going live.
+                </p>
+                <form action="{{ route('hub.profile.interests.suggest') }}" method="POST" class="space-y-3">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-subheader text-y2k-violet text-xs mb-1">Tag name <span class="text-red-400">*</span></label>
+                            <input type="text" name="name" required maxlength="100"
+                                   placeholder="e.g. Bouldering"
+                                   class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
+                        </div>
+                        <div>
+                            <label class="block font-subheader text-y2k-violet text-xs mb-1">Category <span class="text-red-400">*</span></label>
+                            <select name="category_id" required
+                                    class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
+                                <option value="">Select a category</option>
+                                @foreach($categories as $cat)
+                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block font-subheader text-y2k-violet text-xs mb-1">Short description (optional)</label>
+                        <input type="text" name="definition" maxlength="100"
+                               placeholder="A brief description of this tag"
+                               class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
+                    </div>
+                    <div class="flex justify-end">
+                        <button type="submit"
+                                class="px-5 py-2 font-subheader text-sm text-white bg-y2k-violet rounded-y2k hover:bg-y2k-violet/90 transition">
+                            Submit Suggestion
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
         {{-- Bottom sticky save button for long pages --}}
         <div class="sticky bottom-6 mt-6 flex justify-center animate-fade-in">
             <button type="submit"

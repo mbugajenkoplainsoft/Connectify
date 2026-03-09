@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
 use App\Http\Controllers\ProfileController;
@@ -11,9 +12,14 @@ Route::get('/', function () {
 
 Route::get('/hub', function () {
     return view('hub.index');
-})->middleware(['auth', 'verified'])->name('hub');
+})->middleware(['auth', 'verified', 'not.restricted'])->name('hub');
 
-Route::middleware(['auth', 'verified'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
+// Restricted notice (auth only — no restriction middleware)
+Route::get('/hub/restricted', function () {
+    return view('hub.restricted');
+})->middleware(['auth', 'verified'])->name('hub.restricted');
+
+Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
     Route::get('/',              [HubProfileController::class, 'index'])->name('index');
     Route::get('/view',          [HubProfileController::class, 'show'])->name('show');
 
@@ -32,6 +38,31 @@ Route::middleware(['auth', 'verified'])->prefix('hub/profile')->name('hub.profil
 
     Route::get('/interests',     [HubProfileController::class, 'interests'])->name('interests');
     Route::post('/interests',    [HubProfileController::class, 'saveInterests'])->name('interests.save');
+    Route::post('/interests/suggest', [HubProfileController::class, 'suggestTag'])->name('interests.suggest');
+});
+
+// Admin panel
+Route::middleware(['auth', 'verified', 'admin'])->prefix('hub/admin')->name('hub.admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('index');
+
+    // User management
+    Route::get('/users',                        [AdminController::class, 'users'])->name('users');
+    Route::get('/users/{user}/edit',            [AdminController::class, 'editUser'])->name('users.edit');
+    Route::patch('/users/{user}',               [AdminController::class, 'updateUser'])->name('users.update');
+    Route::delete('/users/{user}',              [AdminController::class, 'deleteUser'])->name('users.delete');
+    Route::post('/users/{user}/restrict',       [AdminController::class, 'restrictUser'])->name('users.restrict');
+    Route::post('/users/{user}/unrestrict',     [AdminController::class, 'unrestrictUser'])->name('users.unrestrict');
+
+    // Interest management
+    Route::get('/interests',                                    [AdminController::class, 'interests'])->name('interests');
+    Route::post('/interests/categories',                        [AdminController::class, 'storeCategory'])->name('interests.categories.store');
+    Route::patch('/interests/categories/{category}',            [AdminController::class, 'updateCategory'])->name('interests.categories.update');
+    Route::delete('/interests/categories/{category}',           [AdminController::class, 'deleteCategory'])->name('interests.categories.delete');
+    Route::post('/interests/tags',                              [AdminController::class, 'storeTag'])->name('interests.tags.store');
+    Route::patch('/interests/tags/{tag}',                       [AdminController::class, 'updateTag'])->name('interests.tags.update');
+    Route::delete('/interests/tags/{tag}',                      [AdminController::class, 'deleteTag'])->name('interests.tags.delete');
+    Route::post('/interests/tags/{tag}/approve',                [AdminController::class, 'approveTag'])->name('interests.tags.approve');
+    Route::post('/interests/tags/{tag}/disapprove',             [AdminController::class, 'disapproveTag'])->name('interests.tags.disapprove');
 });
 
 Route::middleware('auth')->group(function () {
@@ -40,7 +71,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'verified'])->prefix('connectify')->name('connectify.')->group(function () {
+Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('connectify')->name('connectify.')->group(function () {
     Route::get('/',                   [ConnectifyController::class, 'index'])->name('index');
     Route::get('/matching',           [ConnectifyController::class, 'matchRanking'])->name('matching');
     Route::get('/profile/{id}',       [ConnectifyController::class, 'viewProfile'])->name('profile.view');

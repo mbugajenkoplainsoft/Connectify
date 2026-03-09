@@ -263,4 +263,23 @@ class HubProfileController extends Controller
 
         return redirect()->route('hub.profile.interests')->with('status', 'interests-saved');
     }
+
+    public function suggestTag(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name'        => 'required|string|max:100',
+            'definition'  => 'nullable|string|max:100',
+            'category_id' => 'required|integer|exists:interest_categories,id',
+        ]);
+
+        InterestTag::create([
+            'name'            => $validated['name'],
+            'definition'      => $validated['definition'] ?? null,
+            'category_id'     => $validated['category_id'],
+            'approval_status' => 0, // Pending admin approval
+            'created_by'      => Auth::id(),
+        ]);
+
+        return redirect()->route('hub.profile.interests')->with('status', 'tag-suggested');
+    }
 }

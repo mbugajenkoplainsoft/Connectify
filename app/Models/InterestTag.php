@@ -32,19 +32,26 @@ class InterestTag extends Model
 
 	protected $casts = [
 		'approval_status' => 'int',
-		'category_id' => 'int'
+		'category_id'     => 'int',
+		'created_by'      => 'int',
 	];
 
 	protected $fillable = [
 		'name',
 		'definition',
 		'approval_status',
-		'category_id'
+		'category_id',
+		'created_by',
 	];
 
 	public function interest_category()
 	{
 		return $this->belongsTo(InterestCategory::class, 'category_id');
+	}
+
+	public function creator()
+	{
+		return $this->belongsTo(User::class, 'created_by');
 	}
 
 	public function profiles()

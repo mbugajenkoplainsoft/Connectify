@@ -34,6 +34,14 @@
                         <div class="font-subheader text-y2k mb-2">💫 Connectify</div>
                         <p class="text-y2k-violet/80 font-sans text-sm">Discover your cosmic compatibility with others</p>
                     </a>
+
+                    @if(Auth::user()->isAdmin())
+                    <a href="{{ route('hub.admin.index') }}"
+                       class="p-4 bg-y2k/10 rounded-y2k hover:bg-y2k/20 transition border border-y2k/30 text-center sm:col-span-2">
+                        <div class="font-subheader text-y2k mb-2">🛡️ Admin Panel</div>
+                        <p class="text-y2k-violet/80 font-sans text-sm">Manage users, interests, and site content</p>
+                    </a>
+                    @endif
                 </div>
 
                 <!-- Logout -->

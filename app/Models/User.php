@@ -38,9 +38,11 @@ class User extends Authenticatable
 	protected $table = 'users';
 
 	protected $casts = [
-		'email_verified_at' => 'datetime',
-		'last_active_at' => 'datetime',
-		'deactivated_at' => 'datetime'
+		'email_verified_at'  => 'datetime',
+		'last_active_at'     => 'datetime',
+		'deactivated_at'     => 'datetime',
+		'restricted_until'   => 'datetime',
+		'is_admin'           => 'int',
 	];
 
 	protected $hidden = [
@@ -55,7 +57,9 @@ class User extends Authenticatable
 		'password',
 		'last_active_at',
 		'remember_token',
-		'deactivated_at'
+		'deactivated_at',
+		'is_admin',
+		'restricted_until',
 	];
 
 	public function matchings()
@@ -76,5 +80,15 @@ class User extends Authenticatable
 	public function settings_users()
 	{
 		return $this->hasMany(SettingsUser::class);
+	}
+
+	public function isAdmin(): bool
+	{
+		return (bool) $this->is_admin;
+	}
+
+	public function isRestricted(): bool
+	{
+		return $this->restricted_until !== null && $this->restricted_until->isFuture();
 	}
 }
