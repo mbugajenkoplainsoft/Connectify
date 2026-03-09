@@ -17,22 +17,43 @@
         <p class="mt-2 font-subheader text-y2k-pink text-lg">Let the stars show you the way</p>
     </div>
 
-    {{-- Single feature card --}}
-    <div class="card-y2k animate-fade-in" style="animation-delay: 100ms">
-        <a href="{{ route('connectify.horoscope-matching') }}"
-           class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
-            <div class="text-5xl select-none">🔭</div>
-            <div>
-                <p class="font-subheader text-y2k text-xl mb-1">Horoscope Matching</p>
-                <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
-                    Compare birth charts through synastry — see which planetary energies flow together
-                    and which create friction between you and any other profile.
-                </p>
-                <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
-                    Calculate Synastry →
-                </p>
-            </div>
-        </a>
+    {{-- Feature cards --}}
+    <div class="flex flex-col gap-4">
+
+        <div class="card-y2k animate-fade-in" style="animation-delay: 100ms">
+            <a href="{{ route('connectify.matching') }}"
+               class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
+                <div class="text-5xl select-none">✨</div>
+                <div>
+                    <p class="font-subheader text-y2k text-xl mb-1">Your Matches</p>
+                    <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
+                        See all profiles ranked by synastry compatibility with your birth chart.
+                        Filter by sun sign to find your best cosmic matches at a glance.
+                    </p>
+                    <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
+                        View Rankings →
+                    </p>
+                </div>
+            </a>
+        </div>
+
+        <div class="card-y2k animate-fade-in" style="animation-delay: 160ms">
+            <a href="{{ route('connectify.horoscope-matching') }}"
+               class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
+                <div class="text-5xl select-none">🔭</div>
+                <div>
+                    <p class="font-subheader text-y2k text-xl mb-1">Horoscope Matching</p>
+                    <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
+                        Compare birth charts through synastry — see which planetary energies flow together
+                        and which create friction between you and any other profile.
+                    </p>
+                    <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
+                        Calculate Synastry →
+                    </p>
+                </div>
+            </a>
+        </div>
+
     </div>
 
     {{-- Back link --}}

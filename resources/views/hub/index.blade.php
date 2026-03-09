@@ -23,12 +23,6 @@
 
                 <!-- Quick Actions Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-8">
-                    <a href="{{ route('birthchart.input') }}" 
-                       class="p-4 bg-y2k-blue/20 rounded-y2k hover:bg-y2k-blue/40 transition border border-y2k-violet/30 text-center">
-                        <div class="font-subheader text-y2k mb-2">🔮 Birth Chart</div>
-                        <p class="text-y2k-violet/80 font-sans text-sm">View your birth chart details</p>
-                    </a>
-
                     <a href="{{ route('hub.profile.index') }}"
                        class="p-4 bg-y2k-pink/20 rounded-y2k hover:bg-y2k-pink/40 transition border border-y2k-pink/30 text-center">
                         <div class="font-subheader text-y2k-pink mb-2">👤 Profile</div>
@@ -36,7 +30,7 @@
                     </a>
 
                     <a href="{{ route('connectify.index') }}"
-                       class="p-4 bg-y2k-violet/20 rounded-y2k hover:bg-y2k-violet/40 transition border border-y2k-violet/30 text-center sm:col-span-2">
+                       class="p-4 bg-y2k-violet/20 rounded-y2k hover:bg-y2k-violet/40 transition border border-y2k-violet/30 text-center">
                         <div class="font-subheader text-y2k mb-2">💫 Connectify</div>
                         <p class="text-y2k-violet/80 font-sans text-sm">Discover your cosmic compatibility with others</p>
                     </a>

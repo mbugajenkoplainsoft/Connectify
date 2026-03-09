@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Helpers\BirthChartMapper;
 use App\Models\Horoscope;
+use App\Models\HoroscopeSign;
 use App\Models\Profile;
 use App\Services\AstrologyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 
 class ConnectifyController extends Controller
@@ -19,6 +21,73 @@ class ConnectifyController extends Controller
     public function index(): View
     {
         return view('connectify.index');
+    }
+
+    public function matchRanking(Request $request): View
+    {
+        $myProfile  = Auth::user()->profile;
+        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+
+        $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
+        $filterSign = $request->query('sign');
+
+        if (!$myHasChart) {
+            return view('connectify.matching', [
+                'myHasChart' => false,
+                'allSigns'   => $allSigns,
+                'filterSign' => $filterSign,
+                'ranked'     => collect(),
+            ]);
+        }
+
+        $anchorA = Horoscope::find($myProfile->horoscope_id);
+        $chartA  = BirthChartMapper::load($anchorA);
+
+        $candidates = $this->profilesWithFullCharts(exclude: $myProfile?->id);
+
+        if ($filterSign) {
+            $candidates = $candidates->filter(
+                fn ($p) => ($p->horoscope?->horoscope_sign?->name ?? '') === $filterSign
+            )->values();
+        }
+
+        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile) {
+            $anchorB = Horoscope::find($profileB->horoscope_id);
+            $chartB  = BirthChartMapper::load($anchorB);
+
+            $cacheKey = 'synastry_' . min($myProfile->id, $profileB->id) . '_' . max($myProfile->id, $profileB->id);
+
+            $interaspects = Cache::remember($cacheKey, 3600, function () use ($chartA, $chartB) {
+                try {
+                    $result = $this->astrologyService->getSynastry($chartA, $chartB);
+                    return $result['interaspects'] ?? [];
+                } catch (\Exception $e) {
+                    return null; // null signals an API failure
+                }
+            });
+
+            if ($interaspects === null) {
+                return null; // skip profiles where synastry failed
+            }
+
+            $analysis = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
+
+            return [
+                'profile'           => $profileB,
+                'score'             => $analysis['score'],
+                'summary'           => $analysis['summary'],
+                'harmonious_count'  => $analysis['harmonious_count'],
+                'challenging_count' => $analysis['challenging_count'],
+                'total_aspects'     => $analysis['total_aspects'],
+            ];
+        })
+        ->filter()        // remove nulls from failed API calls
+        ->sortByDesc('score')
+        ->values();
+
+        return view('connectify.matching', compact(
+            'myHasChart', 'allSigns', 'filterSign', 'ranked'
+        ));
     }
 
     public function horoscopeMatching(): View
