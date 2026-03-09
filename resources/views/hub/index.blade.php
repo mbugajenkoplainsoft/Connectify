@@ -2,65 +2,174 @@
 
 @section('title', 'Hub • '.config('app.name'))
 
-@section('body-classes', 'relative')
-@section('wrapper-classes', 'min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden')
+@section('body-classes', 'overflow-hidden')
+@section('wrapper-classes', 'fixed inset-0 overflow-hidden')
+
+@push('head')
+<style>
+    /* ── Override canvas opacity for the hub fluid effect ── */
+    #animated-bg { opacity: 0.65 !important; }
+
+    /* ── Hub scene root ── */
+    #hub-scene {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    /* ── Center crystal ── */
+    #hub-center {
+        position: relative;
+        z-index: 5;
+        text-align: center;
+        pointer-events: none;
+        opacity: 0; /* anime.js animates this in */
+    }
+
+    /* Pulsing ring behind the hub title */
+    #hub-ring {
+        position: absolute;
+        inset: -28px;
+        border-radius: 50%;
+        border: 2px solid rgba(214, 37, 250, 0.45);
+        box-shadow:
+            0 0 30px rgba(214, 37, 250, 0.25),
+            inset 0 0 30px rgba(214, 37, 250, 0.10);
+        transition: border-color 0.5s ease;
+        pointer-events: none;
+    }
+
+    /* ── Individual menu nodes ── */
+    .hub-node {
+        position: fixed;
+        top: 0;
+        left: 0;
+        text-decoration: none;
+        pointer-events: all;
+        will-change: transform, opacity;
+        opacity: 0; /* hidden until JS places & animates them */
+        cursor: grab;
+        user-select: none;
+    }
+
+    .hub-node:active {
+        cursor: grabbing;
+    }
+
+    .hub-node-inner {
+        background: rgba(255, 255, 255, 0.22);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        border-radius: 18px;
+        padding: 1.1rem 1.4rem;
+        text-align: center;
+        min-width: 148px;
+        max-width: 180px;
+        box-shadow: 0 4px 20px rgba(68, 33, 245, 0.10);
+        transition: box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
+    }
+
+    /* Glow when this node is the active selection */
+    .hub-node--active .hub-node-inner {
+        background: rgba(255, 255, 255, 0.35);
+        border-color: rgba(214, 37, 250, 0.65);
+        box-shadow:
+            0 0 0 1px rgba(214, 37, 250, 0.35),
+            0 0 28px rgba(214, 37, 250, 0.35),
+            0 4px 24px rgba(68, 33, 245, 0.20);
+    }
+
+    /* ── Logout button ── */
+    #hub-logout {
+        position: fixed;
+        bottom: 1.75rem;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        pointer-events: all;
+    }
+</style>
+@endpush
 
 @section('content')
-    <div class="max-w-7xl mx-auto relative z-10">
-        <!-- Header -->
-        <div class="text-center mb-12 animate-fade-in">
-            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">HUB</h1>
-            <p class="mt-2 font-subheader text-y2k-pink text-lg">Welcome back, find your next connection</p>
-        </div>
 
-        <!-- Main Content Card -->
-        <div class="card-y2k animate-fade-in" style="animation-delay: 100ms">
-            <div class="max-w-2xl mx-auto">
-                <div class="text-center space-y-4">
-                    <p class="font-subheader text-y2k text-xl">{{ __("You're logged in, :name!", ['name' => Auth::user()->name]) }}</p>
-                    <p class="text-y2k-violet/80 font-sans text-sm">Browse matches, update your profile, and discover people who share your interests</p>
-                </div>
+{{-- Scene root (pointer-events off so canvas / body clicks pass through) --}}
+<div id="hub-scene">
 
-                <!-- Quick Actions Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 mt-8">
-                    <a href="{{ route('hub.profile.index') }}"
-                       class="p-4 bg-y2k-pink/20 rounded-y2k hover:bg-y2k-pink/40 transition border border-y2k-pink/30 text-center">
-                        <div class="font-subheader text-y2k-pink mb-2">👤 Profile</div>
-                        <p class="text-y2k-violet/80 font-sans text-sm">Manage your account</p>
-                    </a>
-
-                    <a href="{{ route('connectify.index') }}"
-                       class="p-4 bg-y2k-violet/20 rounded-y2k hover:bg-y2k-violet/40 transition border border-y2k-violet/30 text-center">
-                        <div class="font-subheader text-y2k mb-2">💫 Connectify</div>
-                        <p class="text-y2k-violet/80 font-sans text-sm">Discover your cosmic compatibility with others</p>
-                    </a>
-
-                    <a href="{{ route('hub.chat.index') }}"
-                       class="p-4 bg-y2k-pink/20 rounded-y2k hover:bg-y2k-pink/40 transition border border-y2k-pink/30 text-center sm:col-span-2">
-                        <div class="font-subheader text-y2k-pink mb-2">💬 Chat</div>
-                        <p class="text-y2k-violet/80 font-sans text-sm">Message your matched connections</p>
-                    </a>
-
-                    @if(Auth::user()->isAdmin())
-                    <a href="{{ route('hub.admin.index') }}"
-                       class="p-4 bg-y2k/10 rounded-y2k hover:bg-y2k/20 transition border border-y2k/30 text-center sm:col-span-2">
-                        <div class="font-subheader text-y2k mb-2">🛡️ Admin Panel</div>
-                        <p class="text-y2k-violet/80 font-sans text-sm">Manage users, interests, and site content</p>
-                    </a>
-                    @endif
-                </div>
-
-                <!-- Logout -->
-                <div class="mt-8 text-center">
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit"
-                                class="px-6 py-2 font-subheader text-sm text-y2k-pink border border-y2k-pink/40 rounded-y2k hover:bg-y2k-pink/20 transition">
-                            🚪 Log Out
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
+    {{-- Central HUB title --}}
+    <div id="hub-center">
+        <div id="hub-ring"></div>
+        <h1 class="font-header text-y2k drop-shadow-lg select-none"
+            style="font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1;">HUB</h1>
+        <p class="font-subheader text-y2k-pink select-none"
+           style="font-size: clamp(0.65rem, 1.5vw, 0.9rem); margin-top: 0.5rem; letter-spacing: 0.05em;">
+            {{ Auth::user()->name }}
+        </p>
     </div>
+
+    {{-- ── Menu nodes (positioned radially by JS) ── --}}
+
+    <a href="{{ route('hub.profile.index') }}" class="hub-node">
+        <div class="hub-node-inner">
+            <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">👤</div>
+            <div class="font-subheader text-y2k-pink" style="font-size: 0.85rem;">Profile</div>
+            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+                Manage your account
+            </p>
+        </div>
+    </a>
+
+    <a href="{{ route('connectify.index') }}" class="hub-node">
+        <div class="hub-node-inner">
+            <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💫</div>
+            <div class="font-subheader text-y2k" style="font-size: 0.85rem;">Connectify</div>
+            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+                Connect with others
+            </p>
+        </div>
+    </a>
+
+    <a href="{{ route('hub.chat.index') }}" class="hub-node">
+        <div class="hub-node-inner">
+            <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💬</div>
+            <div class="font-subheader text-y2k-violet" style="font-size: 0.85rem;">Chat</div>
+            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+                Message your matches
+            </p>
+        </div>
+    </a>
+
+    @if(Auth::user()->isAdmin())
+    <a href="{{ route('hub.admin.index') }}" class="hub-node">
+        <div class="hub-node-inner">
+            <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">🛡️</div>
+            <div class="font-subheader text-y2k-magenta" style="font-size: 0.85rem;">Admin</div>
+            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+                Site management
+            </p>
+        </div>
+    </a>
+    @endif
+
+</div>
+
+{{-- Logout sits outside the scene so it's always clickable --}}
+<form id="hub-logout" method="POST" action="{{ route('logout') }}">
+    @csrf
+    <button type="submit"
+            class="font-subheader text-y2k-pink border border-y2k-pink/40 rounded-y2k transition hover:bg-y2k-pink/20"
+            style="font-size: 0.78rem; padding: 0.45rem 1.25rem; letter-spacing: 0.04em;">
+        🚪 Log Out
+    </button>
+</form>
+
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/hub-scene.js'])
+@endpush
