@@ -53,49 +53,32 @@
     </div>
     @endif
 
-    {{-- ── Calculation form ─────────────────────────────────────────── --}}
-    <div class="card-y2k animate-fade-in mb-8" style="animation-delay: 80ms">
-        <p class="font-subheader text-y2k text-base mb-4">Select a profile to compare:</p>
-
-        <form method="POST" action="{{ route('connectify.horoscope-matching.calculate') }}" class="flex flex-col sm:flex-row gap-4 items-end">
-            @csrf
-
-            <div class="flex-1">
-                <label for="profile_b_id" class="block font-sans text-y2k-violet/80 text-xs mb-1 uppercase tracking-wider">
-                    Compare with
-                </label>
-                <select
-                    id="profile_b_id"
-                    name="profile_b_id"
-                    class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
-                    required
-                >
-                    <option value="" disabled {{ empty($selectedProfileId) ? 'selected' : '' }}>
-                        — choose a profile —
-                    </option>
-                    @forelse($profiles as $p)
-                    <option value="{{ $p->id }}" {{ ($selectedProfileId ?? null) == $p->id ? 'selected' : '' }}>
-                        {{ $p->display_name }}
-                        @if($p->horoscope?->horoscope_sign) ({{ $p->horoscope->horoscope_sign->name }}) @endif
-                    </option>
-                    @empty
-                    <option disabled>No other profiles with a saved birth chart</option>
-                    @endforelse
-                </select>
-                @error('profile_b_id')
-                <p class="text-y2k-pink font-sans text-xs mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <button
-                type="submit"
-                class="btn-gradient px-6 py-2 text-sm shrink-0"
-                {{ ($myHasChart ?? false) ? '' : 'disabled' }}
-            >
-                ✨ Calculate Synastry
-            </button>
-        </form>
+    {{-- ── Profile B context ───────────────────────────────────────── --}}
+    @isset($profileB)
+    <div class="card-y2k animate-fade-in mb-8 flex items-center justify-between gap-4" style="animation-delay: 80ms">
+        <div>
+            <p class="font-sans text-y2k-violet/50 text-xs uppercase tracking-wider mb-0.5">Comparing with</p>
+            <p class="font-header text-y2k text-xl leading-tight">{{ $profileB->display_name }}</p>
+            @if($profileB->horoscope?->horoscope_sign)
+            <p class="font-sans text-y2k-violet/60 text-sm">{{ $profileB->horoscope->horoscope_sign->name }}</p>
+            @endif
+        </div>
+        <a href="{{ route('connectify.profile.view', $profileB->id) }}"
+           class="shrink-0 font-subheader text-y2k-violet/60 hover:text-y2k text-sm transition">
+            ← Back to profile
+        </a>
     </div>
+    @else
+    <div class="card-y2k animate-fade-in mb-8 text-center" style="animation-delay: 80ms">
+        <p class="font-subheader text-y2k-violet text-base mb-2">No profile selected.</p>
+        <p class="font-sans text-y2k-violet/70 text-sm mb-4">
+            Choose someone from the matching list, open their profile, then tap <strong>Calculate Synastry</strong>.
+        </p>
+        <a href="{{ route('connectify.matching') }}" class="btn-gradient px-6 py-2 text-sm">
+            ← Go to Matching List
+        </a>
+    </div>
+    @endisset
 
     {{-- ── Results ──────────────────────────────────────────────────── --}}
     @isset($analysis)
