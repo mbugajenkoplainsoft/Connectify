@@ -28,6 +28,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Matching extends Model
 {
+	const STATUS_PENDING  = 0;
+	const STATUS_ACCEPTED = 1;
+	const STATUS_DENIED   = 2;
+	const STATUS_BLOCKED  = 3;
+
 	protected $table = 'matching';
 
 	protected $casts = [
@@ -48,7 +53,12 @@ class Matching extends Model
 		'match_points'
 	];
 
-	public function user()
+	public function requester()
+	{
+		return $this->belongsTo(User::class, 'user_id_1');
+	}
+
+	public function recipient()
 	{
 		return $this->belongsTo(User::class, 'user_id_2');
 	}

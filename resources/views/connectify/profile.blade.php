@@ -145,6 +145,75 @@
         @endif
     </div>
 
+    {{-- ── Match Request Status ────────────────────────────────────────── --}}
+    @php
+        $myUserId = auth()->id();
+    @endphp
+    @if ($profile->user_id !== $myUserId)
+    <div class="mt-6 animate-fade-in" style="animation-delay: 230ms">
+        @if (!$matchRecord)
+        {{-- No relationship yet — offer to request --}}
+        <div class="card-y2k text-center">
+            <p class="font-subheader text-y2k text-base mb-1">Interested in connecting?</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">Send {{ $profile->display_name }} a match request.</p>
+            <form method="POST" action="{{ route('connectify.request.send') }}">
+                @csrf
+                <input type="hidden" name="profile_id" value="{{ $profile->id }}">
+                <button type="submit" class="btn-gradient px-8 py-2.5 text-sm">
+                    💌 Request Match
+                </button>
+            </form>
+        </div>
+
+        @elseif ($matchRecord->user_id_1 == $myUserId && $matchRecord->status === \App\Models\Matching::STATUS_PENDING)
+        {{-- Current user sent a request, still pending --}}
+        <div class="card-y2k text-center">
+            <p class="font-subheader text-y2k-violet/70 text-sm">Your match request is waiting for a response.</p>
+            <p class="font-sans text-y2k-violet/45 text-xs mt-1">Sent — pending acceptance</p>
+        </div>
+
+        @elseif ($matchRecord->user_id_2 == $myUserId && $matchRecord->status === \App\Models\Matching::STATUS_PENDING)
+        {{-- This profile has sent a request to current user — show waiting area actions --}}
+        <div class="card-y2k text-center">
+            <p class="font-subheader text-y2k text-base mb-1">{{ $profile->display_name }} wants to connect!</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">They are waiting in your Waiting Area.</p>
+            <div class="flex justify-center gap-3">
+                <form method="POST" action="{{ route('connectify.request.accept', $matchRecord->id) }}">
+                    @csrf
+                    <button type="submit" class="btn-gradient px-6 py-2.5 text-sm">✓ Accept</button>
+                </form>
+                <form method="POST" action="{{ route('connectify.request.deny', $matchRecord->id) }}">
+                    @csrf
+                    <button type="submit" class="px-6 py-2.5 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">✕ Deny</button>
+                </form>
+                <form method="POST" action="{{ route('connectify.request.block', $matchRecord->id) }}">
+                    @csrf
+                    <button type="submit" class="px-4 py-2.5 text-xs font-sans text-y2k-violet/35 hover:text-y2k-violet/60 border border-y2k-violet/10 hover:border-y2k-violet/25 rounded-y2k transition">Block</button>
+                </form>
+            </div>
+        </div>
+
+        @elseif ($matchRecord->status === \App\Models\Matching::STATUS_ACCEPTED)
+        {{-- Matched --}}
+        <div class="card-y2k text-center">
+            <p class="font-subheader text-y2k text-base">✨ You are matched with {{ $profile->display_name }}!</p>
+        </div>
+        @endif
+    </div>
+    @endif
+
+    {{-- ── Flash messages ───────────────────────────────────────────────── --}}
+    @if (session('success'))
+    <div class="mt-4 card-y2k text-center animate-fade-in">
+        <p class="font-sans text-y2k text-sm">{{ session('success') }}</p>
+    </div>
+    @endif
+    @if (session('error'))
+    <div class="mt-4 card-y2k text-center animate-fade-in border-y2k-pink/40">
+        <p class="font-sans text-y2k-pink text-sm">{{ session('error') }}</p>
+    </div>
+    @endif
+
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-6 text-center animate-fade-in" style="animation-delay: 260ms">
         <a href="{{ route('connectify.matching') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">

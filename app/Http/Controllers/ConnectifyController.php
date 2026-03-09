@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Helpers\BirthChartMapper;
 use App\Models\Horoscope;
 use App\Models\HoroscopeSign;
+use App\Models\Matching;
 use App\Models\Profile;
 use App\Services\AstrologyService;
 use App\Services\MatchService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -22,7 +24,11 @@ class ConnectifyController extends Controller
 
     public function index(): View
     {
-        return view('connectify.index');
+        $waitingCount = Matching::where('user_id_2', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->count();
+
+        return view('connectify.index', compact('waitingCount'));
     }
 
     public function matchRanking(Request $request): View
@@ -56,7 +62,18 @@ class ConnectifyController extends Controller
         $anchorA = Horoscope::find($myProfile->horoscope_id);
         $chartA  = BirthChartMapper::load($anchorA);
 
+        // Exclude profiles that have a pending request to the current user (they live in the Waiting Area)
+        $waitingAreaUserIds = Matching::where('user_id_2', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->pluck('user_id_1');
+
         $candidates = $this->profilesWithFullCharts(exclude: $myProfile?->id);
+
+        if ($waitingAreaUserIds->isNotEmpty()) {
+            $candidates = $candidates->filter(
+                fn ($p) => !$waitingAreaUserIds->contains($p->user_id)
+            )->values();
+        }
 
         if ($filterSign) {
             $candidates = $candidates->filter(
@@ -134,6 +151,7 @@ class ConnectifyController extends Controller
     public function viewProfile(int $id): View
     {
         $myProfile = Auth::user()->profile;
+        $myUserId  = Auth::id();
         $profile   = Profile::with([
             'mbti',
             'horoscope.horoscope_sign',
@@ -150,8 +168,210 @@ class ConnectifyController extends Controller
             $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
         }
 
-        return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore'));
+        $targetUserId = $profile->user_id;
+        $matchRecord  = Matching::where(function ($q) use ($myUserId, $targetUserId) {
+            $q->where('user_id_1', $myUserId)->where('user_id_2', $targetUserId);
+        })->orWhere(function ($q) use ($myUserId, $targetUserId) {
+            $q->where('user_id_1', $targetUserId)->where('user_id_2', $myUserId);
+        })->first();
+
+        return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore', 'matchRecord'));
     }
+
+    // ── Waiting Area ─────────────────────────────────────────────────────────
+
+    public function waitingArea(Request $request): View
+    {
+        $myProfile  = Auth::user()->profile;
+        $myUserId   = Auth::id();
+        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+
+        $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
+        $filterSign = $request->query('sign');
+        $wZodiac    = (int) $request->query('w_zodiac',    100);
+        $wMbti      = (int) $request->query('w_mbti',        0);
+        $wInterests = (int) $request->query('w_interests',   0);
+        $wZodiac    = max(0, min(100, $wZodiac));
+        $wMbti      = max(0, min(100, $wMbti));
+        $wInterests = max(0, min(100, $wInterests));
+
+        $pendingMatches = Matching::where('user_id_2', $myUserId)
+            ->where('status', Matching::STATUS_PENDING)
+            ->get()
+            ->keyBy('user_id_1');
+
+        if ($pendingMatches->isEmpty()) {
+            return view('connectify.waiting', [
+                'myHasChart' => $myHasChart,
+                'allSigns'   => $allSigns,
+                'filterSign' => $filterSign,
+                'wZodiac'    => $wZodiac,
+                'wMbti'      => $wMbti,
+                'wInterests' => $wInterests,
+                'ranked'     => collect(),
+            ]);
+        }
+
+        $candidates = Profile::whereIn('user_id', $pendingMatches->keys())
+            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->get();
+
+        if ($filterSign) {
+            $candidates = $candidates->filter(
+                fn ($p) => ($p->horoscope?->horoscope_sign?->name ?? '') === $filterSign
+            )->values();
+        }
+
+        $chartA = null;
+        if ($myHasChart && $myProfile) {
+            $myProfile->loadMissing('mbti');
+            $anchorA = Horoscope::find($myProfile->horoscope_id);
+            $chartA  = BirthChartMapper::load($anchorA);
+        }
+
+        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $myHasChart, $wZodiac, $wMbti, $wInterests, $pendingMatches) {
+            $matchRecord      = $pendingMatches->get($profileB->user_id);
+            $horoscopeScore   = 50;
+            $mbtiScore        = null;
+            $interestScore    = 0;
+            $harmoniousCount  = 0;
+            $challengingCount = 0;
+
+            if ($myHasChart && $chartA && $profileB->horoscope?->is_full_chart) {
+                $anchorB  = Horoscope::find($profileB->horoscope_id);
+                $chartB   = BirthChartMapper::load($anchorB);
+                $cacheKey = 'synastry_' . min($myProfile->id, $profileB->id) . '_' . max($myProfile->id, $profileB->id);
+
+                $interaspects = Cache::remember($cacheKey, 3600, function () use ($chartA, $chartB) {
+                    try {
+                        $result = $this->astrologyService->getSynastry($chartA, $chartB);
+                        return $result['interaspects'] ?? [];
+                    } catch (\Exception $e) {
+                        return null;
+                    }
+                });
+
+                if ($interaspects !== null) {
+                    $analysis         = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
+                    $horoscopeScore   = $analysis['score'];
+                    $harmoniousCount  = $analysis['harmonious_count'];
+                    $challengingCount = $analysis['challenging_count'];
+                }
+            }
+
+            if ($myProfile) {
+                $mbtiRaw       = $this->matchService->mbtiScore($myProfile, $profileB);
+                $mbtiScore     = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
+                $interestRaw   = $this->matchService->interestScore($myProfile, $profileB);
+                $interestScore = (int) round($interestRaw * 100);
+            }
+
+            $effectiveWZodiac    = ($myHasChart && $profileB->horoscope?->is_full_chart) ? $wZodiac : 0;
+            $effectiveWMbti      = ($mbtiScore !== null) ? $wMbti : 0;
+            $effectiveWInterests = $wInterests;
+            $totalW              = $effectiveWZodiac + $effectiveWMbti + $effectiveWInterests;
+
+            $blended = $totalW === 0
+                ? $horoscopeScore
+                : (int) round(
+                    ($horoscopeScore * $effectiveWZodiac
+                        + ($mbtiScore ?? 0) * $effectiveWMbti
+                        + $interestScore   * $effectiveWInterests) / $totalW
+                );
+
+            return [
+                'profile'           => $profileB,
+                'match_id'          => $matchRecord?->id,
+                'score'             => $blended,
+                'horoscope_score'   => $horoscopeScore,
+                'mbti_score'        => $mbtiScore,
+                'mbti_type'         => $profileB->mbti?->type,
+                'interest_score'    => $interestScore,
+                'harmonious_count'  => $harmoniousCount,
+                'challenging_count' => $challengingCount,
+            ];
+        })
+        ->sortByDesc('score')
+        ->values();
+
+        return view('connectify.waiting', compact(
+            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+        ));
+    }
+
+    public function requestMatch(Request $request): RedirectResponse
+    {
+        $request->validate(['profile_id' => 'required|integer|exists:profiles,id']);
+
+        $myUserId      = Auth::id();
+        $targetProfile = Profile::findOrFail($request->profile_id);
+        $targetUserId  = $targetProfile->user_id;
+
+        if ($myUserId === $targetUserId) {
+            return back()->with('error', 'You cannot request a match with yourself.');
+        }
+
+        $existing = Matching::where(function ($q) use ($myUserId, $targetUserId) {
+            $q->where('user_id_1', $myUserId)->where('user_id_2', $targetUserId);
+        })->orWhere(function ($q) use ($myUserId, $targetUserId) {
+            $q->where('user_id_1', $targetUserId)->where('user_id_2', $myUserId);
+        })->first();
+
+        if ($existing) {
+            return back()->with('error', 'A match relationship already exists between you and this profile.');
+        }
+
+        Matching::create([
+            'user_id_1'    => $myUserId,
+            'user_id_2'    => $targetUserId,
+            'status'       => Matching::STATUS_PENDING,
+            'initiated_at' => now(),
+            'match_points' => 0,
+        ]);
+
+        return back()->with('success', 'Match request sent!');
+    }
+
+    public function acceptRequest(int $id): RedirectResponse
+    {
+        $record = Matching::where('id', $id)
+            ->where('user_id_2', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->firstOrFail();
+
+        $record->update([
+            'status'     => Matching::STATUS_ACCEPTED,
+            'matched_at' => now(),
+        ]);
+
+        return redirect()->route('connectify.waiting')->with('success', 'Match accepted! You are now connected.');
+    }
+
+    public function denyRequest(int $id): RedirectResponse
+    {
+        $record = Matching::where('id', $id)
+            ->where('user_id_2', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->firstOrFail();
+
+        $record->update(['status' => Matching::STATUS_DENIED]);
+
+        return redirect()->route('connectify.waiting')->with('info', 'Request declined.');
+    }
+
+    public function blockRequest(int $id): RedirectResponse
+    {
+        $record = Matching::where('id', $id)
+            ->where('user_id_2', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->firstOrFail();
+
+        $record->update(['status' => Matching::STATUS_BLOCKED]);
+
+        return redirect()->route('connectify.waiting')->with('info', 'Profile blocked.');
+    }
+
+    // ── Horoscope Matching ────────────────────────────────────────────────────
 
     public function horoscopeMatching(): View
     {
