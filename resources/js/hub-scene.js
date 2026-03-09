@@ -1,4 +1,21 @@
 import { animate, createAnimatable, createDraggable, stagger, spring } from 'animejs';
+import hoverSoundSrc from '../audio/selection_hover.wav';
+import clickSoundSrc  from '../audio/selection_click.wav';
+
+// ── Sound helpers ─────────────────────────────
+const hoverAudio = new Audio(hoverSoundSrc);
+const clickAudio  = new Audio(clickSoundSrc);
+hoverAudio.volume = 0.45;
+clickAudio.volume  = 0.6;
+
+function playHover() {
+  hoverAudio.currentTime = 0;
+  hoverAudio.play().catch(() => {});
+}
+function playClick() {
+  clickAudio.currentTime = 0;
+  clickAudio.play().catch(() => {});
+}
 
 // ─────────────────────────────────────────────
 //  FLUID BACKGROUND
@@ -328,6 +345,17 @@ class HubScene {
     document.addEventListener('mouseleave', () => {
       if (this.ready) this.setActive(-1);
     });
+
+    // Click sound on node selection — delay navigation so the sound can echo
+    document.querySelectorAll('.hub-node').forEach(node => {
+      node.addEventListener('click', (e) => {
+        const href = node.getAttribute('href');
+        if (!href || href === '#') return; // nothing to delay
+        e.preventDefault();
+        playClick();
+        setTimeout(() => { window.location.href = href; }, 420);
+      });
+    });
   }
 
   // Find the closest node within the trigger radius
@@ -351,6 +379,7 @@ class HubScene {
   }
 
   setActive(index) {
+    if (index >= 0 && index !== this.activeIndex) playHover();
     this.activeIndex = index;
     if (!this.nodeAnimatables.length) return;
 
