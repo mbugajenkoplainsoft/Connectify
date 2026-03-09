@@ -7,6 +7,7 @@ use App\Models\Horoscope;
 use App\Models\HoroscopeSign;
 use App\Models\Profile;
 use App\Services\AstrologyService;
+use App\Services\MatchService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -15,7 +16,8 @@ use Illuminate\View\View;
 class ConnectifyController extends Controller
 {
     public function __construct(
-        protected AstrologyService $astrologyService
+        protected AstrologyService $astrologyService,
+        protected MatchService $matchService,
     ) {}
 
     public function index(): View
@@ -30,15 +32,23 @@ class ConnectifyController extends Controller
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $request->query('sign');
+        $wZodiac    = (int) $request->query('w_zodiac', 100);
+        $wMbti      = (int) $request->query('w_mbti',   0);
+        $wZodiac    = max(0, min(100, $wZodiac));
+        $wMbti      = max(0, min(100, $wMbti));
 
         if (!$myHasChart) {
             return view('connectify.matching', [
                 'myHasChart' => false,
                 'allSigns'   => $allSigns,
                 'filterSign' => $filterSign,
+                'wZodiac'    => $wZodiac,
+                'wMbti'      => $wMbti,
                 'ranked'     => collect(),
             ]);
         }
+
+        $myProfile->loadMissing('mbti');
 
         $anchorA = Horoscope::find($myProfile->horoscope_id);
         $chartA  = BirthChartMapper::load($anchorA);
@@ -51,7 +61,7 @@ class ConnectifyController extends Controller
             )->values();
         }
 
-        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile) {
+        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $wZodiac, $wMbti) {
             $anchorB = Horoscope::find($profileB->horoscope_id);
             $chartB  = BirthChartMapper::load($anchorB);
 
@@ -70,11 +80,30 @@ class ConnectifyController extends Controller
                 return null; // skip profiles where synastry failed
             }
 
-            $analysis = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
+            $analysis       = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
+            $horoscopeScore = $analysis['score']; // 0-100
+
+            // MBTI score (0-100), null when either profile has no type set
+            $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profileB);
+            $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
+
+            // Blend scores using the requested weights.
+            // If the user sets a non-zero MBTI weight but a profile has no type,
+            // that weight is redistributed entirely to zodiac.
+            $effectiveWZodiac = $wZodiac;
+            $effectiveWMbti   = ($mbtiScore !== null) ? $wMbti : 0;
+            $totalW           = $effectiveWZodiac + $effectiveWMbti;
+
+            $blended = $totalW === 0
+                ? $horoscopeScore
+                : (int) round(($horoscopeScore * $effectiveWZodiac + $mbtiScore * $effectiveWMbti) / $totalW);
 
             return [
                 'profile'           => $profileB,
-                'score'             => $analysis['score'],
+                'score'             => $blended,
+                'horoscope_score'   => $horoscopeScore,
+                'mbti_score'        => $mbtiScore,
+                'mbti_type'         => $profileB->mbti?->type,
                 'summary'           => $analysis['summary'],
                 'harmonious_count'  => $analysis['harmonious_count'],
                 'challenging_count' => $analysis['challenging_count'],
@@ -86,8 +115,30 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'allSigns', 'filterSign', 'ranked'
+            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti'
         ));
+    }
+
+    public function viewProfile(int $id): View
+    {
+        $myProfile = Auth::user()->profile;
+        $profile   = Profile::with([
+            'mbti',
+            'horoscope.horoscope_sign',
+            'horoscope.horoscope_type',
+            'interest_tags',
+        ])->findOrFail($id);
+
+        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $mbtiScore  = null;
+
+        if ($myProfile) {
+            $myProfile->loadMissing('mbti');
+            $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profile);
+            $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
+        }
+
+        return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore'));
     }
 
     public function horoscopeMatching(): View

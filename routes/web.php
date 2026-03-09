@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'verified'])->prefix('connectify')->name('connectify.')->group(function () {
     Route::get('/',                   [ConnectifyController::class, 'index'])->name('index');
     Route::get('/matching',           [ConnectifyController::class, 'matchRanking'])->name('matching');
+    Route::get('/profile/{id}',       [ConnectifyController::class, 'viewProfile'])->name('profile.view');
     Route::get('/horoscope-matching', [ConnectifyController::class, 'horoscopeMatching'])->name('horoscope-matching');
     Route::post('/horoscope-matching',[ConnectifyController::class, 'calculateSynastry'])->name('horoscope-matching.calculate');
 });

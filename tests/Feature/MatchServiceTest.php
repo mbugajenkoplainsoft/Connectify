@@ -55,13 +55,14 @@ it('calculates a perfect score with complete matching data', function () {
     $category = InterestCategory::create(['name' => 'Sports', 'definition' => null]);
     $sharedTagIds = createTags(5, $category->id);
 
-    $mbti = Mbti::create(['type' => 'INTJ']);
+    $mbtiA = Mbti::create(['type' => 'INFP']);
+    $mbtiB = Mbti::create(['type' => 'INFJ']);
     $sign = HoroscopeSign::create(['name' => 'Aries']);
     $type = HoroscopeType::create(['name' => 'Sun']);
     $horoscope = Horoscope::create(['hs_id' => $sign->id, 'ht_id' => $type->id]);
 
-    $a = makeProfile(['mbti_id' => $mbti->id, 'horoscope_id' => $horoscope->id]);
-    $b = makeProfile(['mbti_id' => $mbti->id, 'horoscope_id' => $horoscope->id]);
+    $a = makeProfile(['mbti_id' => $mbtiA->id, 'horoscope_id' => $horoscope->id]);
+    $b = makeProfile(['mbti_id' => $mbtiB->id, 'horoscope_id' => $horoscope->id]);
 
     $a->interest_tags()->attach($sharedTagIds);
     $b->interest_tags()->attach($sharedTagIds);

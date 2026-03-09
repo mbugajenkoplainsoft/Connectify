@@ -266,25 +266,69 @@ class MatchService
     }
 
     /**
-     * MBTI similarity by letter position.
-     * 4/4 => 1.0, 3/4 => 0.75, etc.
+     * Public surface for controllers that need only the MBTI score (0..1).
+     */
+    public function mbtiScore(Profile $a, Profile $b): ?float
+    {
+        $a->loadMissing('mbti');
+        $b->loadMissing('mbti');
+        return $this->calculateMbtiSimilarity($a, $b);
+    }
+
+    /**
+     * MBTI compatibility via the Simplified Myers-Briggs Type Compatibility matrix.
+     * Both directions are averaged so a "one-sided" relationship is reflected as a
+     * middle-ground score rather than favouring one profile over the other.
+     *
+     * Score mapping:
+     *   1.00 = Often Listed as an Ideal Match (blue)
+     *   0.75 = It's Got a Good Chance (green)
+     *   0.50 = One Sided Match (light green)
+     *   0.25 = It Could Work, But Not Ideal (yellow)
+     *   0.00 = Uh-Oh, Think This One Through (red)
      */
     private function calculateMbtiSimilarity(Profile $a, Profile $b): ?float
     {
-        $typeA = strtoupper((string) ($a->mbti?->type ?? ''));
-        $typeB = strtoupper((string) ($b->mbti?->type ?? ''));
+        $typeA = strtoupper(trim((string) ($a->mbti?->type ?? '')));
+        $typeB = strtoupper(trim((string) ($b->mbti?->type ?? '')));
         if (strlen($typeA) !== 4 || strlen($typeB) !== 4) {
             return null;
         }
 
-        $matches = 0;
-        for ($i = 0; $i < 4; $i++) {
-            if ($typeA[$i] === $typeB[$i]) {
-                $matches++;
-            }
-        }
+        $matrix = $this->mbtiCompatibilityMatrix();
+        $scoreAB = $matrix[$typeA][$typeB] ?? 0.5;
+        $scoreBA = $matrix[$typeB][$typeA] ?? 0.5;
 
-        return $this->clamp01($matches / 4);
+        return ($scoreAB + $scoreBA) / 2.0;
+    }
+
+    /**
+     * Full 16×16 MBTI compatibility matrix based on the Simplified Myers-Briggs
+     * Type Compatibility Chart. Rows = from-type, columns = to-type.
+     *
+     * @return array<string, array<string, float>>
+     */
+    private function mbtiCompatibilityMatrix(): array
+    {
+        return [
+            //          INFP  ENFP  INFJ  ENFJ  INTJ  ENTJ  INTP  ENTP  ISFP  ESFP  ISTP  ESTP  ISFJ  ESFJ  ISTJ  ESTJ
+            'INFP' => ['INFP' => 0.75, 'ENFP' => 0.50, 'INFJ' => 1.00, 'ENFJ' => 0.75, 'INTJ' => 0.75, 'ENTJ' => 0.50, 'INTP' => 1.00, 'ENTP' => 0.75, 'ISFP' => 0.25, 'ESFP' => 0.50, 'ISTP' => 0.50, 'ESTP' => 0.00, 'ISFJ' => 0.50, 'ESFJ' => 0.00, 'ISTJ' => 0.25, 'ESTJ' => 0.00],
+            'ENFP' => ['INFP' => 0.50, 'ENFP' => 0.75, 'INFJ' => 0.75, 'ENFJ' => 0.50, 'INTJ' => 0.75, 'ENTJ' => 0.50, 'INTP' => 0.75, 'ENTP' => 1.00, 'ISFP' => 0.50, 'ESFP' => 0.25, 'ISTP' => 0.00, 'ESTP' => 0.50, 'ISFJ' => 0.25, 'ESFJ' => 0.25, 'ISTJ' => 0.00, 'ESTJ' => 0.00],
+            'INFJ' => ['INFP' => 1.00, 'ENFP' => 0.75, 'INFJ' => 0.75, 'ENFJ' => 0.50, 'INTJ' => 0.50, 'ENTJ' => 0.75, 'INTP' => 0.75, 'ENTP' => 1.00, 'ISFP' => 0.50, 'ESFP' => 0.00, 'ISTP' => 0.25, 'ESTP' => 0.00, 'ISFJ' => 0.50, 'ESFJ' => 0.50, 'ISTJ' => 0.25, 'ESTJ' => 0.00],
+            'ENFJ' => ['INFP' => 0.75, 'ENFP' => 0.50, 'INFJ' => 0.50, 'ENFJ' => 0.75, 'INTJ' => 0.50, 'ENTJ' => 0.00, 'INTP' => 0.75, 'ENTP' => 0.50, 'ISFP' => 1.00, 'ESFP' => 0.75, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.25, 'ESTJ' => 0.25],
+            'INTJ' => ['INFP' => 0.75, 'ENFP' => 0.75, 'INFJ' => 0.50, 'ENFJ' => 0.50, 'INTJ' => 0.75, 'ENTJ' => 0.50, 'INTP' => 0.75, 'ENTP' => 1.00, 'ISFP' => 0.50, 'ESFP' => 0.00, 'ISTP' => 0.50, 'ESTP' => 0.00, 'ISFJ' => 0.25, 'ESFJ' => 0.00, 'ISTJ' => 0.25, 'ESTJ' => 0.25],
+            'ENTJ' => ['INFP' => 0.50, 'ENFP' => 0.50, 'INFJ' => 0.75, 'ENFJ' => 0.00, 'INTJ' => 0.50, 'ENTJ' => 0.75, 'INTP' => 1.00, 'ENTP' => 0.75, 'ISFP' => 0.50, 'ESFP' => 0.50, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.25, 'ESFJ' => 0.25, 'ISTJ' => 0.50, 'ESTJ' => 0.75],
+            'INTP' => ['INFP' => 1.00, 'ENFP' => 0.75, 'INFJ' => 0.75, 'ENFJ' => 0.75, 'INTJ' => 0.75, 'ENTJ' => 1.00, 'INTP' => 0.75, 'ENTP' => 0.50, 'ISFP' => 0.50, 'ESFP' => 0.00, 'ISTP' => 0.50, 'ESTP' => 0.00, 'ISFJ' => 0.25, 'ESFJ' => 0.00, 'ISTJ' => 0.25, 'ESTJ' => 0.25],
+            'ENTP' => ['INFP' => 0.75, 'ENFP' => 1.00, 'INFJ' => 1.00, 'ENFJ' => 0.50, 'INTJ' => 1.00, 'ENTJ' => 0.75, 'INTP' => 0.50, 'ENTP' => 0.75, 'ISFP' => 0.50, 'ESFP' => 0.50, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.25, 'ESFJ' => 0.25, 'ISTJ' => 0.25, 'ESTJ' => 0.50],
+            'ISFP' => ['INFP' => 0.25, 'ENFP' => 0.50, 'INFJ' => 0.50, 'ENFJ' => 1.00, 'INTJ' => 0.50, 'ENTJ' => 0.50, 'INTP' => 0.50, 'ENTP' => 0.50, 'ISFP' => 0.75, 'ESFP' => 0.50, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 1.00, 'ESTJ' => 0.75],
+            'ESFP' => ['INFP' => 0.50, 'ENFP' => 0.25, 'INFJ' => 0.00, 'ENFJ' => 0.75, 'INTJ' => 0.00, 'ENTJ' => 0.50, 'INTP' => 0.00, 'ENTP' => 0.50, 'ISFP' => 0.50, 'ESFP' => 0.75, 'ISTP' => 0.50, 'ESTP' => 0.75, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.50, 'ESTJ' => 0.50],
+            'ISTP' => ['INFP' => 0.50, 'ENFP' => 0.00, 'INFJ' => 0.25, 'ENFJ' => 0.50, 'INTJ' => 0.50, 'ENTJ' => 0.50, 'INTP' => 0.50, 'ENTP' => 0.50, 'ISFP' => 0.50, 'ESFP' => 0.50, 'ISTP' => 0.75, 'ESTP' => 0.75, 'ISFJ' => 0.50, 'ESFJ' => 0.50, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+            'ESTP' => ['INFP' => 0.00, 'ENFP' => 0.50, 'INFJ' => 0.00, 'ENFJ' => 0.50, 'INTJ' => 0.00, 'ENTJ' => 0.50, 'INTP' => 0.00, 'ENTP' => 0.50, 'ISFP' => 0.50, 'ESFP' => 0.75, 'ISTP' => 0.75, 'ESTP' => 0.75, 'ISFJ' => 0.50, 'ESFJ' => 0.50, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+            'ISFJ' => ['INFP' => 0.50, 'ENFP' => 0.25, 'INFJ' => 0.50, 'ENFJ' => 0.75, 'INTJ' => 0.25, 'ENTJ' => 0.25, 'INTP' => 0.25, 'ENTP' => 0.25, 'ISFP' => 0.75, 'ESFP' => 0.75, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+            'ESFJ' => ['INFP' => 0.00, 'ENFP' => 0.25, 'INFJ' => 0.50, 'ENFJ' => 0.75, 'INTJ' => 0.00, 'ENTJ' => 0.25, 'INTP' => 0.00, 'ENTP' => 0.25, 'ISFP' => 0.75, 'ESFP' => 0.75, 'ISTP' => 0.50, 'ESTP' => 0.50, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+            'ISTJ' => ['INFP' => 0.25, 'ENFP' => 0.00, 'INFJ' => 0.25, 'ENFJ' => 0.25, 'INTJ' => 0.25, 'ENTJ' => 0.50, 'INTP' => 0.25, 'ENTP' => 0.25, 'ISFP' => 1.00, 'ESFP' => 0.50, 'ISTP' => 0.75, 'ESTP' => 0.75, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+            'ESTJ' => ['INFP' => 0.00, 'ENFP' => 0.00, 'INFJ' => 0.00, 'ENFJ' => 0.25, 'INTJ' => 0.25, 'ENTJ' => 0.75, 'INTP' => 0.25, 'ENTP' => 0.50, 'ISFP' => 0.75, 'ESFP' => 0.50, 'ISTP' => 0.75, 'ESTP' => 0.75, 'ISFJ' => 0.75, 'ESFJ' => 0.75, 'ISTJ' => 0.75, 'ESTJ' => 0.75],
+        ];
     }
 
     /**
