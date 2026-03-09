@@ -161,6 +161,31 @@ class AdminController extends Controller
         return redirect()->route('hub.admin.interests')->with('status', 'tag-created');
     }
 
+    public function storeBulkTags(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tags'               => 'required|array|min:1',
+            'tags.*.name'        => 'required|string|max:100',
+            'tags.*.definition'  => 'nullable|string|max:100',
+            'tags.*.category_id' => 'nullable|integer|exists:interest_categories,id',
+        ]);
+
+        foreach ($validated['tags'] as $tagData) {
+            InterestTag::create([
+                'name'            => $tagData['name'],
+                'definition'      => $tagData['definition'] ?? null,
+                'category_id'     => $tagData['category_id'] ?: null,
+                'approval_status' => 1,
+                'created_by'      => Auth::id(),
+            ]);
+        }
+
+        $count = count($validated['tags']);
+        return redirect()->route('hub.admin.interests')
+            ->with('status', $count === 1 ? 'tag-created' : 'tags-bulk-created')
+            ->with('tag_count', $count);
+    }
+
     public function updateTag(Request $request, InterestTag $tag): RedirectResponse
     {
         $validated = $request->validate([

@@ -28,6 +28,7 @@
                     @case('category-updated')   ✅ Category updated. @break
                     @case('category-deleted')   🗑️ Category deleted. @break
                     @case('tag-created')        ✅ Tag created. @break
+                    @case('tags-bulk-created')  ✅ {{ session('tag_count') }} tags created. @break
                     @case('tag-updated')        ✅ Tag updated. @break
                     @case('tag-deleted')        🗑️ Tag deleted. @break
                     @case('tag-approved')       ✅ Tag approved and published. @break
@@ -225,26 +226,46 @@
     {{-- ═══════════════════════════════════════════════════════════════ --}}
     <div x-show="tab === 'tags'" x-transition>
 
-        {{-- Add tag form --}}
-        <div class="card-y2k mb-5 animate-fade-in">
+        {{-- Add tag form (bulk) --}}
+        <div class="card-y2k mb-5 animate-fade-in"
+             x-data="{
+                 rows: [{ name: '', definition: '', category_id: '' }],
+                 addRow() { this.rows.push({ name: '', definition: '', category_id: '' }) },
+                 removeRow(i) { this.rows.splice(i, 1) }
+             }">
             <p class="font-subheader text-y2k-violet text-sm mb-3">+ New Official Tag</p>
-            <form action="{{ route('hub.admin.interests.tags.store') }}" method="POST"
-                  class="flex flex-col sm:flex-row gap-3 flex-wrap">
+            <form action="{{ route('hub.admin.interests.tags.bulk') }}" method="POST" class="space-y-2">
                 @csrf
-                <input type="text" name="name" placeholder="Tag name" required maxlength="100"
-                       class="flex-1 px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60 min-w-32">
-                <input type="text" name="definition" placeholder="Short description (optional)" maxlength="100"
-                       class="flex-1 px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60 min-w-32">
-                <select name="category_id"
-                        class="px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
-                    <option value="">No category</option>
-                    @foreach($categories as $category)
-                        <option value="{{ $category->id }}">{{ $category->name }}</option>
-                    @endforeach
-                </select>
-                <button type="submit" class="btn-gradient px-5 py-2.5 text-sm shrink-0">
-                    Create
-                </button>
+                <template x-for="(row, i) in rows" :key="i">
+                    <div class="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+                        <input type="text" :name="'tags[' + i + '][name]'" x-model="row.name"
+                               placeholder="Tag name" required maxlength="100"
+                               class="flex-1 px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60 min-w-32">
+                        <input type="text" :name="'tags[' + i + '][definition]'" x-model="row.definition"
+                               placeholder="Short description (optional)" maxlength="100"
+                               class="flex-1 px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60 min-w-32">
+                        <select :name="'tags[' + i + '][category_id]'" x-model="row.category_id"
+                                class="px-4 py-2.5 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
+                            <option value="">No category</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}">{{ $category->name }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" x-show="rows.length > 1" @click="removeRow(i)"
+                                class="px-3 py-2.5 text-sm font-subheader text-red-400 border border-red-200 rounded-y2k hover:bg-red-50 transition shrink-0">
+                            −
+                        </button>
+                    </div>
+                </template>
+                <div class="flex items-center gap-3 pt-1">
+                    <button type="button" @click="addRow()"
+                            class="px-4 py-2 text-sm font-subheader text-y2k-violet border border-y2k-violet/40 rounded-y2k hover:bg-y2k-violet/10 transition">
+                        + Add Row
+                    </button>
+                    <button type="submit" class="btn-gradient px-5 py-2.5 text-sm shrink-0">
+                        Create <span x-text="rows.length > 1 ? rows.length + ' Tags' : 'Tag'"></span>
+                    </button>
+                </div>
             </form>
         </div>
 

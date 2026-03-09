@@ -59,6 +59,7 @@ Route::middleware(['auth', 'verified', 'admin'])->prefix('hub/admin')->name('hub
     Route::patch('/interests/categories/{category}',            [AdminController::class, 'updateCategory'])->name('interests.categories.update');
     Route::delete('/interests/categories/{category}',           [AdminController::class, 'deleteCategory'])->name('interests.categories.delete');
     Route::post('/interests/tags',                              [AdminController::class, 'storeTag'])->name('interests.tags.store');
+    Route::post('/interests/tags/bulk',                         [AdminController::class, 'storeBulkTags'])->name('interests.tags.bulk');
     Route::patch('/interests/tags/{tag}',                       [AdminController::class, 'updateTag'])->name('interests.tags.update');
     Route::delete('/interests/tags/{tag}',                      [AdminController::class, 'deleteTag'])->name('interests.tags.delete');
     Route::post('/interests/tags/{tag}/approve',                [AdminController::class, 'approveTag'])->name('interests.tags.approve');
