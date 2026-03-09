@@ -70,7 +70,7 @@
 
                     {{-- Avatar --}}
                     <div class="relative shrink-0">
-                        <div class="w-12 h-12 rounded-full bg-gradient-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-lg shadow-lg">
+                        <div class="w-12 h-12 rounded-full bg-linear-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-lg shadow-lg">
                             {{ $initial }}
                         </div>
                         @if($unread > 0)

@@ -56,7 +56,7 @@
         </a>
 
         {{-- Avatar --}}
-        <div class="w-10 h-10 rounded-full bg-gradient-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-base shadow-lg shrink-0">
+        <div class="w-10 h-10 rounded-full bg-linear-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-base shadow-lg shrink-0">
             {{ strtoupper(substr($otherUser?->profile?->display_name ?? $otherUser?->name ?? '?', 0, 1)) }}
         </div>
 
@@ -118,7 +118,7 @@
                 <div class="flex items-end gap-2 msg-bubble {{ $isMe ? 'flex-row-reverse' : 'flex-row' }}">
 
                     {{-- Avatar --}}
-                    <div class="w-7 h-7 rounded-full bg-gradient-to-br {{ $isMe ? 'from-y2k-pink to-y2k-violet' : 'from-y2k-violet to-y2k-pink' }} flex items-center justify-center font-header text-white text-xs shrink-0 shadow">
+                    <div class="w-7 h-7 rounded-full bg-linear-to-br {{ $isMe ? 'from-y2k-pink to-y2k-violet' : 'from-y2k-violet to-y2k-pink' }} flex items-center justify-center font-header text-white text-xs shrink-0 shadow">
                         {{ $initial }}
                     </div>
 
@@ -129,7 +129,7 @@
                             <img src="{{ $msg->gif_url }}"
                                  alt="GIF"
                                  loading="lazy"
-                                 class="max-w-[220px] rounded-lg block">
+                                 class="max-w-55 rounded-lg block">
                         @endif
 
                         @if($msg->body)
