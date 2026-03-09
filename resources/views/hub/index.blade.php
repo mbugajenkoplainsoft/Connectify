@@ -171,5 +171,6 @@
 @endsection
 
 @push('scripts')
+    <script>window.__hubJustLoggedIn = @json(session()->pull('just_logged_in', false));</script>
     @vite(['resources/js/hub-scene.js'])
 @endpush

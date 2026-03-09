@@ -1,6 +1,8 @@
 import { animate, createAnimatable, createDraggable, stagger, spring } from 'animejs';
-import hoverSoundSrc from '../audio/selection_hover.wav';
-import clickSoundSrc  from '../audio/selection_click.wav';
+import hoverSoundSrc   from '../audio/selection_hover.wav';
+import clickSoundSrc   from '../audio/selection_click.wav';
+import startupSoundSrc from '../audio/hub_startup_sound.wav';
+import welcomeSoundSrc from '../audio/welcome.mp3';
 
 // ── Sound helpers ─────────────────────────────
 const hoverAudio = new Audio(hoverSoundSrc);
@@ -443,4 +445,16 @@ class HubScene {
 }
 
 // ── Boot ──────────────────────────────────────
-document.addEventListener('DOMContentLoaded', () => new HubScene());
+document.addEventListener('DOMContentLoaded', () => {
+  // Play startup sound always; welcome only on fresh login
+  const startupAudio = new Audio(startupSoundSrc);
+  startupAudio.play().catch(() => {});
+
+  if (window.__hubJustLoggedIn) {
+    const welcomeAudio = new Audio(welcomeSoundSrc);
+    welcomeAudio.volume = 0.5;
+    welcomeAudio.play().catch(() => {});
+  }
+
+  new HubScene();
+});
