@@ -39,4 +39,8 @@ return [
         'endpoint' => env('STARLUCK_API_URL', 'http://localhost:8001/api/v1'),
         'token' => env('STARLUCK_API_TOKEN'),
     ],
+
+    'giphy' => [
+        'key' => env('GIPHY_API_KEY', ''),
+    ],
 ];

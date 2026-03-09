@@ -35,6 +35,12 @@
                         <p class="text-y2k-violet/80 font-sans text-sm">Discover your cosmic compatibility with others</p>
                     </a>
 
+                    <a href="{{ route('hub.chat.index') }}"
+                       class="p-4 bg-y2k-pink/20 rounded-y2k hover:bg-y2k-pink/40 transition border border-y2k-pink/30 text-center sm:col-span-2">
+                        <div class="font-subheader text-y2k-pink mb-2">💬 Chat</div>
+                        <p class="text-y2k-violet/80 font-sans text-sm">Message your matched connections</p>
+                    </a>
+
                     @if(Auth::user()->isAdmin())
                     <a href="{{ route('hub.admin.index') }}"
                        class="p-4 bg-y2k/10 rounded-y2k hover:bg-y2k/20 transition border border-y2k/30 text-center sm:col-span-2">

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
 use App\Http\Controllers\ProfileController;
@@ -70,6 +71,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/chat')->name('hub.chat.')->group(function () {
+    Route::get('/',                  [ChatController::class, 'index'])->name('index');
+    Route::get('/{matching}',        [ChatController::class, 'show'])->name('show');
+    Route::post('/{matching}',       [ChatController::class, 'store'])->name('store');
+    Route::delete('/{matching}',     [ChatController::class, 'deleteChat'])->name('delete');
+    Route::post('/{matching}/block', [ChatController::class, 'blockFromChat'])->name('block');
 });
 
 Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('connectify')->name('connectify.')->group(function () {
