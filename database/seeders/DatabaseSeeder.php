@@ -92,6 +92,7 @@ class DatabaseSeeder extends Seeder
         $admin = \Database\Factories\UserFactory::new()->create([
             'name' => 'Admin User',
             'email' => 'admin@example.com',
+            'is_admin' => 1,
             'password' => bcrypt('Kennwort1'),
         ]);
 
