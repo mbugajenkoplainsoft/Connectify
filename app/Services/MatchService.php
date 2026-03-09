@@ -266,6 +266,16 @@ class MatchService
     }
 
     /**
+     * Public surface for controllers that need only the interest score (0..1).
+     */
+    public function interestScore(Profile $a, Profile $b): float
+    {
+        $a->loadMissing('interest_tags');
+        $b->loadMissing('interest_tags');
+        return $this->calculateInterestSimilarity($a, $b)['value'];
+    }
+
+    /**
      * Public surface for controllers that need only the MBTI score (0..1).
      */
     public function mbtiScore(Profile $a, Profile $b): ?float

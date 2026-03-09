@@ -32,10 +32,12 @@ class ConnectifyController extends Controller
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $request->query('sign');
-        $wZodiac    = (int) $request->query('w_zodiac', 100);
-        $wMbti      = (int) $request->query('w_mbti',   0);
+        $wZodiac    = (int) $request->query('w_zodiac',     100);
+        $wMbti      = (int) $request->query('w_mbti',        0);
+        $wInterests = (int) $request->query('w_interests',   0);
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
+        $wInterests = max(0, min(100, $wInterests));
 
         if (!$myHasChart) {
             return view('connectify.matching', [
@@ -44,6 +46,7 @@ class ConnectifyController extends Controller
                 'filterSign' => $filterSign,
                 'wZodiac'    => $wZodiac,
                 'wMbti'      => $wMbti,
+                'wInterests' => $wInterests,
                 'ranked'     => collect(),
             ]);
         }
@@ -61,7 +64,7 @@ class ConnectifyController extends Controller
             )->values();
         }
 
-        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $wZodiac, $wMbti) {
+        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $wZodiac, $wMbti, $wInterests) {
             $anchorB = Horoscope::find($profileB->horoscope_id);
             $chartB  = BirthChartMapper::load($anchorB);
 
@@ -87,16 +90,24 @@ class ConnectifyController extends Controller
             $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profileB);
             $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
 
+            // Interest similarity score (0-100)
+            $interestRaw   = $this->matchService->interestScore($myProfile, $profileB);
+            $interestScore = (int) round($interestRaw * 100);
+
             // Blend scores using the requested weights.
-            // If the user sets a non-zero MBTI weight but a profile has no type,
-            // that weight is redistributed entirely to zodiac.
-            $effectiveWZodiac = $wZodiac;
-            $effectiveWMbti   = ($mbtiScore !== null) ? $wMbti : 0;
-            $totalW           = $effectiveWZodiac + $effectiveWMbti;
+            // MBTI weight is zeroed if either profile has no type.
+            $effectiveWZodiac    = $wZodiac;
+            $effectiveWMbti      = ($mbtiScore !== null) ? $wMbti : 0;
+            $effectiveWInterests = $wInterests;
+            $totalW              = $effectiveWZodiac + $effectiveWMbti + $effectiveWInterests;
 
             $blended = $totalW === 0
                 ? $horoscopeScore
-                : (int) round(($horoscopeScore * $effectiveWZodiac + $mbtiScore * $effectiveWMbti) / $totalW);
+                : (int) round(
+                    ($horoscopeScore * $effectiveWZodiac
+                        + ($mbtiScore ?? 0) * $effectiveWMbti
+                        + $interestScore   * $effectiveWInterests) / $totalW
+                );
 
             return [
                 'profile'           => $profileB,
@@ -104,6 +115,7 @@ class ConnectifyController extends Controller
                 'horoscope_score'   => $horoscopeScore,
                 'mbti_score'        => $mbtiScore,
                 'mbti_type'         => $profileB->mbti?->type,
+                'interest_score'    => $interestScore,
                 'summary'           => $analysis['summary'],
                 'harmonious_count'  => $analysis['harmonious_count'],
                 'challenging_count' => $analysis['challenging_count'],
@@ -115,7 +127,7 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti'
+            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
         ));
     }
 

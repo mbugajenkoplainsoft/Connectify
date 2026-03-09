@@ -49,8 +49,9 @@
     {{-- ── Filters ──────────────────────────────────────────────────── --}}
     <div class="card-y2k animate-fade-in mb-8" style="animation-delay: 60ms"
          x-data="{
-             wZodiac: {{ $wZodiac }},
-             wMbti:   {{ $wMbti }},
+             wZodiac:    {{ $wZodiac }},
+             wMbti:      {{ $wMbti }},
+             wInterests: {{ $wInterests }},
              label(v) { if (v === 0) return 'Off'; if (v <= 25) return 'Low'; if (v <= 60) return 'Medium'; if (v <= 85) return 'High'; return 'Dominant'; }
          }">
         <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5">
@@ -77,7 +78,7 @@
                     <button type="submit" class="btn-gradient px-5 py-2 text-sm">
                         ✨ Apply
                     </button>
-                    @if(!empty($filterSign) || $wZodiac !== 100 || $wMbti !== 0)
+                    @if(!empty($filterSign) || $wZodiac !== 100 || $wMbti !== 0 || $wInterests !== 0)
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>
@@ -137,22 +138,39 @@
                         </div>
                     </div>
 
+                    {{-- Interests slider --}}
+                    <div class="sm:col-span-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
+                                ✦ Interests
+                            </label>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + ' — ' + label(wInterests)"></span>
+                        </div>
+                        <input
+                            id="w_interests"
+                            name="w_interests"
+                            type="range"
+                            min="0" max="100" step="5"
+                            x-model.number="wInterests"
+                            class="weight-slider w-full"
+                            :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
+                        >
+                        <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
+                            <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
+                        </div>
+                    </div>
+
                 </div>
 
                 {{-- Live effective-weight preview --}}
-                <div class="mt-4 flex items-center gap-3 font-sans text-xs text-y2k-violet/50"
-                     x-show="wZodiac + wMbti > 0">
-                    <template x-if="wZodiac + wMbti > 0">
-                        <span>
-                            Effective blend:
-                            <span class="text-y2k-violet font-semibold" x-text="Math.round(wZodiac / (wZodiac + wMbti) * 100) + '% horoscope'"></span>
-                            &nbsp;/&nbsp;
-                            <span class="text-y2k-pink font-semibold" x-text="Math.round(wMbti / (wZodiac + wMbti) * 100) + '% MBTI'"></span>
-                        </span>
-                    </template>
+                <div class="mt-4 font-sans text-xs text-y2k-violet/50"
+                     x-show="wZodiac + wMbti + wInterests > 0">
+                    Effective blend:
+                    <span class="font-semibold"
+                          x-text="[wZodiac > 0 ? Math.round(wZodiac/(wZodiac+wMbti+wInterests)*100)+'% horoscope' : '', wMbti > 0 ? Math.round(wMbti/(wZodiac+wMbti+wInterests)*100)+'% MBTI' : '', wInterests > 0 ? Math.round(wInterests/(wZodiac+wMbti+wInterests)*100)+'% interests' : ''].filter(s => s).join(' / ')"></span>
                 </div>
-                <div class="mt-2 font-sans text-xs text-y2k-violet/40" x-show="wZodiac + wMbti === 0">
-                    Both weights are off — scores default to horoscope only.
+                <div class="mt-2 font-sans text-xs text-y2k-violet/40" x-show="wZodiac + wMbti + wInterests === 0">
+                    All weights are off — scores default to horoscope only.
                 </div>
 
             </div>
@@ -165,7 +183,7 @@
     <div class="card-y2k animate-fade-in text-center text-y2k-violet/60 font-sans text-sm" style="animation-delay: 100ms">
         @if(!empty($filterSign))
             No profiles with a saved birth chart found for <strong class="text-y2k-violet">{{ $filterSign }}</strong>.
-            <a href="{{ route('connectify.matching', ['w_zodiac' => $wZodiac, 'w_mbti' => $wMbti]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
+            <a href="{{ route('connectify.matching', ['w_zodiac' => $wZodiac, 'w_mbti' => $wMbti, 'w_interests' => $wInterests]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
         @else
             No other profiles with a saved birth chart yet. Check back later!
         @endif
@@ -216,13 +234,14 @@
                         {{ $entry['mbti_type'] }}
                     </span>
                     @endif
-                    @if($wZodiac > 0 && $wMbti > 0)
-                        <span class="font-sans text-y2k-violet/50 text-xs">
-                            ✦ {{ $entry['horoscope_score'] }} synastry
-                            @if($entry['mbti_score'] !== null)
-                                · {{ $entry['mbti_score'] }} MBTI
-                            @endif
-                        </span>
+                    @php
+                        $scoreDetails = [];
+                        if ($wZodiac > 0)                                       $scoreDetails[] = $entry['horoscope_score'].' synastry';
+                        if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].' MBTI';
+                        if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].' interests';
+                    @endphp
+                    @if(count($scoreDetails) > 0)
+                        <span class="font-sans text-y2k-violet/50 text-xs">✦ {{ implode(' · ', $scoreDetails) }}</span>
                     @else
                         <span class="font-sans text-y2k-violet/50 text-xs">
                             {{ $entry['harmonious_count'] }} harmonious · {{ $entry['challenging_count'] }} challenging

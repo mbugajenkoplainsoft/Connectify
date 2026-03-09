@@ -40,8 +40,8 @@
         $selectedIds = $profile->interest_tags->pluck('id')->toArray();
     @endphp
 
-    <form action="{{ route('hub.profile.interests.save') }}" method="POST"
-          x-data="interestPicker({{ json_encode($selectedIds) }})">
+    <div x-data="interestPicker({{ json_encode($selectedIds) }})">
+    <form id="interests-form" action="{{ route('hub.profile.interests.save') }}" method="POST">
         @csrf
 
         {{-- Counter + Submit --}}
@@ -94,6 +94,8 @@
                 </div>
             @endif
         @endforeach
+
+    </form>
 
         {{-- Uncategorised tags --}}
         @php
@@ -148,14 +150,14 @@
         </div>
         {{-- Bottom sticky save button for long pages --}}
         <div class="sticky bottom-6 mt-6 flex justify-center animate-fade-in">
-            <button type="submit"
+            <button type="submit" form="interests-form"
                     class="btn-gradient py-3 px-10 text-base shadow-xl"
                     :disabled="selected.length === 0">
                 <span x-text="'Save ' + selected.length + ' Interest' + (selected.length !== 1 ? 's' : '')"></span>
             </button>
         </div>
 
-    </form>
+    </div>
 
 </div>
 @endsection
@@ -164,10 +166,10 @@
 <script>
 function interestPicker(initial) {
     return {
-        selected: initial,
+        selected: initial.map(String),
 
         isSelected(id) {
-            return this.selected.includes(id);
+            return this.selected.includes(String(id));
         },
 
         clamp() {
