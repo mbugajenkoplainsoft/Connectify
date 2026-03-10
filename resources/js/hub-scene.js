@@ -3,12 +3,21 @@ import hoverSoundSrc   from '../audio/selection_hover.wav';
 import clickSoundSrc   from '../audio/selection_click.wav';
 import startupSoundSrc from '../audio/hub_startup_sound.wav';
 import welcomeSoundSrc from '../audio/welcome.mp3';
+import chatSoundSrc    from '../audio/chat.mp3';
+import connectSoundSrc from '../audio/connect.mp3';
+import profileSoundSrc from '../audio/profile.mp3';
 
 // ── Sound helpers ─────────────────────────────
 const hoverAudio = new Audio(hoverSoundSrc);
 const clickAudio  = new Audio(clickSoundSrc);
-hoverAudio.volume = 0.45;
+const chatAudio    = new Audio(chatSoundSrc);
+const connectAudio = new Audio(connectSoundSrc);
+const profileAudio = new Audio(profileSoundSrc);
+hoverAudio.volume  = 0.45;
 clickAudio.volume  = 0.6;
+chatAudio.volume   = 0.5;
+connectAudio.volume = 0.5;
+profileAudio.volume = 0.5;
 
 function playHover() {
   hoverAudio.currentTime = 0;
@@ -355,6 +364,16 @@ class HubScene {
         if (!href || href === '#') return; // nothing to delay
         e.preventDefault();
         playClick();
+        if (href.includes('chat')) {
+          chatAudio.currentTime = 0;
+          chatAudio.play().catch(() => {});
+        } else if (href.includes('connectify')) {
+          connectAudio.currentTime = 0;
+          connectAudio.play().catch(() => {});
+        } else if (href.includes('profile')) {
+          profileAudio.currentTime = 0;
+          profileAudio.play().catch(() => {});
+        }
         setTimeout(() => { window.location.href = href; }, 420);
       });
     });
