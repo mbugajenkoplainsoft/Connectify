@@ -7,6 +7,7 @@
 namespace App\Models;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -31,43 +32,33 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SettingsUser extends Model
 {
+	use HasFactory;
+
 	protected $table = 'settings_user';
 
 	protected $casts = [
 		'user_id' => 'int',
-		'profile_transparency_id' => 'int',
-		'accessibility_id' => 'int',
-		'data_privacy_id' => 'int',
-		'preferences_id' => 'int'
+		'dark_mode' => 'bool',
+		'high_contrast' => 'bool',
+		'reduce_motion' => 'bool',
+		'font_size' => 'string',
+		'profile_visibility' => 'string',
+		'allow_data_export' => 'bool',
+		'allow_profile_deactivation' => 'bool',
+		'allow_profile_deletion' => 'bool',
 	];
 
 	protected $fillable = [
 		'user_id',
-		'profile_transparency_id',
-		'accessibility_id',
-		'data_privacy_id',
-		'preferences_id'
+		'dark_mode',
+		'high_contrast',
+		'reduce_motion',
+		'font_size',
+		'profile_visibility',
+		'allow_data_export',
+		'allow_profile_deactivation',
+		'allow_profile_deletion',
 	];
-
-	public function settings_accessibility()
-	{
-		return $this->belongsTo(SettingsAccessibility::class, 'accessibility_id');
-	}
-
-	public function settings_data_privacy()
-	{
-		return $this->belongsTo(SettingsDataPrivacy::class, 'data_privacy_id');
-	}
-
-	public function settings_preference()
-	{
-		return $this->belongsTo(SettingsPreference::class, 'preferences_id');
-	}
-
-	public function settings_profile_transparency()
-	{
-		return $this->belongsTo(SettingsProfileTransparency::class, 'profile_transparency_id');
-	}
 
 	public function user()
 	{

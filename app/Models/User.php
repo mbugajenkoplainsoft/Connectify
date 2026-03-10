@@ -28,7 +28,7 @@ use Illuminate\Notifications\Notifiable;
  * 
  * @property Collection|Matching[] $matchings
  * @property Collection|Profile[] $profiles
- * @property Collection|SettingsUser[] $settings_users
+ * @property SettingsUser|null $settings
  *
  * @package App\Models
  */
@@ -75,6 +75,11 @@ class User extends Authenticatable
 	public function profile()
 	{
 		return $this->hasOne(Profile::class);
+	}
+
+	public function settings()
+	{
+		return $this->hasOne(SettingsUser::class);
 	}
 
 	public function settings_users()
