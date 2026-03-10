@@ -56,33 +56,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // settings options
-        $acc = ['Screen reader','High contrast','Large text'];
-        foreach ($acc as $name) {
-            \App\Models\SettingsAccessibility::create([
-                'name' => $name,
-                'definition' => $name,
-                'toggle' => 1,
-            ]);
-        }
-        for ($i = 0; $i < 3; $i++) {
-            \App\Models\SettingsDataPrivacy::create([
-                'name' => 'Option '.$i,
-                'definition' => 'Option '.$i,
-                'toggle' => 1,
-            ]);
-            \App\Models\SettingsPreference::create([
-                'name' => 'Pref '.$i,
-                'definition' => 'Pref '.$i,
-                'toggle' => 1,
-            ]);
-            \App\Models\SettingsProfileTransparency::create([
-                'name' => 'Level '.$i,
-                'definition' => 'Level '.$i,
-                'toggle' => 1,
-            ]);
-        }
-
         // ---------- users and related records ----------
 
         // create a bunch of non‑admin users
@@ -120,10 +93,14 @@ class DatabaseSeeder extends Seeder
 
             \App\Models\SettingsUser::create([
                 'user_id' => $user->id,
-                'profile_transparency_id' => \App\Models\SettingsProfileTransparency::inRandomOrder()->first()->id,
-                'accessibility_id' => \App\Models\SettingsAccessibility::inRandomOrder()->first()->id,
-                'data_privacy_id' => \App\Models\SettingsDataPrivacy::inRandomOrder()->first()->id,
-                'preferences_id' => \App\Models\SettingsPreference::inRandomOrder()->first()->id,
+                'dark_mode' => (bool) rand(0, 1),
+                'high_contrast' => (bool) rand(0, 1),
+                'reduce_motion' => (bool) rand(0, 1),
+                'font_size' => collect(['sm', 'md', 'lg', 'xl'])->random(),
+                'profile_visibility' => collect(['public', 'matches_only', 'private'])->random(),
+                'allow_data_export' => true,
+                'allow_profile_deactivation' => true,
+                'allow_profile_deletion' => true,
             ]);
         }
 

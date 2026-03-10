@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -17,11 +18,15 @@ class SettingsUserFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => $this->faker->numberBetween(1, 10),
-            'profile_transparency_id' => $this->faker->numberBetween(1, 10),
-            'accessibility_id' => $this->faker->numberBetween(1, 10),
-            'data_privacy_id' => $this->faker->numberBetween(1, 10),
-            'preferences_id' => $this->faker->numberBetween(1, 10),
+            'user_id' => User::factory(),
+            'dark_mode' => $this->faker->boolean(),
+            'high_contrast' => $this->faker->boolean(20),
+            'reduce_motion' => $this->faker->boolean(15),
+            'font_size' => $this->faker->randomElement(['sm', 'md', 'lg', 'xl']),
+            'profile_visibility' => $this->faker->randomElement(['public', 'matches_only', 'private']),
+            'allow_data_export' => $this->faker->boolean(90),
+            'allow_profile_deactivation' => true,
+            'allow_profile_deletion' => true,
         ];
     }
 }
