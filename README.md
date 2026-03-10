@@ -86,3 +86,4 @@
 ### Dokumentation
 
 - [MatchService Testanleitung](docs/testing/MATCHSERVICE_TESTING.md)
+- [SettingsUser Testanleitung](docs/testing/SETTINGSUSER_TESTING.md)

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -22,8 +23,15 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => bcrypt('password'),
             'last_active_at' => $this->faker->dateTime()->format('Y-m-d H:i:s'),
-            'remember_token' => $this->faker->sentence(3),
-            'deactivated_at' => $this->faker->dateTime()->format('Y-m-d H:i:s'),
+            'remember_token' => Str::random(10),
+            'deactivated_at' => null,
         ];
+    }
+
+    public function unverified(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'email_verified_at' => null,
+        ]);
     }
 }
