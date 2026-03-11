@@ -34,23 +34,32 @@ class ConnectifyController extends Controller
     public function matchRanking(Request $request): View
     {
         $myProfile  = Auth::user()->profile;
+
+        if ($myProfile) {
+            $myProfile->loadMissing(['mbti', 'interest_tags']);
+        }
+
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $myHasMbti  = filled($myProfile?->mbti?->type);
+        $defaultWZodiac = $myHasChart ? 100 : 0;
+        $defaultWMbti = $myHasMbti ? ($myHasChart ? 0 : 50) : 0;
+        $defaultWInterests = $myHasChart ? 0 : ($myHasMbti ? 50 : 100);
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $myHasChart ? $request->query('sign') : null;
-        $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', 100) : 0;
-        $wMbti      = (int) $request->query('w_mbti', $myHasChart ? 0 : 50);
-        $wInterests = (int) $request->query('w_interests', $myHasChart ? 0 : 50);
+        $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', $defaultWZodiac) : 0;
+        $wMbti      = $myHasMbti ? (int) $request->query('w_mbti', $defaultWMbti) : 0;
+        $wInterests = (int) $request->query('w_interests', $defaultWInterests);
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
 
-        if (!$myHasChart && $wMbti === 0 && $wInterests === 0) {
-            $wInterests = 100;
+        if (!$myHasMbti) {
+            $wMbti = 0;
         }
 
-        if ($myProfile) {
-            $myProfile->loadMissing(['mbti', 'interest_tags']);
+        if (!$myHasChart && !$myHasMbti && $wInterests === 0) {
+            $wInterests = 100;
         }
 
         $chartA = null;
@@ -159,7 +168,7 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
         ));
     }
 

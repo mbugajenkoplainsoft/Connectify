@@ -41,7 +41,7 @@
     @if(!($myHasChart ?? false))
     <div class="card-y2k mb-6 animate-fade-in text-center">
         <p class="font-subheader text-y2k-violet text-base mb-2">Your birth chart is not saved yet.</p>
-        <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with MBTI and interests. Horoscope filters stay off until you save a full chart.</p>
+        <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with {{ ($myHasMbti ?? false) ? 'MBTI and interests' : 'interests' }}. Horoscope filters stay off until you save a full chart.</p>
         <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
     </div>
 
@@ -82,7 +82,7 @@
                     <button type="submit" class="btn-gradient px-5 py-2 text-sm">
                         ✨ Apply
                     </button>
-                    @if(!empty($filterSign) || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasChart ? 0 : 50) || $wInterests !== ($myHasChart ? 0 : 50))
+                    @if(!empty($filterSign) || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasMbti ? ($myHasChart ? 0 : 50) : 0) || $wInterests !== ($myHasChart ? 0 : ($myHasMbti ? 50 : 100)))
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>
@@ -134,6 +134,7 @@
                             name="w_mbti"
                             type="range"
                             min="0" max="100" step="5"
+                            @disabled(!($myHasMbti ?? false))
                             x-model.number="wMbti"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wMbti/2}%, #D625FA ${wMbti}%, rgba(255,255,255,.10) ${wMbti}%)`"
@@ -141,6 +142,9 @@
                         <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
                             <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
                         </div>
+                        @if(!($myHasMbti ?? false))
+                        <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after adding your MBTI type.</p>
+                        @endif
                     </div>
 
                     {{-- Interests slider --}}
