@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Helpers\BirthChartMapper;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -81,11 +82,24 @@ class DatabaseSeeder extends Seeder
                 'display_name' => $display,
                 'gender' => rand(0,2),
                 'mbti_id' => \App\Models\Mbti::inRandomOrder()->first()->id,
-                'horoscope_id' => \App\Models\Horoscope::inRandomOrder()->first()->id,
+                'horoscope_id' => null,
                 'interests_user_id' => $user->id,
                 'match_weight_interests' => 70,
                 'match_weight_mbti' => 20,
                 'match_weight_zodiac' => 10,
+            ]);
+
+            $chartInput = $this->fakeBirthChartInput($user->id);
+            $anchor = BirthChartMapper::save(
+                $profile,
+                $this->fakeBirthChartData($user->id),
+                $chartInput,
+            );
+
+            $profile->update([
+                'horoscope_id' => $anchor->id,
+                'birthdate' => $chartInput['birthdate'] . ' ' . $chartInput['birthtime'],
+                'location' => $chartInput['birthplace'],
             ]);
 
             $profile->interest_tags()
@@ -118,5 +132,123 @@ class DatabaseSeeder extends Seeder
                 'match_points' => rand(0,100)/100,
             ]);
         }
+    }
+
+    private function fakeBirthChartInput(int $seed): array
+    {
+        $cities = [
+            'Vienna, Austria',
+            'Berlin, Germany',
+            'Paris, France',
+            'Madrid, Spain',
+            'Rome, Italy',
+            'Prague, Czechia',
+        ];
+
+        return [
+            'birthdate' => now()->subYears(20 + ($seed % 12))->subDays($seed * 17)->format('Y-m-d'),
+            'birthtime' => sprintf('%02d:%02d', 6 + ($seed % 12), ($seed * 7) % 60),
+            'birthplace' => $cities[$seed % count($cities)],
+            'timezone' => 'Europe/Vienna',
+        ];
+    }
+
+    private function fakeBirthChartData(int $seed): array
+    {
+        $signs = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+        $planetNames = ['Sun', 'Moon', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+        $extendedNames = ['N Node', 'Lilith', 'Chiron'];
+        $aspectTypes = ['trine', 'sextile', 'conjunction', 'square', 'opposition', 'quincunx'];
+
+        $planets = [];
+        foreach ($planetNames as $index => $name) {
+            $longitude = fmod(($seed * 23.7) + ($index * 29.4), 360);
+            $signIndex = (int) floor($longitude / 30);
+
+            $planets[] = [
+                'name' => $name,
+                'sign' => $signs[$signIndex],
+                'degree' => round(fmod($longitude, 30), 2),
+                'house' => ($index % 12) + 1,
+                'retrograde' => in_array($name, ['Mercury', 'Saturn', 'Uranus'], true) && (($seed + $index) % 3 === 0),
+                'longitude' => round($longitude, 2),
+            ];
+        }
+
+        $extendedPoints = [];
+        foreach ($extendedNames as $index => $name) {
+            $longitude = fmod(($seed * 31.1) + ($index * 47.5) + 13, 360);
+            $signIndex = (int) floor($longitude / 30);
+
+            $extendedPoints[] = [
+                'name' => $name,
+                'sign' => $signs[$signIndex],
+                'degree' => round(fmod($longitude, 30), 2),
+                'house' => (($index + 9) % 12) + 1,
+                'retrograde' => false,
+                'longitude' => round($longitude, 2),
+            ];
+        }
+
+        $houses = [];
+        for ($house = 1; $house <= 12; $house++) {
+            $cusp = fmod(($seed * 19.5) + (($house - 1) * 30), 360);
+            $houses[$house] = [
+                'sign' => $signs[(int) floor($cusp / 30)],
+                'degree' => round(fmod($cusp, 30), 2),
+                'cusp' => round($cusp, 2),
+            ];
+        }
+
+        $aspects = [];
+        $aspectPairs = [
+            ['Sun', 'Moon'],
+            ['Sun', 'Venus'],
+            ['Moon', 'Mars'],
+            ['Mercury', 'Mercury'],
+            ['Venus', 'Mars'],
+            ['Sun', 'Jupiter'],
+        ];
+
+        foreach ($aspectPairs as $index => [$planet1, $planet2]) {
+            $aspects[] = [
+                'planet1' => $planet1,
+                'planet2' => $planet2,
+                'type' => $aspectTypes[($seed + $index) % count($aspectTypes)],
+                'glyph' => '',
+                'orb' => round((($seed + $index) % 8) + 0.35, 2),
+                'applying' => (bool) (($seed + $index) % 2),
+            ];
+        }
+
+        return [
+            'planets' => $planets,
+            'extended_points' => $extendedPoints,
+            'houses' => $houses,
+            'aspects' => $aspects,
+            'chart_info' => [
+                'location' => null,
+                'timezone' => 'Europe/Vienna',
+                'datetime_utc' => now()->subYears(20 + ($seed % 12))->subDays($seed * 17)->setTime(12, 0)->utc()->toIso8601String(),
+                'julian_day' => 2450000 + ($seed * 13.37),
+                'sidereal_time' => sprintf('%02d:%02d', (8 + $seed) % 24, ($seed * 9) % 60),
+            ],
+            '_raw' => [
+                'angles' => [
+                    'ASC' => round(fmod(($seed * 18.2) + 90, 360), 2),
+                    'MC' => round(fmod(($seed * 21.4) + 180, 360), 2),
+                ],
+                'moon_phase' => [
+                    'name' => ['New Moon', 'Waxing Crescent', 'First Quarter', 'Waxing Gibbous', 'Full Moon', 'Waning Gibbous', 'Last Quarter', 'Waning Crescent'][$seed % 8],
+                    'angle' => round(fmod($seed * 41.5, 360), 2),
+                ],
+                'sect' => $seed % 2 === 0 ? 'day' : 'night',
+                'house_system' => 'PLACIDUS',
+                'location' => [
+                    'lat' => 48.2082 + ($seed * 0.11),
+                    'lon' => 16.3738 + ($seed * 0.07),
+                ],
+            ],
+        ];
     }
 }
