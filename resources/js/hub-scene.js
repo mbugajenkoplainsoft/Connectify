@@ -6,6 +6,8 @@ import welcomeSoundSrc from '../audio/welcome.mp3';
 import chatSoundSrc    from '../audio/chat.mp3';
 import connectSoundSrc from '../audio/connect.mp3';
 import profileSoundSrc from '../audio/profile.mp3';
+import logOutSoundSrc  from '../audio/log_out.wav';
+import byeByeSoundSrc  from '../audio/bye-bye.mp3';
 
 // ── Sound helpers ─────────────────────────────
 const hoverAudio = new Audio(hoverSoundSrc);
@@ -473,6 +475,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const welcomeAudio = new Audio(welcomeSoundSrc);
     welcomeAudio.volume = 0.5;
     welcomeAudio.play().catch(() => {});
+  }
+
+  // Intercept logout to play log_out.wav + bye-bye.mp3 before submitting
+  const logoutForm = document.getElementById('hub-logout');
+  if (logoutForm) {
+    logoutForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const logOutAudio = new Audio(logOutSoundSrc);
+      const byeByeAudio = new Audio(byeByeSoundSrc);
+      byeByeAudio.volume = 0.5;
+      logOutAudio.play().catch(() => {});
+      byeByeAudio.play().catch(() => {});
+      const longerDuration = Math.max(
+        (logOutAudio.duration || 0),
+        (byeByeAudio.duration || 0)
+      ) * 1000;
+      const delay = longerDuration > 0 ? longerDuration : 1200;
+      setTimeout(() => logoutForm.submit(), delay);
+    });
   }
 
   new HubScene();
