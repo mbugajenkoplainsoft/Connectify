@@ -41,12 +41,12 @@
     @if(!($myHasChart ?? false))
     <div class="card-y2k mb-6 animate-fade-in text-center">
         <p class="font-subheader text-y2k-violet text-base mb-2">Your birth chart is not saved yet.</p>
-        <p class="font-sans text-y2k-violet/70 text-sm mb-4">Save your birth chart first so synastry can be calculated for you.</p>
+        <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with MBTI and interests. Horoscope filters stay off until you save a full chart.</p>
         <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
     </div>
-    @else
 
     {{-- ── Filters ──────────────────────────────────────────────────── --}}
+    @endif
     <div class="card-y2k animate-fade-in mb-8" style="animation-delay: 60ms"
          x-data="{
              wZodiac:    {{ $wZodiac }},
@@ -65,6 +65,7 @@
                     <select
                         id="sign"
                         name="sign"
+                        @disabled(!($myHasChart ?? false))
                         class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
                     >
                         <option value="" {{ empty($filterSign) ? 'selected' : '' }}>— All signs —</option>
@@ -72,13 +73,16 @@
                         <option value="{{ $sign }}" {{ $filterSign === $sign ? 'selected' : '' }}>{{ $sign }}</option>
                         @endforeach
                     </select>
+                    @if(!($myHasChart ?? false))
+                    <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after saving your birth chart.</p>
+                    @endif
                 </div>
 
                 <div class="flex gap-2 shrink-0">
                     <button type="submit" class="btn-gradient px-5 py-2 text-sm">
                         ✨ Apply
                     </button>
-                    @if(!empty($filterSign) || $wZodiac !== 100 || $wMbti !== 0 || $wInterests !== 0)
+                    @if(!empty($filterSign) || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasChart ? 0 : 50) || $wInterests !== ($myHasChart ? 0 : 50))
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>
@@ -107,6 +111,7 @@
                             name="w_zodiac"
                             type="range"
                             min="0" max="100" step="5"
+                            @disabled(!($myHasChart ?? false))
                             x-model.number="wZodiac"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wZodiac/2}%, #D625FA ${wZodiac}%, rgba(255,255,255,.10) ${wZodiac}%)`"
@@ -170,7 +175,7 @@
                           x-text="[wZodiac > 0 ? Math.round(wZodiac/(wZodiac+wMbti+wInterests)*100)+'% horoscope' : '', wMbti > 0 ? Math.round(wMbti/(wZodiac+wMbti+wInterests)*100)+'% MBTI' : '', wInterests > 0 ? Math.round(wInterests/(wZodiac+wMbti+wInterests)*100)+'% interests' : ''].filter(s => s).join(' / ')"></span>
                 </div>
                 <div class="mt-2 font-sans text-xs text-y2k-violet/40" x-show="wZodiac + wMbti + wInterests === 0">
-                    All weights are off — scores default to horoscope only.
+                    All weights are off — no matching factors are active.
                 </div>
 
             </div>
@@ -185,7 +190,7 @@
             No profiles with a saved birth chart found for <strong class="text-y2k-violet">{{ $filterSign }}</strong>.
             <a href="{{ route('connectify.matching', ['w_zodiac' => $wZodiac, 'w_mbti' => $wMbti, 'w_interests' => $wInterests]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
         @else
-            No other profiles with a saved birth chart yet. Check back later!
+            No matchable profiles found yet. Check back later!
         @endif
     </div>
     @else
@@ -236,7 +241,7 @@
                     @endif
                     @php
                         $scoreDetails = [];
-                        if ($wZodiac > 0)                                       $scoreDetails[] = $entry['horoscope_score'].' synastry';
+                        if ($wZodiac > 0 && $entry['horoscope_score'] !== null) $scoreDetails[] = $entry['horoscope_score'].' synastry';
                         if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].' MBTI';
                         if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].' interests';
                     @endphp
@@ -258,7 +263,6 @@
     </div>
     @endif
 
-    @endif {{-- myHasChart --}}
 
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">

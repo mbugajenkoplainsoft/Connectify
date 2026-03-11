@@ -37,37 +37,36 @@ class ConnectifyController extends Controller
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
-        $filterSign = $request->query('sign');
-        $wZodiac    = (int) $request->query('w_zodiac',     100);
-        $wMbti      = (int) $request->query('w_mbti',        0);
-        $wInterests = (int) $request->query('w_interests',   0);
+        $filterSign = $myHasChart ? $request->query('sign') : null;
+        $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', 100) : 0;
+        $wMbti      = (int) $request->query('w_mbti', $myHasChart ? 0 : 50);
+        $wInterests = (int) $request->query('w_interests', $myHasChart ? 0 : 50);
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
 
-        if (!$myHasChart) {
-            return view('connectify.matching', [
-                'myHasChart' => false,
-                'allSigns'   => $allSigns,
-                'filterSign' => $filterSign,
-                'wZodiac'    => $wZodiac,
-                'wMbti'      => $wMbti,
-                'wInterests' => $wInterests,
-                'ranked'     => collect(),
-            ]);
+        if (!$myHasChart && $wMbti === 0 && $wInterests === 0) {
+            $wInterests = 100;
         }
 
-        $myProfile->loadMissing('mbti');
+        if ($myProfile) {
+            $myProfile->loadMissing(['mbti', 'interest_tags']);
+        }
 
-        $anchorA = Horoscope::find($myProfile->horoscope_id);
-        $chartA  = BirthChartMapper::load($anchorA);
+        $chartA = null;
+        if ($myHasChart && $myProfile?->horoscope_id) {
+            $anchorA = Horoscope::find($myProfile->horoscope_id);
+            $chartA  = $anchorA ? BirthChartMapper::load($anchorA) : null;
+        }
 
         // Exclude profiles that have a pending request to the current user (they live in the Waiting Area)
         $waitingAreaUserIds = Matching::where('user_id_2', Auth::id())
             ->where('status', Matching::STATUS_PENDING)
             ->pluck('user_id_1');
 
-        $candidates = $this->profilesWithFullCharts(exclude: $myProfile?->id);
+        $candidates = $myHasChart
+            ? $this->profilesWithFullCharts(exclude: $myProfile?->id)
+            : $this->profilesForMatching(exclude: $myProfile?->id);
 
         if ($waitingAreaUserIds->isNotEmpty()) {
             $candidates = $candidates->filter(
@@ -81,27 +80,43 @@ class ConnectifyController extends Controller
             )->values();
         }
 
-        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $wZodiac, $wMbti, $wInterests) {
-            $anchorB = Horoscope::find($profileB->horoscope_id);
-            $chartB  = BirthChartMapper::load($anchorB);
+        $ranked = $candidates->map(function (Profile $profileB) use ($chartA, $myProfile, $myHasChart, $wZodiac, $wMbti, $wInterests) {
+            $horoscopeScore   = null;
+            $harmoniousCount  = 0;
+            $challengingCount = 0;
+            $totalAspects     = 0;
+            $summary          = null;
 
-            $cacheKey = 'synastry_' . min($myProfile->id, $profileB->id) . '_' . max($myProfile->id, $profileB->id);
+            if ($myHasChart && $chartA && $profileB->horoscope?->is_full_chart) {
+                $anchorB = Horoscope::find($profileB->horoscope_id);
+                $chartB  = $anchorB ? BirthChartMapper::load($anchorB) : null;
 
-            $interaspects = Cache::remember($cacheKey, 3600, function () use ($chartA, $chartB) {
-                try {
-                    $result = $this->astrologyService->getSynastry($chartA, $chartB);
-                    return $result['interaspects'] ?? [];
-                } catch (\Exception $e) {
-                    return null; // null signals an API failure
+                if (!$chartB) {
+                    return null;
                 }
-            });
 
-            if ($interaspects === null) {
-                return null; // skip profiles where synastry failed
+                $cacheKey = 'synastry_' . min($myProfile->id, $profileB->id) . '_' . max($myProfile->id, $profileB->id);
+
+                $interaspects = Cache::remember($cacheKey, 3600, function () use ($chartA, $chartB) {
+                    try {
+                        $result = $this->astrologyService->getSynastry($chartA, $chartB);
+                        return $result['interaspects'] ?? [];
+                    } catch (\Exception $e) {
+                        return null; // null signals an API failure
+                    }
+                });
+
+                if ($interaspects === null) {
+                    return null; // skip profiles where synastry failed
+                }
+
+                $analysis         = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
+                $horoscopeScore   = $analysis['score'];
+                $summary          = $analysis['summary'];
+                $harmoniousCount  = $analysis['harmonious_count'];
+                $challengingCount = $analysis['challenging_count'];
+                $totalAspects     = $analysis['total_aspects'];
             }
-
-            $analysis       = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
-            $horoscopeScore = $analysis['score']; // 0-100
 
             // MBTI score (0-100), null when either profile has no type set
             $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profileB);
@@ -113,15 +128,15 @@ class ConnectifyController extends Controller
 
             // Blend scores using the requested weights.
             // MBTI weight is zeroed if either profile has no type.
-            $effectiveWZodiac    = $wZodiac;
+            $effectiveWZodiac    = ($horoscopeScore !== null) ? $wZodiac : 0;
             $effectiveWMbti      = ($mbtiScore !== null) ? $wMbti : 0;
             $effectiveWInterests = $wInterests;
             $totalW              = $effectiveWZodiac + $effectiveWMbti + $effectiveWInterests;
 
             $blended = $totalW === 0
-                ? $horoscopeScore
+                ? max($interestScore, $mbtiScore ?? 0, $horoscopeScore ?? 0)
                 : (int) round(
-                    ($horoscopeScore * $effectiveWZodiac
+                    ((($horoscopeScore ?? 0) * $effectiveWZodiac)
                         + ($mbtiScore ?? 0) * $effectiveWMbti
                         + $interestScore   * $effectiveWInterests) / $totalW
                 );
@@ -133,10 +148,10 @@ class ConnectifyController extends Controller
                 'mbti_score'        => $mbtiScore,
                 'mbti_type'         => $profileB->mbti?->type,
                 'interest_score'    => $interestScore,
-                'summary'           => $analysis['summary'],
-                'harmonious_count'  => $analysis['harmonious_count'],
-                'challenging_count' => $analysis['challenging_count'],
-                'total_aspects'     => $analysis['total_aspects'],
+                'summary'           => $summary,
+                'harmonious_count'  => $harmoniousCount,
+                'challenging_count' => $challengingCount,
+                'total_aspects'     => $totalAspects,
             ];
         })
         ->filter()        // remove nulls from failed API calls
@@ -448,9 +463,18 @@ class ConnectifyController extends Controller
     {
         return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
             ->whereNotNull('horoscope_id')
-            ->with(['user', 'horoscope.horoscope_sign'])
+            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
             ->get()
             ->filter(fn ($p) => $p->horoscope?->is_full_chart)
+            ->values();
+    }
+
+    /** Return all profiles for non-synastry matching, excluding the given id. */
+    private function profilesForMatching(?int $exclude): \Illuminate\Support\Collection
+    {
+        return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
+            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->get()
             ->values();
     }
 
