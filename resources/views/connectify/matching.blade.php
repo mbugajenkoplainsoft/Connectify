@@ -104,7 +104,7 @@
                             <label for="w_zodiac" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                 ✦ Horoscope
                             </label>
-                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wZodiac + ' — ' + label(wZodiac)"></span>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wZodiac + '% — ' + label(wZodiac)"></span>
                         </div>
                         <input
                             id="w_zodiac"
@@ -119,6 +119,9 @@
                         <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
                             <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
                         </div>
+                        @if(!($myHasChart ?? false))
+                        <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after saving your birth chart.</p>
+                        @endif
                     </div>
 
                     {{-- MBTI slider --}}
@@ -127,7 +130,7 @@
                             <label for="w_mbti" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                 ✦ MBTI
                             </label>
-                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wMbti + ' — ' + label(wMbti)"></span>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wMbti + '% — ' + label(wMbti)"></span>
                         </div>
                         <input
                             id="w_mbti"
@@ -153,7 +156,7 @@
                             <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                 ✦ Interests
                             </label>
-                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + ' — ' + label(wInterests)"></span>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
                         </div>
                         <input
                             id="w_interests"
@@ -245,9 +248,9 @@
                     @endif
                     @php
                         $scoreDetails = [];
-                        if ($wZodiac > 0 && $entry['horoscope_score'] !== null) $scoreDetails[] = $entry['horoscope_score'].' synastry';
-                        if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].' MBTI';
-                        if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].' interests';
+                        if ($wZodiac > 0 && $entry['horoscope_score'] !== null) $scoreDetails[] = $entry['horoscope_score'].'% synastry';
+                        if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].'% MBTI';
+                        if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].'% interests';
                     @endphp
                     @if(count($scoreDetails) > 0)
                         <span class="font-sans text-y2k-violet/50 text-xs">✦ {{ implode(' · ', $scoreDetails) }}</span>
