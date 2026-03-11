@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+[x-cloak] { display: none !important; }
+
 /* 🎨 Font Utility Classes */
 @layer utilities {
 	.font-header {
