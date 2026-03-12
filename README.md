@@ -31,7 +31,7 @@
 | 09.03.2026 | 0.0.0 | 11:00-12:20   | 1h20min | LBS | Neuen Code-Stand verstehen (matching) / lokal aufsetzten/testen | Cache Probleme, Datenbank ungleich |    |
 | 10.03.2026 | 1.4.9 | 07:30-10:00   | 2h30min | LBS | Benutzer-Einstellungen implementieren & diese in Doku anpassen (PSP, APS, Ganttchart) |    |    |
 | 11.03.2026 | 1.4.5 | 10:00-16:25   | 6h25min | LBS | Neuen Code-Stand verstehen, Seeder ergänzt / Matching angepasst | Matching nicht wie erwartet funktioniert, weil lokal falsche Testdaten, API (Starluck) Errors |    |
-| 11.03.2026 | 1.4.5 | 21:20-22:40   | 2h20min | Zuhause | Matching anpassen an Sonderfälle / Tagebuch aufräumen |    |    |
+| 11.03.2026 | 1.4.5 | 21:20-22:40   | 1h20min | Zuhause | Matching anpassen an Sonderfälle / Tagebuch aufräumen |    |    |
 | 12.03.2026 | 0.0.0 | 00:00-00:00   | 0h00min | LBS | Tätigkeit | Probleme | Quellen |
 
 
