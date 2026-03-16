@@ -41,9 +41,11 @@ class ConnectifyController extends Controller
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $myHasMbti  = filled($myProfile?->mbti?->type);
-        $defaultWZodiac = $myHasChart ? 100 : 0;
-        $defaultWMbti = $myHasMbti ? ($myHasChart ? 0 : 50) : 0;
-        $defaultWInterests = $myHasChart ? 0 : ($myHasMbti ? 50 : 100);
+        [
+            'w_zodiac' => $defaultWZodiac,
+            'w_mbti' => $defaultWMbti,
+            'w_interests' => $defaultWInterests,
+        ] = $this->defaultMatchWeights($myHasChart, $myHasMbti);
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $myHasChart ? $request->query('sign') : null;
@@ -170,7 +172,8 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'minMatch', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'minMatch', 'wZodiac', 'wMbti', 'wInterests',
+            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests'
         ));
     }
 
@@ -211,15 +214,34 @@ class ConnectifyController extends Controller
         $myProfile  = Auth::user()->profile;
         $myUserId   = Auth::id();
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $myHasMbti  = filled($myProfile?->mbti?->type);
+
+        if ($myProfile) {
+            $myProfile->loadMissing(['mbti', 'interest_tags']);
+        }
+
+        [
+            'w_zodiac' => $defaultWZodiac,
+            'w_mbti' => $defaultWMbti,
+            'w_interests' => $defaultWInterests,
+        ] = $this->defaultMatchWeights($myHasChart, $myHasMbti);
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $request->query('sign');
-        $wZodiac    = (int) $request->query('w_zodiac',    100);
-        $wMbti      = (int) $request->query('w_mbti',        0);
-        $wInterests = (int) $request->query('w_interests',   0);
+        $wZodiac    = (int) $request->query('w_zodiac', $defaultWZodiac);
+        $wMbti      = (int) $request->query('w_mbti', $defaultWMbti);
+        $wInterests = (int) $request->query('w_interests', $defaultWInterests);
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
+
+        if (!$myHasMbti) {
+            $wMbti = 0;
+        }
+
+        if (!$myHasChart && !$myHasMbti && $wInterests === 0) {
+            $wInterests = 100;
+        }
 
         $pendingMatches = Matching::where('user_id_2', $myUserId)
             ->where('status', Matching::STATUS_PENDING)
@@ -229,11 +251,15 @@ class ConnectifyController extends Controller
         if ($pendingMatches->isEmpty()) {
             return view('connectify.waiting', [
                 'myHasChart' => $myHasChart,
+                'myHasMbti'  => $myHasMbti,
                 'allSigns'   => $allSigns,
                 'filterSign' => $filterSign,
                 'wZodiac'    => $wZodiac,
                 'wMbti'      => $wMbti,
                 'wInterests' => $wInterests,
+                'defaultWZodiac' => $defaultWZodiac,
+                'defaultWMbti' => $defaultWMbti,
+                'defaultWInterests' => $defaultWInterests,
                 'ranked'     => collect(),
             ]);
         }
@@ -321,8 +347,42 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.waiting', compact(
-            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests',
+            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests'
         ));
+    }
+
+    private function defaultMatchWeights(bool $myHasChart, bool $myHasMbti): array
+    {
+        if ($myHasChart && $myHasMbti) {
+            return [
+                'w_zodiac' => 10,
+                'w_mbti' => 20,
+                'w_interests' => 70,
+            ];
+        }
+
+        if ($myHasChart) {
+            return [
+                'w_zodiac' => 100,
+                'w_mbti' => 0,
+                'w_interests' => 0,
+            ];
+        }
+
+        if ($myHasMbti) {
+            return [
+                'w_zodiac' => 0,
+                'w_mbti' => 50,
+                'w_interests' => 50,
+            ];
+        }
+
+        return [
+            'w_zodiac' => 0,
+            'w_mbti' => 0,
+            'w_interests' => 100,
+        ];
     }
 
     public function requestMatch(Request $request): RedirectResponse

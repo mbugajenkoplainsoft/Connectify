@@ -81,7 +81,7 @@
                 </div>
 
                 <div class="flex gap-2 shrink-0">
-                    @if(!empty($filterSign) || ($minMatch ?? 70) !== 70 || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasMbti ? ($myHasChart ? 0 : 50) : 0) || $wInterests !== ($myHasChart ? 0 : ($myHasMbti ? 50 : 100)))
+                    @if(!empty($filterSign) || ($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>
