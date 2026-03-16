@@ -65,9 +65,8 @@ class ConnectifyController extends Controller
         }
 
         $chartA = null;
-        if ($myHasChart && $myProfile?->horoscope_id) {
-            $anchorA = Horoscope::find($myProfile->horoscope_id);
-            $chartA  = $anchorA ? BirthChartMapper::load($anchorA) : null;
+        if ($myHasChart && $myProfile?->horoscope?->is_full_chart) {
+            $chartA = BirthChartMapper::load($myProfile->horoscope);
         }
 
         // Exclude profiles that have a pending request to the current user (they live in the Waiting Area)
@@ -99,8 +98,7 @@ class ConnectifyController extends Controller
             $summary          = null;
 
             if ($myHasChart && $chartA && $profileB->horoscope?->is_full_chart) {
-                $anchorB = Horoscope::find($profileB->horoscope_id);
-                $chartB  = $anchorB ? BirthChartMapper::load($anchorB) : null;
+                $chartB = BirthChartMapper::load($profileB->horoscope);
 
                 if (!$chartB) {
                     return null;

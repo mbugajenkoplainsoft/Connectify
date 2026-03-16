@@ -104,7 +104,7 @@
                         type="range"
                         min="0" max="100" step="1"
                         x-model.number="minMatch"
-                        @input.debounce.250ms="$refs.filtersForm.submit()"
+                        @change="$refs.filtersForm.submit()"
                         class="weight-slider w-full"
                         :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${minMatch/2}%, #D625FA ${minMatch}%, rgba(255,255,255,.10) ${minMatch}%)`"
                     >
@@ -135,7 +135,7 @@
                             type="range"
                             min="0" max="100" step="5"
                             x-model.number="wInterests"
-                            @input.debounce.250ms="$refs.filtersForm.submit()"
+                            @change="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
                         >
@@ -159,7 +159,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasChart ?? false))
                             x-model.number="wZodiac"
-                            @input.debounce.250ms="$refs.filtersForm.submit()"
+                            @change="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wZodiac/2}%, #D625FA ${wZodiac}%, rgba(255,255,255,.10) ${wZodiac}%)`"
                         >
@@ -186,7 +186,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasMbti ?? false))
                             x-model.number="wMbti"
-                            @input.debounce.250ms="$refs.filtersForm.submit()"
+                            @change="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wMbti/2}%, #D625FA ${wMbti}%, rgba(255,255,255,.10) ${wMbti}%)`"
                         >
