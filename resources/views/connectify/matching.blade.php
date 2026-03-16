@@ -55,7 +55,7 @@
              wInterests: {{ $wInterests }},
              label(v) { if (v === 0) return 'Off'; if (v <= 25) return 'Low'; if (v <= 60) return 'Medium'; if (v <= 85) return 'High'; return 'Dominant'; }
          }">
-        <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5">
+        <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5" x-ref="filtersForm">
 
             {{-- Sun sign filter --}}
             <div class="flex flex-col sm:flex-row gap-4 items-end">
@@ -67,6 +67,7 @@
                         id="sign"
                         name="sign"
                         @disabled(!($myHasChart ?? false))
+                        @change="$refs.filtersForm.submit()"
                         class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
                     >
                         <option value="" {{ empty($filterSign) ? 'selected' : '' }}>— All signs —</option>
@@ -80,9 +81,6 @@
                 </div>
 
                 <div class="flex gap-2 shrink-0">
-                    <button type="submit" class="btn-gradient px-5 py-2 text-sm">
-                        ✨ Apply
-                    </button>
                     @if(!empty($filterSign) || ($minMatch ?? 70) !== 70 || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasMbti ? ($myHasChart ? 0 : 50) : 0) || $wInterests !== ($myHasChart ? 0 : ($myHasMbti ? 50 : 100)))
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
@@ -106,6 +104,7 @@
                         type="range"
                         min="0" max="100" step="1"
                         x-model.number="minMatch"
+                        @input.debounce.250ms="$refs.filtersForm.submit()"
                         class="weight-slider w-full"
                         :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${minMatch/2}%, #D625FA ${minMatch}%, rgba(255,255,255,.10) ${minMatch}%)`"
                     >
@@ -122,6 +121,29 @@
 
                 <div class="grid sm:grid-cols-2 gap-x-8 gap-y-5">
 
+                    {{-- Interests slider --}}
+                    <div class="sm:col-span-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
+                                ✦ Interests
+                            </label>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
+                        </div>
+                        <input
+                            id="w_interests"
+                            name="w_interests"
+                            type="range"
+                            min="0" max="100" step="5"
+                            x-model.number="wInterests"
+                            @input.debounce.250ms="$refs.filtersForm.submit()"
+                            class="weight-slider w-full"
+                            :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
+                        >
+                        <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
+                            <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
+                        </div>
+                    </div>
+
                     {{-- Horoscope slider --}}
                     <div>
                         <div class="flex justify-between items-center mb-2">
@@ -137,6 +159,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasChart ?? false))
                             x-model.number="wZodiac"
+                            @input.debounce.250ms="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wZodiac/2}%, #D625FA ${wZodiac}%, rgba(255,255,255,.10) ${wZodiac}%)`"
                         >
@@ -163,6 +186,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasMbti ?? false))
                             x-model.number="wMbti"
+                            @input.debounce.250ms="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wMbti/2}%, #D625FA ${wMbti}%, rgba(255,255,255,.10) ${wMbti}%)`"
                         >
@@ -172,28 +196,6 @@
                         @if(!($myHasMbti ?? false))
                         <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after adding your MBTI type.</p>
                         @endif
-                    </div>
-
-                    {{-- Interests slider --}}
-                    <div class="sm:col-span-2">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
-                                ✦ Interests
-                            </label>
-                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
-                        </div>
-                        <input
-                            id="w_interests"
-                            name="w_interests"
-                            type="range"
-                            min="0" max="100" step="5"
-                            x-model.number="wInterests"
-                            class="weight-slider w-full"
-                            :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
-                        >
-                        <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
-                            <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
-                        </div>
                     </div>
 
                 </div>
