@@ -49,6 +49,16 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        $user = Auth::user();
+        if ($user?->deactivated_at !== null) {
+            Auth::logout();
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => 'This account is deactivated. Please contact support if you need help restoring access.',
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey());
     }
 
