@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends('layouts.app')
 
 @section('title', 'Profile • ' . config('app.name'))
 @section('body-classes', 'relative')
@@ -106,6 +106,27 @@
                             {{ $profile->interest_tags->count() }} selected
                         </span>
                     @endif
+                </div>
+            </a>
+
+            <a href="{{ route('hub.profile.settings') }}"
+               class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:450ms">
+                <div class="text-3xl">⚙️</div>
+                <div>
+                    <p class="font-subheader text-y2k text-base">Settings</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Privacy, accessibility, export, deactivation</p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        @if(($settings->profile_visibility ?? 'public') !== 'public')
+                            <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k bg-y2k/10 border border-y2k/20 rounded-y2k-full">
+                                {{ str_replace('_', ' ', $settings->profile_visibility) }}
+                            </span>
+                        @endif
+                        @if($settings->dark_mode ?? false)
+                            <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k-pink bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k-full">
+                                Dark mode
+                            </span>
+                        @endif
+                    </div>
                 </div>
             </a>
         </div>

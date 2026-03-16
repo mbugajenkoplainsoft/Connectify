@@ -55,7 +55,7 @@ class HubProfileController extends Controller
         $profile->load(['mbti', 'horoscope.horoscope_sign', 'interest_tags']);
         $settings = $this->getOrCreateSettings();
 
-        return view('hub.profile.dashboard', compact('profile', 'settings'));
+        return view('hub.profile.index', compact('profile', 'settings'));
     }
 
     public function show(): View
