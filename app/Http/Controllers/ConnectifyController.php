@@ -47,9 +47,11 @@ class ConnectifyController extends Controller
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $myHasChart ? $request->query('sign') : null;
+        $minMatch   = (int) $request->query('min_match', 70);
         $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', $defaultWZodiac) : 0;
         $wMbti      = $myHasMbti ? (int) $request->query('w_mbti', $defaultWMbti) : 0;
         $wInterests = (int) $request->query('w_interests', $defaultWInterests);
+        $minMatch   = max(0, min(100, $minMatch));
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
@@ -164,11 +166,13 @@ class ConnectifyController extends Controller
             ];
         })
         ->filter()        // remove nulls from failed API calls
+        // Never show 0% matches and apply the user-defined minimum threshold.
+        ->filter(fn (array $entry) => $entry['score'] > 0 && $entry['score'] >= $minMatch)
         ->sortByDesc('score')
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'minMatch', 'wZodiac', 'wMbti', 'wInterests'
         ));
     }
 
