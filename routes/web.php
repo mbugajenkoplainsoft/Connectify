@@ -23,6 +23,10 @@ Route::get('/hub/restricted', function () {
 Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
     Route::get('/',              [HubProfileController::class, 'index'])->name('index');
     Route::get('/view',          [HubProfileController::class, 'show'])->name('show');
+    Route::get('/settings',      [HubProfileController::class, 'editSettings'])->name('settings');
+    Route::patch('/settings',    [HubProfileController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/settings/export', [HubProfileController::class, 'exportData'])->name('settings.export');
+    Route::post('/settings/deactivate', [HubProfileController::class, 'deactivateAccount'])->name('settings.deactivate');
 
     Route::get('/edit',          [HubProfileController::class, 'editProfile'])->name('edit');
     Route::patch('/edit',        [HubProfileController::class, 'updateProfile'])->name('edit.update');
