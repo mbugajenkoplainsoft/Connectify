@@ -13,6 +13,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class ConnectifyController extends Controller
@@ -41,15 +42,19 @@ class ConnectifyController extends Controller
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $myHasMbti  = filled($myProfile?->mbti?->type);
-        $defaultWZodiac = $myHasChart ? 100 : 0;
-        $defaultWMbti = $myHasMbti ? ($myHasChart ? 0 : 50) : 0;
-        $defaultWInterests = $myHasChart ? 0 : ($myHasMbti ? 50 : 100);
+        [
+            'w_zodiac' => $defaultWZodiac,
+            'w_mbti' => $defaultWMbti,
+            'w_interests' => $defaultWInterests,
+        ] = $this->defaultMatchWeights($myHasChart, $myHasMbti);
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $myHasChart ? $request->query('sign') : null;
+        $minMatch   = (int) $request->query('min_match', 70);
         $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', $defaultWZodiac) : 0;
         $wMbti      = $myHasMbti ? (int) $request->query('w_mbti', $defaultWMbti) : 0;
         $wInterests = (int) $request->query('w_interests', $defaultWInterests);
+        $minMatch   = max(0, min(100, $minMatch));
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
@@ -63,9 +68,8 @@ class ConnectifyController extends Controller
         }
 
         $chartA = null;
-        if ($myHasChart && $myProfile?->horoscope_id) {
-            $anchorA = Horoscope::find($myProfile->horoscope_id);
-            $chartA  = $anchorA ? BirthChartMapper::load($anchorA) : null;
+        if ($myHasChart && $myProfile?->horoscope?->is_full_chart) {
+            $chartA = BirthChartMapper::load($myProfile->horoscope);
         }
 
         // Exclude profiles that have a pending request to the current user (they live in the Waiting Area)
@@ -76,6 +80,8 @@ class ConnectifyController extends Controller
         $candidates = $myHasChart
             ? $this->profilesWithFullCharts(exclude: $myProfile?->id)
             : $this->profilesForMatching(exclude: $myProfile?->id);
+
+        $candidates = $this->filterProfilesVisibleToViewer($candidates, Auth::user());
 
         if ($waitingAreaUserIds->isNotEmpty()) {
             $candidates = $candidates->filter(
@@ -97,8 +103,7 @@ class ConnectifyController extends Controller
             $summary          = null;
 
             if ($myHasChart && $chartA && $profileB->horoscope?->is_full_chart) {
-                $anchorB = Horoscope::find($profileB->horoscope_id);
-                $chartB  = $anchorB ? BirthChartMapper::load($anchorB) : null;
+                $chartB = BirthChartMapper::load($profileB->horoscope);
 
                 if (!$chartB) {
                     return null;
@@ -164,11 +169,14 @@ class ConnectifyController extends Controller
             ];
         })
         ->filter()        // remove nulls from failed API calls
+        // Never show 0% matches and apply the user-defined minimum threshold.
+        ->filter(fn (array $entry) => $entry['score'] > 0 && $entry['score'] >= $minMatch)
         ->sortByDesc('score')
         ->values();
 
         return view('connectify.matching', compact(
-            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'minMatch', 'wZodiac', 'wMbti', 'wInterests',
+            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests'
         ));
     }
 
@@ -181,6 +189,7 @@ class ConnectifyController extends Controller
             'horoscope.horoscope_sign',
             'horoscope.horoscope_type',
             'interest_tags',
+            'user.settings',
         ])->findOrFail($id);
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
@@ -199,6 +208,8 @@ class ConnectifyController extends Controller
             $q->where('user_id_1', $targetUserId)->where('user_id_2', $myUserId);
         })->first();
 
+        abort_unless($profile->isVisibleTo(Auth::user(), $matchRecord !== null), 404);
+
         return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore', 'matchRecord'));
     }
 
@@ -209,15 +220,34 @@ class ConnectifyController extends Controller
         $myProfile  = Auth::user()->profile;
         $myUserId   = Auth::id();
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $myHasMbti  = filled($myProfile?->mbti?->type);
+
+        if ($myProfile) {
+            $myProfile->loadMissing(['mbti', 'interest_tags']);
+        }
+
+        [
+            'w_zodiac' => $defaultWZodiac,
+            'w_mbti' => $defaultWMbti,
+            'w_interests' => $defaultWInterests,
+        ] = $this->defaultMatchWeights($myHasChart, $myHasMbti);
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $request->query('sign');
-        $wZodiac    = (int) $request->query('w_zodiac',    100);
-        $wMbti      = (int) $request->query('w_mbti',        0);
-        $wInterests = (int) $request->query('w_interests',   0);
+        $wZodiac    = (int) $request->query('w_zodiac', $defaultWZodiac);
+        $wMbti      = (int) $request->query('w_mbti', $defaultWMbti);
+        $wInterests = (int) $request->query('w_interests', $defaultWInterests);
         $wZodiac    = max(0, min(100, $wZodiac));
         $wMbti      = max(0, min(100, $wMbti));
         $wInterests = max(0, min(100, $wInterests));
+
+        if (!$myHasMbti) {
+            $wMbti = 0;
+        }
+
+        if (!$myHasChart && !$myHasMbti && $wInterests === 0) {
+            $wInterests = 100;
+        }
 
         $pendingMatches = Matching::where('user_id_2', $myUserId)
             ->where('status', Matching::STATUS_PENDING)
@@ -227,18 +257,24 @@ class ConnectifyController extends Controller
         if ($pendingMatches->isEmpty()) {
             return view('connectify.waiting', [
                 'myHasChart' => $myHasChart,
+                'myHasMbti'  => $myHasMbti,
                 'allSigns'   => $allSigns,
                 'filterSign' => $filterSign,
                 'wZodiac'    => $wZodiac,
                 'wMbti'      => $wMbti,
                 'wInterests' => $wInterests,
+                'defaultWZodiac' => $defaultWZodiac,
+                'defaultWMbti' => $defaultWMbti,
+                'defaultWInterests' => $defaultWInterests,
                 'ranked'     => collect(),
             ]);
         }
 
         $candidates = Profile::whereIn('user_id', $pendingMatches->keys())
-            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
             ->get();
+
+        $candidates = $this->filterProfilesVisibleToViewer($candidates, Auth::user(), allowRelationshipVisibility: true);
 
         if ($filterSign) {
             $candidates = $candidates->filter(
@@ -319,8 +355,42 @@ class ConnectifyController extends Controller
         ->values();
 
         return view('connectify.waiting', compact(
-            'myHasChart', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests'
+            'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests',
+            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests'
         ));
+    }
+
+    private function defaultMatchWeights(bool $myHasChart, bool $myHasMbti): array
+    {
+        if ($myHasChart && $myHasMbti) {
+            return [
+                'w_zodiac' => 10,
+                'w_mbti' => 20,
+                'w_interests' => 70,
+            ];
+        }
+
+        if ($myHasChart) {
+            return [
+                'w_zodiac' => 100,
+                'w_mbti' => 0,
+                'w_interests' => 0,
+            ];
+        }
+
+        if ($myHasMbti) {
+            return [
+                'w_zodiac' => 0,
+                'w_mbti' => 50,
+                'w_interests' => 50,
+            ];
+        }
+
+        return [
+            'w_zodiac' => 0,
+            'w_mbti' => 0,
+            'w_interests' => 100,
+        ];
     }
 
     public function requestMatch(Request $request): RedirectResponse
@@ -331,8 +401,14 @@ class ConnectifyController extends Controller
         $targetProfile = Profile::findOrFail($request->profile_id);
         $targetUserId  = $targetProfile->user_id;
 
+        $targetProfile->loadMissing('user.settings');
+
         if ($myUserId === $targetUserId) {
             return back()->with('error', 'You cannot request a match with yourself.');
+        }
+
+        if (! $targetProfile->isVisibleTo(Auth::user(), false)) {
+            return back()->with('error', 'This profile is not available for match requests.');
         }
 
         $existing = Matching::where(function ($q) use ($myUserId, $targetUserId) {
@@ -403,6 +479,7 @@ class ConnectifyController extends Controller
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
 
         $profiles = $this->profilesWithFullCharts(exclude: $myProfile?->id);
+        $profiles = $this->filterProfilesVisibleToViewer($profiles, Auth::user());
 
         return view('connectify.horoscope-matching', compact('profiles', 'myProfile', 'myHasChart'));
     }
@@ -415,6 +492,7 @@ class ConnectifyController extends Controller
 
         $myProfile = Auth::user()->profile;
         $profiles  = $this->profilesWithFullCharts(exclude: $myProfile?->id);
+        $profiles  = $this->filterProfilesVisibleToViewer($profiles, Auth::user());
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $selectedProfileId = (int) $request->profile_b_id;
 
@@ -430,7 +508,8 @@ class ConnectifyController extends Controller
         }
 
         $anchorA = Horoscope::find($myProfile->horoscope_id);
-        $profileB = Profile::with(['user', 'horoscope.horoscope_sign'])->findOrFail($selectedProfileId);
+        $profileB = Profile::with(['user.settings', 'horoscope.horoscope_sign'])->findOrFail($selectedProfileId);
+        abort_unless($profileB->isVisibleTo(Auth::user(), $this->hasRelationshipWithViewer($profileB, Auth::id())), 404);
         $anchorB  = Horoscope::find($profileB->horoscope_id);
 
         if (!$anchorB?->is_full_chart) {
@@ -468,23 +547,61 @@ class ConnectifyController extends Controller
     // ──────────────────────────────────────────────────────────────────────────
 
     /** Return profiles that have a saved full birth chart, excluding the given id. */
-    private function profilesWithFullCharts(?int $exclude): \Illuminate\Support\Collection
+    private function profilesWithFullCharts(?int $exclude): Collection
     {
         return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
             ->whereNotNull('horoscope_id')
-            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
             ->get()
             ->filter(fn ($p) => $p->horoscope?->is_full_chart)
             ->values();
     }
 
     /** Return all profiles for non-synastry matching, excluding the given id. */
-    private function profilesForMatching(?int $exclude): \Illuminate\Support\Collection
+    private function profilesForMatching(?int $exclude): Collection
     {
         return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
-            ->with(['user', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
             ->get()
             ->values();
+    }
+
+    private function filterProfilesVisibleToViewer(Collection $profiles, $viewer, bool $allowRelationshipVisibility = false): Collection
+    {
+        if ($profiles->isEmpty()) {
+            return $profiles;
+        }
+
+        $viewerId = $viewer?->id;
+        $userIds = $profiles->pluck('user_id')->filter()->unique()->values();
+        $relationships = $viewerId
+            ? Matching::where(function ($query) use ($viewerId, $userIds) {
+                $query->where('user_id_1', $viewerId)->whereIn('user_id_2', $userIds);
+            })->orWhere(function ($query) use ($viewerId, $userIds) {
+                $query->whereIn('user_id_1', $userIds)->where('user_id_2', $viewerId);
+            })->get()
+            : collect();
+
+        return $profiles->filter(function (Profile $profile) use ($viewer, $relationships, $allowRelationshipVisibility) {
+            $hasRelationship = $allowRelationshipVisibility
+                ? $relationships->contains(fn (Matching $matching) => $matching->user_id_1 === $profile->user_id || $matching->user_id_2 === $profile->user_id)
+                : false;
+
+            return $profile->isVisibleTo($viewer, $hasRelationship);
+        })->values();
+    }
+
+    private function hasRelationshipWithViewer(Profile $profile, ?int $viewerId): bool
+    {
+        if (! $viewerId) {
+            return false;
+        }
+
+        return Matching::where(function ($query) use ($viewerId, $profile) {
+            $query->where('user_id_1', $viewerId)->where('user_id_2', $profile->user_id);
+        })->orWhere(function ($query) use ($viewerId, $profile) {
+            $query->where('user_id_1', $profile->user_id)->where('user_id_2', $viewerId);
+        })->exists();
     }
 
     /**

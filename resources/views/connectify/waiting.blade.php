@@ -50,7 +50,7 @@
     @endif
 
     {{-- ── Filters ──────────────────────────────────────────────────── --}}
-    @if ($ranked->isNotEmpty() || !empty($filterSign) || $wZodiac !== 100 || $wMbti !== 0 || $wInterests !== 0)
+    @if ($ranked->isNotEmpty() || !empty($filterSign) || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
     <div class="card-y2k animate-fade-in mb-8" style="animation-delay: 60ms"
          x-data="{
              wZodiac:    {{ $wZodiac }},
@@ -82,7 +82,7 @@
                     <button type="submit" class="btn-gradient px-5 py-2 text-sm">
                         ✨ Apply
                     </button>
-                    @if(!empty($filterSign) || $wZodiac !== 100 || $wMbti !== 0 || $wInterests !== 0)
+                    @if(!empty($filterSign) || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <a href="{{ route('connectify.waiting') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>

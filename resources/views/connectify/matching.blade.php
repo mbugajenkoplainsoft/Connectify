@@ -49,12 +49,13 @@
     @endif
     <div class="card-y2k animate-fade-in mb-8" style="animation-delay: 60ms"
          x-data="{
+             minMatch:   {{ $minMatch ?? 70 }},
              wZodiac:    {{ $wZodiac }},
              wMbti:      {{ $wMbti }},
              wInterests: {{ $wInterests }},
              label(v) { if (v === 0) return 'Off'; if (v <= 25) return 'Low'; if (v <= 60) return 'Medium'; if (v <= 85) return 'High'; return 'Dominant'; }
          }">
-        <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5">
+        <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5" x-ref="filtersForm">
 
             {{-- Sun sign filter --}}
             <div class="flex flex-col sm:flex-row gap-4 items-end">
@@ -66,6 +67,7 @@
                         id="sign"
                         name="sign"
                         @disabled(!($myHasChart ?? false))
+                        @change="$refs.filtersForm.submit()"
                         class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
                     >
                         <option value="" {{ empty($filterSign) ? 'selected' : '' }}>— All signs —</option>
@@ -79,10 +81,7 @@
                 </div>
 
                 <div class="flex gap-2 shrink-0">
-                    <button type="submit" class="btn-gradient px-5 py-2 text-sm">
-                        ✨ Apply
-                    </button>
-                    @if(!empty($filterSign) || $wZodiac !== ($myHasChart ? 100 : 0) || $wMbti !== ($myHasMbti ? ($myHasChart ? 0 : 50) : 0) || $wInterests !== ($myHasChart ? 0 : ($myHasMbti ? 50 : 100)))
+                    @if(!empty($filterSign) || ($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <a href="{{ route('connectify.matching') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                         Reset
                     </a>
@@ -92,11 +91,58 @@
 
             {{-- Weight sliders --}}
             <div class="border-t border-white/10 pt-4">
+                <div class="mb-5">
+                    <div class="flex justify-between items-center mb-2">
+                        <label for="min_match" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
+                            Minimum Match
+                        </label>
+                        <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="minMatch + '%'"></span>
+                    </div>
+                    <input
+                        id="min_match"
+                        name="min_match"
+                        type="range"
+                        min="0" max="100" step="1"
+                        x-model.number="minMatch"
+                        @change="$refs.filtersForm.submit()"
+                        class="weight-slider w-full"
+                        :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${minMatch/2}%, #D625FA ${minMatch}%, rgba(255,255,255,.10) ${minMatch}%)`"
+                    >
+                    <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
+                        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+                    </div>
+                    <p class="mt-2 font-sans text-y2k-violet/55 text-xs">
+                        Es werden nur Profile mit mindestens <span x-text="minMatch"></span> % angezeigt.
+                    </p>
+                </div>
                 <p class="font-sans text-y2k-violet/60 text-xs uppercase tracking-wider mb-4">
                     Scoring weights &mdash; <span class="normal-case">0 = I don't care, 100 = prefer this over all others</span>
                 </p>
 
                 <div class="grid sm:grid-cols-2 gap-x-8 gap-y-5">
+
+                    {{-- Interests slider --}}
+                    <div class="sm:col-span-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
+                                ✦ Interests
+                            </label>
+                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
+                        </div>
+                        <input
+                            id="w_interests"
+                            name="w_interests"
+                            type="range"
+                            min="0" max="100" step="5"
+                            x-model.number="wInterests"
+                            @change="$refs.filtersForm.submit()"
+                            class="weight-slider w-full"
+                            :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
+                        >
+                        <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
+                            <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
+                        </div>
+                    </div>
 
                     {{-- Horoscope slider --}}
                     <div>
@@ -113,6 +159,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasChart ?? false))
                             x-model.number="wZodiac"
+                            @change="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wZodiac/2}%, #D625FA ${wZodiac}%, rgba(255,255,255,.10) ${wZodiac}%)`"
                         >
@@ -139,6 +186,7 @@
                             min="0" max="100" step="5"
                             @disabled(!($myHasMbti ?? false))
                             x-model.number="wMbti"
+                            @change="$refs.filtersForm.submit()"
                             class="weight-slider w-full"
                             :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wMbti/2}%, #D625FA ${wMbti}%, rgba(255,255,255,.10) ${wMbti}%)`"
                         >
@@ -148,28 +196,6 @@
                         @if(!($myHasMbti ?? false))
                         <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after adding your MBTI type.</p>
                         @endif
-                    </div>
-
-                    {{-- Interests slider --}}
-                    <div class="sm:col-span-2">
-                        <div class="flex justify-between items-center mb-2">
-                            <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
-                                ✦ Interests
-                            </label>
-                            <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
-                        </div>
-                        <input
-                            id="w_interests"
-                            name="w_interests"
-                            type="range"
-                            min="0" max="100" step="5"
-                            x-model.number="wInterests"
-                            class="weight-slider w-full"
-                            :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${wInterests/2}%, #D625FA ${wInterests}%, rgba(255,255,255,.10) ${wInterests}%)`"
-                        >
-                        <div class="flex justify-between font-sans text-y2k-violet/35 text-[10px] mt-1">
-                            <span>Off</span><span>Low</span><span>Med</span><span>High</span><span>Max</span>
-                        </div>
                     </div>
 
                 </div>
@@ -195,7 +221,7 @@
     <div class="card-y2k animate-fade-in text-center text-y2k-violet/60 font-sans text-sm" style="animation-delay: 100ms">
         @if(!empty($filterSign))
             No profiles with a saved birth chart found for <strong class="text-y2k-violet">{{ $filterSign }}</strong>.
-            <a href="{{ route('connectify.matching', ['w_zodiac' => $wZodiac, 'w_mbti' => $wMbti, 'w_interests' => $wInterests]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
+            <a href="{{ route('connectify.matching', ['min_match' => $minMatch ?? 70, 'w_zodiac' => $wZodiac, 'w_mbti' => $wMbti, 'w_interests' => $wInterests]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
         @else
             No matchable profiles found yet. Check back later!
         @endif

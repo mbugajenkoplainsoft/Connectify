@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Conversation;
 use App\Models\Horoscope;
 use App\Models\HoroscopeSign;
 use App\Models\HoroscopeType;
 use App\Models\InterestCategory;
 use App\Models\InterestTag;
 use App\Models\Mbti;
+use App\Models\Matching;
+use App\Models\Message;
 use App\Models\Profile;
+use App\Models\SettingsUser;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HubProfileController extends Controller
 {
@@ -36,12 +42,20 @@ class HubProfileController extends Controller
         );
     }
 
+    private function getOrCreateSettings(): SettingsUser
+    {
+        return SettingsUser::firstOrCreate([
+            'user_id' => Auth::id(),
+        ]);
+    }
+
     public function index(): View
     {
         $profile = $this->getOrCreateProfile();
         $profile->load(['mbti', 'horoscope.horoscope_sign', 'interest_tags']);
+        $settings = $this->getOrCreateSettings();
 
-        return view('hub.profile.index', compact('profile'));
+        return view('hub.profile.index', compact('profile', 'settings'));
     }
 
     public function show(): View
@@ -108,6 +122,100 @@ class HubProfileController extends Controller
         $profile = $this->getOrCreateProfile();
 
         return view('hub.profile.information', compact('user', 'profile'));
+    }
+
+    public function editSettings(): View
+    {
+        $profile  = $this->getOrCreateProfile();
+        $settings = $this->getOrCreateSettings();
+
+        return view('hub.profile.settings', compact('profile', 'settings'));
+    }
+
+    public function updateSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'font_size' => 'required|string|in:sm,md,lg,xl',
+            'profile_visibility' => 'required|string|in:public,matches_only,private',
+        ]);
+
+        $settings = $this->getOrCreateSettings();
+        $settings->update([
+            'dark_mode' => $request->boolean('dark_mode'),
+            'high_contrast' => $request->boolean('high_contrast'),
+            'reduce_motion' => $request->boolean('reduce_motion'),
+            'font_size' => $validated['font_size'],
+            'profile_visibility' => $validated['profile_visibility'],
+            'allow_data_export' => $request->boolean('allow_data_export'),
+            'allow_profile_deactivation' => $request->boolean('allow_profile_deactivation'),
+            'allow_profile_deletion' => $request->boolean('allow_profile_deletion'),
+        ]);
+
+        return redirect()->route('hub.profile.settings')->with('status', 'settings-updated');
+    }
+
+    public function exportData(Request $request): StreamedResponse
+    {
+        $user = Auth::user();
+        $settings = $this->getOrCreateSettings();
+
+        abort_unless($settings->allow_data_export, 403, 'Data export is disabled for this account.');
+
+        $profile = $this->getOrCreateProfile();
+        $profile->load(['mbti', 'horoscope.horoscope_sign', 'horoscope.horoscope_type', 'interest_tags']);
+
+        $matchings = Matching::where('user_id_1', $user->id)
+            ->orWhere('user_id_2', $user->id)
+            ->orderBy('id')
+            ->get();
+
+        $matchingIds = $matchings->pluck('id');
+        $conversations = Conversation::whereIn('matching_id', $matchingIds)->get();
+        $conversationIds = $conversations->pluck('id');
+        $messages = Message::whereIn('conversation_id', $conversationIds)
+            ->orderBy('id')
+            ->get();
+
+        $payload = [
+            'exported_at' => now()->toIso8601String(),
+            'user' => $user->only([
+                'id', 'name', 'email', 'email_verified_at', 'last_active_at', 'deactivated_at', 'created_at', 'updated_at',
+            ]),
+            'profile' => $profile->toArray(),
+            'settings' => $settings->toArray(),
+            'matchings' => $matchings->toArray(),
+            'conversations' => $conversations->toArray(),
+            'messages' => $messages->toArray(),
+        ];
+
+        $filename = 'connectify-export-user-' . $user->id . '-' . now()->format('Ymd-His') . '.json';
+
+        return response()->streamDownload(function () use ($payload) {
+            echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        }, $filename, [
+            'Content-Type' => 'application/json',
+        ]);
+    }
+
+    public function deactivateAccount(Request $request): RedirectResponse
+    {
+        $settings = $this->getOrCreateSettings();
+        abort_unless($settings->allow_profile_deactivation, 403, 'Profile deactivation is disabled for this account.');
+
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+        ]);
+
+        $user = Auth::user();
+        $user->forceFill([
+            'deactivated_at' => now(),
+        ])->save();
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/')->with('status', 'account-deactivated');
     }
 
     public function updateInformation(Request $request): RedirectResponse

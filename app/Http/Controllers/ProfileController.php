@@ -42,6 +42,11 @@ class ProfileController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        $settings = $request->user()->settings;
+        if ($settings && ! $settings->allow_profile_deletion) {
+            abort(403, 'Profile deletion is disabled for this account.');
+        }
+
         $request->validateWithBag('userDeletion', [
             'password' => ['required', 'current_password'],
         ]);

@@ -74,6 +74,10 @@
         transition: box-shadow 0.35s ease, border-color 0.35s ease, background 0.35s ease;
     }
 
+    .hub-node-description {
+        color: color-mix(in srgb, var(--color-y2k-violet) 72%, var(--text-primary) 28%);
+    }
+
     /* Glow when this node is the active selection */
     .hub-node--active .hub-node-inner {
         background: rgba(255, 255, 255, 0.35);
@@ -118,7 +122,7 @@
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">👤</div>
             <div class="font-subheader text-y2k-pink" style="font-size: 0.85rem;">Profile</div>
-            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+            <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
                 Manage your account
             </p>
         </div>
@@ -128,7 +132,7 @@
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💫</div>
             <div class="font-subheader text-y2k" style="font-size: 0.85rem;">Connectify</div>
-            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+            <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
                 Connect with others
             </p>
         </div>
@@ -138,7 +142,7 @@
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💬</div>
             <div class="font-subheader text-y2k-violet" style="font-size: 0.85rem;">Chat</div>
-            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+            <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
                 Message your matches
             </p>
         </div>
@@ -149,7 +153,7 @@
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">🛡️</div>
             <div class="font-subheader text-y2k-magenta" style="font-size: 0.85rem;">Admin</div>
-            <p class="font-sans" style="font-size: 0.7rem; color: rgba(77,44,160,0.7); margin-top: 0.3rem; line-height: 1.3;">
+            <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
                 Site management
             </p>
         </div>

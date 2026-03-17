@@ -96,10 +96,10 @@ class Profile extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function interest_tags()
-    {
-        return $this->belongsToMany(InterestTag::class)
-                    ->withPivot('id')
-                    ->withTimestamps();
-    }
+	public function interest_tags()
+	{
+		return $this->belongsToMany(InterestTag::class)
+					->withPivot('id')
+					->withTimestamps();
+	}
 }
