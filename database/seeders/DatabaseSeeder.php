@@ -60,7 +60,12 @@ class DatabaseSeeder extends Seeder
         // ---------- users and related records ----------
 
         // create a bunch of non‑admin users
-        $users = \Database\Factories\UserFactory::new()->count(9)->create();
+        foreach (range(1, 9) as $index) {
+            \Database\Factories\UserFactory::new()->create([
+                'email' => "user{$index}@test.com",
+                'password' => bcrypt('Kennwort1'),
+            ]);
+        }
 
         // one admin account; password in plain text is "Kennwort1"
         $admin = \Database\Factories\UserFactory::new()->create([
@@ -107,9 +112,9 @@ class DatabaseSeeder extends Seeder
 
             \App\Models\SettingsUser::create([
                 'user_id' => $user->id,
-                'dark_mode' => (bool) rand(0, 1),
-                'high_contrast' => (bool) rand(0, 1),
-                'reduce_motion' => (bool) rand(0, 1),
+                'dark_mode' => false,
+                'high_contrast' => false,
+                'reduce_motion' => false,
                 'font_size' => collect(['sm', 'md', 'lg', 'xl'])->random(),
                 'profile_visibility' => collect(['public', 'matches_only', 'private'])->random(),
                 'allow_data_export' => true,

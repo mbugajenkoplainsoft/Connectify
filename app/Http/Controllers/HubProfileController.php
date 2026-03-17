@@ -44,9 +44,21 @@ class HubProfileController extends Controller
 
     private function getOrCreateSettings(): SettingsUser
     {
-        return SettingsUser::firstOrCreate([
-            'user_id' => Auth::id(),
-        ]);
+        return SettingsUser::firstOrCreate(
+            [
+                'user_id' => Auth::id(),
+            ],
+            [
+                'dark_mode' => false,
+                'high_contrast' => false,
+                'reduce_motion' => false,
+                'font_size' => 'md',
+                'profile_visibility' => 'public',
+                'allow_data_export' => true,
+                'allow_profile_deactivation' => true,
+                'allow_profile_deletion' => true,
+            ]
+        );
     }
 
     public function index(): View

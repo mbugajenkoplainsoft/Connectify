@@ -19,9 +19,9 @@ class SettingsUserFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'dark_mode' => $this->faker->boolean(),
-            'high_contrast' => $this->faker->boolean(20),
-            'reduce_motion' => $this->faker->boolean(15),
+            'dark_mode' => false,
+            'high_contrast' => false,
+            'reduce_motion' => false,
             'font_size' => $this->faker->randomElement(['sm', 'md', 'lg', 'xl']),
             'profile_visibility' => $this->faker->randomElement(['public', 'matches_only', 'private']),
             'allow_data_export' => $this->faker->boolean(90),
