@@ -79,7 +79,7 @@
 
             {{-- Interests --}}
             @if ($profile->interest_tags->count())
-                <div class="py-4">
+                <div class="py-4 border-b border-white/20">
                     <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Interests</p>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($profile->interest_tags as $tag)
@@ -90,9 +90,56 @@
                     </div>
                 </div>
             @else
-                <div class="py-4 text-center">
+                <div class="py-4 border-b border-white/20 text-center">
                     <p class="font-sans text-y2k-violet/50 text-sm">No interests added yet.</p>
                     <a href="{{ route('hub.profile.interests') }}" class="font-subheader text-y2k-pink hover:text-y2k text-sm transition">Add interests →</a>
+                </div>
+            @endif
+
+            {{-- Intentions & styles --}}
+            @php
+                $intentionLabels = [
+                    'relationship' => ['icon' => '💘', 'text' => 'Here for a relationship'],
+                    'friendship'   => ['icon' => '🤝', 'text' => 'Here to make friends'],
+                    'both'         => ['icon' => '✨', 'text' => 'Here for relationships & friendship'],
+                ];
+                $rsLabels = [
+                    'long_term'        => 'Long-term',
+                    'short_term'       => 'Short-term',
+                    'based_on_vibes'   => 'Based on vibes',
+                    'open_to_anything' => 'Open to anything',
+                ];
+                $fsLabels = [
+                    'long_friendship'   => 'Long-term friendship',
+                    'activity_partners' => 'Activity partners',
+                    'language_exchange' => 'Language exchange',
+                    'online_friends'    => 'Online friends',
+                ];
+                $intention = $profile->connectify_intention ?? null;
+            @endphp
+            @if($intention)
+                <div class="py-4">
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Looking for</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1.5 bg-y2k/10 border border-y2k/25 rounded-y2k-full text-xs font-subheader text-y2k">
+                            {{ $intentionLabels[$intention]['icon'] }} {{ $intentionLabels[$intention]['text'] }}
+                        </span>
+                        @if($profile->is_monogamous !== null && in_array($intention, ['relationship', 'both']))
+                            <span class="px-3 py-1.5 bg-y2k-violet/10 border border-y2k-violet/25 rounded-y2k-full text-xs font-subheader text-y2k-violet">
+                                {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous' }}
+                            </span>
+                        @endif
+                        @foreach(($profile->relationship_style ?? []) as $rs)
+                            @if(isset($rsLabels[$rs]))
+                                <span class="px-3 py-1.5 bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k-full text-xs font-sans text-y2k-pink">{{ $rsLabels[$rs] }}</span>
+                            @endif
+                        @endforeach
+                        @foreach(($profile->friendship_style ?? []) as $fs)
+                            @if(isset($fsLabels[$fs]))
+                                <span class="px-3 py-1.5 bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full text-xs font-sans text-y2k-violet">{{ $fsLabels[$fs] }}</span>
+                            @endif
+                        @endforeach
+                    </div>
                 </div>
             @endif
         </div>

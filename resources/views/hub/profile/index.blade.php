@@ -109,6 +109,35 @@
                 </div>
             </a>
 
+            <a href="{{ route('hub.profile.preferences') }}"
+               class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:430ms">
+                <div class="text-3xl">🎯</div>
+                <div>
+                    <p class="font-subheader text-y2k-pink text-base">Preferences</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">What you're here for and who you want to connect with</p>
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        @php
+                            $intentionLabels = ['relationship' => '💘 Relationship', 'friendship' => '🤝 Friendship', 'both' => '✨ Both'];
+                        @endphp
+                        @if($profile->connectify_intention)
+                            <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k bg-y2k/10 border border-y2k/20 rounded-y2k-full">
+                                {{ $intentionLabels[$profile->connectify_intention] ?? $profile->connectify_intention }}
+                            </span>
+                        @endif
+                        @if($settings->connection_type && $settings->connection_type !== 'both')
+                            <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k-pink bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k-full">
+                                {{ ucfirst($settings->connection_type) }}
+                            </span>
+                        @endif
+                        @if(!empty($settings->preferred_genders) && !in_array('any', $settings->preferred_genders))
+                            <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k-violet bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full">
+                                {{ count($settings->preferred_genders) }} gender pref{{ count($settings->preferred_genders) !== 1 ? 's' : '' }}
+                            </span>
+                        @endif
+                    </div>
+                </div>
+            </a>
+
             <a href="{{ route('hub.profile.settings') }}"
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:450ms">
                 <div class="text-3xl">⚙️</div>

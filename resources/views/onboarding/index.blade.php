@@ -69,7 +69,7 @@
                     type="button"
                     @click="step = s"
                     :class="step === s
-                        ? 'w-8 h-3 rounded-full bg-gradient-to-r from-y2k-pink to-y2k-violet shadow-glow-sm transition-all duration-300'
+                        ? 'w-8 h-3 rounded-full bg-linear-to-r from-y2k-pink to-y2k-violet shadow-glow-sm transition-all duration-300'
                         : 'w-3 h-3 rounded-full bg-y2k-violet/30 hover:bg-y2k-violet/50 transition-all duration-300'"
                 ></button>
             </template>
@@ -189,7 +189,7 @@
 
                 <div class="pt-2 flex justify-end">
                     <button type="button" @click="next()"
-                            class="btn-gradient !py-2 !px-6 rounded-y2k-xl font-subheader !text-sm">
+                            class="btn-gradient py-2! px-6! rounded-y2k-xl font-subheader text-sm!">
                         Next →
                     </button>
                 </div>
@@ -277,7 +277,7 @@
                                 ['value' => 'open_to_anything','label' => '✨ Open to anything'],
                             ] as $rs)
                             <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
-                                          has-[:checked]:border-y2k-pink has-[:checked]:bg-y2k-pink/10
+                                          has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                           hover:border-y2k-violet/60 transition-all duration-200 select-none">
                                 <input type="checkbox" name="relationship_style[]" value="{{ $rs['value'] }}"
                                        {{ in_array($rs['value'], (array) old('relationship_style', [])) ? 'checked' : '' }}
@@ -307,7 +307,7 @@
                                 ['value' => 'online_friends',    'label' => '💻 Online friends'],
                             ] as $fs)
                             <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
-                                          has-[:checked]:border-y2k-pink has-[:checked]:bg-y2k-pink/10
+                                          has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                           hover:border-y2k-violet/60 transition-all duration-200 select-none">
                                 <input type="checkbox" name="friendship_style[]" value="{{ $fs['value'] }}"
                                        {{ in_array($fs['value'], (array) old('friendship_style', [])) ? 'checked' : '' }}
@@ -328,7 +328,7 @@
                         ← Back
                     </button>
                     <button type="button" @click="next()"
-                            class="btn-gradient !py-2 !px-6 rounded-y2k-xl font-subheader !text-sm">
+                            class="btn-gradient py-2! px-6! rounded-y2k-xl font-subheader text-sm!">
                         Next →
                     </button>
                 </div>
@@ -359,7 +359,7 @@
                             ['value' => 'any',       'label' => '✨ Everyone'],
                         ] as $pg)
                         <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
-                                      has-[:checked]:border-y2k-pink has-[:checked]:bg-y2k-pink/10
+                                      has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                       hover:border-y2k-violet/60 transition-all duration-200 select-none">
                             <input type="checkbox" name="preferred_genders[]" value="{{ $pg['value'] }}"
                                    {{ in_array($pg['value'], (array) old('preferred_genders', [])) ? 'checked' : '' }}
@@ -466,7 +466,7 @@
                             :class="weightsOk
                                 ? 'btn-gradient cursor-pointer'
                                 : 'bg-y2k-violet/30 text-y2k-violet/50 cursor-not-allowed'"
-                            class="!py-2.5 !px-8 rounded-y2k-xl font-subheader transition-all duration-200">
+                            class="py-2.5! px-8! rounded-y2k-xl font-subheader transition-all duration-200">
                         🚀 Let's Go!
                     </button>
                 </div>

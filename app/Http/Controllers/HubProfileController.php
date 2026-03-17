@@ -78,16 +78,35 @@ class HubProfileController extends Controller
 
     public function updateProfile(Request $request): RedirectResponse
     {
+        $intention = $request->input('connectify_intention');
+
         $validated = $request->validate([
-            'username'          => 'required|string|max:20|alpha_dash',
-            'display_name'      => 'required|string|max:25',
-            'biography'         => 'nullable|string|max:100',
-            'pronouns'          => 'nullable|string|max:100',
-            'location'          => 'nullable|string|max:100',
-            'prompts'           => 'nullable|array',
-            'prompts.*'         => 'nullable|string|max:200',
-            'mbti_id'           => 'nullable|integer|exists:mbti,id',
-            'horoscope_sign_id' => 'nullable|integer|exists:horoscope_signs,id',
+            'username'             => 'required|string|max:20|alpha_dash',
+            'display_name'         => 'required|string|max:25',
+            'biography'            => 'nullable|string|max:100',
+            'pronouns'             => 'nullable|string|max:100',
+            'location'             => 'nullable|string|max:100',
+            'prompts'              => 'nullable|array',
+            'prompts.*'            => 'nullable|string|max:200',
+            'mbti_id'              => 'nullable|integer|exists:mbti,id',
+            'horoscope_sign_id'    => 'nullable|integer|exists:horoscope_signs,id',
+            'connectify_intention' => ['required', 'string', 'in:relationship,friendship,both'],
+            'is_monogamous'        => [
+                in_array($intention, ['relationship', 'both']) ? 'required' : 'nullable',
+                'boolean',
+            ],
+            'relationship_style'   => [
+                in_array($intention, ['relationship', 'both']) ? 'required' : 'nullable',
+                'array',
+                in_array($intention, ['relationship', 'both']) ? 'min:1' : '',
+            ],
+            'relationship_style.*' => ['in:long_term,short_term,based_on_vibes,open_to_anything'],
+            'friendship_style'     => [
+                in_array($intention, ['friendship', 'both']) ? 'required' : 'nullable',
+                'array',
+                in_array($intention, ['friendship', 'both']) ? 'min:1' : '',
+            ],
+            'friendship_style.*'   => ['in:long_friendship,activity_partners,language_exchange,online_friends'],
         ]);
 
         // Resolve horoscope (default to Sun sign type)
@@ -103,14 +122,18 @@ class HubProfileController extends Controller
 
         $profile = $this->getOrCreateProfile();
         $profile->update([
-            'username'     => $validated['username'],
-            'display_name' => $validated['display_name'],
-            'biography'    => $validated['biography'],
-            'pronouns'     => $validated['pronouns'],
-            'location'     => $validated['location'],
-            'prompts'      => array_filter($validated['prompts'] ?? [], fn($v) => $v !== null && $v !== ''),
-            'mbti_id'      => $validated['mbti_id'] ?? $profile->mbti_id,
-            'horoscope_id' => $horoscopeId ?? $profile->horoscope_id,
+            'username'             => $validated['username'],
+            'display_name'         => $validated['display_name'],
+            'biography'            => $validated['biography'],
+            'pronouns'             => $validated['pronouns'],
+            'location'             => $validated['location'],
+            'prompts'              => array_filter($validated['prompts'] ?? [], fn($v) => $v !== null && $v !== ''),
+            'mbti_id'              => $validated['mbti_id'] ?? $profile->mbti_id,
+            'horoscope_id'         => $horoscopeId ?? $profile->horoscope_id,
+            'connectify_intention' => $validated['connectify_intention'],
+            'is_monogamous'        => $validated['is_monogamous'] ?? null,
+            'relationship_style'   => $validated['relationship_style'] ?? null,
+            'friendship_style'     => $validated['friendship_style'] ?? null,
         ]);
 
         return redirect()->route('hub.profile.edit')->with('status', 'profile-updated');
@@ -154,8 +177,33 @@ class HubProfileController extends Controller
         return redirect()->route('hub.profile.settings')->with('status', 'settings-updated');
     }
 
+    public function editPreferences(): View
+    {
+        $settings = $this->getOrCreateSettings();
+
+        return view('hub.profile.preferences', compact('settings'));
+    }
+
+    public function updatePreferences(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'preferred_genders'   => ['required', 'array', 'min:1'],
+            'preferred_genders.*' => ['in:woman,man,non_binary,any'],
+            'connection_type'     => ['required', 'string', 'in:romantic,platonic,both'],
+        ]);
+
+        $settings = $this->getOrCreateSettings();
+        $settings->update([
+            'preferred_genders' => $validated['preferred_genders'],
+            'connection_type'   => $validated['connection_type'],
+        ]);
+
+        return redirect()->route('hub.profile.preferences')->with('status', 'preferences-updated');
+    }
+
     public function exportData(Request $request): StreamedResponse
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $settings = $this->getOrCreateSettings();
 
@@ -206,6 +254,7 @@ class HubProfileController extends Controller
             'current_password' => ['required', 'current_password'],
         ]);
 
+        /** @var \App\Models\User $user */
         $user = Auth::user();
         $user->forceFill([
             'deactivated_at' => now(),
@@ -220,6 +269,7 @@ class HubProfileController extends Controller
 
     public function updateInformation(Request $request): RedirectResponse
     {
+        /** @var \App\Models\User $user */
         $user = Auth::user();
 
         $validated = $request->validate([
@@ -250,7 +300,9 @@ class HubProfileController extends Controller
             'password'         => 'required|string|min:8|confirmed',
         ]);
 
-        Auth::user()->update([
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+        $user->update([
             'password' => Hash::make($request->password),
         ]);
 

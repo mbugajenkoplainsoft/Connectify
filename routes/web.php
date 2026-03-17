@@ -51,6 +51,9 @@ Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix(
     Route::get('/interests',     [HubProfileController::class, 'interests'])->name('interests');
     Route::post('/interests',    [HubProfileController::class, 'saveInterests'])->name('interests.save');
     Route::post('/interests/suggest', [HubProfileController::class, 'suggestTag'])->name('interests.suggest');
+
+    Route::get('/preferences',   [HubProfileController::class, 'editPreferences'])->name('preferences');
+    Route::patch('/preferences', [HubProfileController::class, 'updatePreferences'])->name('preferences.update');
 });
 
 // Admin panel

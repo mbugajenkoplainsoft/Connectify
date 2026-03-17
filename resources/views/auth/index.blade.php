@@ -19,15 +19,15 @@
         <!-- Buttons -->
         <div class="flex flex-row gap-3 justify-center">
             <button @click="panel = (panel === 'login' ? null : 'login')"
-                    class="btn-gradient !py-2 !px-4 rounded-y2k-xl font-subheader !text-sm">
+                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 🔮 Log In
             </button>
             <button @click="panel = (panel === 'register' ? null : 'register')"
-                    class="btn-gradient !py-2 !px-4 rounded-y2k-xl font-subheader !text-sm">
+                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 ✨ Create Account
             </button>
             <button @click="panel = (panel === 'about' ? null : 'about')"
-                    class="btn-gradient !py-2 !px-4 rounded-y2k-xl font-subheader !text-sm">
+                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 💫 About
             </button>
         </div>
