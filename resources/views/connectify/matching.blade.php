@@ -63,37 +63,13 @@
                  }">
                 <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5" x-ref="filtersForm">
 
-                    {{-- Sun sign filter --}}
-                    <div class="flex flex-col gap-3">
-                        <div>
-                            <label for="sign" class="block font-sans text-y2k-violet/80 text-xs mb-1 uppercase tracking-wider">
-                                Filter by Sun Sign
-                            </label>
-                            <select
-                                id="sign"
-                                name="sign"
-                                @disabled(!($myHasChart ?? false))
-                                @change="$refs.filtersForm.submit()"
-                                class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
-                            >
-                                <option value="" {{ empty($filterSign) ? 'selected' : '' }}>— All signs —</option>
-                                @foreach($allSigns as $sign)
-                                <option value="{{ $sign }}" {{ $filterSign === $sign ? 'selected' : '' }}>{{ $sign }}</option>
-                                @endforeach
-                            </select>
-                            @if(!($myHasChart ?? false))
-                            <p class="mt-2 font-sans text-y2k-violet/45 text-xs">Available after saving your birth chart.</p>
-                            @endif
-                        </div>
-
-                        @if(!empty($filterSign) || ($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
-                        <div>
-                            <a href="{{ route('connectify.matching') }}" class="inline-block px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
-                                Reset filters
-                            </a>
-                        </div>
-                        @endif
+@if(($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
+                    <div>
+                        <a href="{{ route('connectify.matching') }}" class="inline-block px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
+                            Reset filters
+                        </a>
                     </div>
+                    @endif
 
                     {{-- Weight sliders --}}
                     <div class="border-t border-white/10 pt-4">
@@ -229,12 +205,7 @@
 
             @if($ranked->isEmpty())
             <div class="card-y2k animate-fade-in text-center text-y2k-violet/60 font-sans text-sm" style="animation-delay: 100ms">
-                @if(!empty($filterSign))
-                    No profiles with a saved birth chart found for <strong class="text-y2k-violet">{{ $filterSign }}</strong>.
-                    <a href="{{ route('connectify.matching', ['min_match' => $minMatch ?? 70, 'w_zodiac' => $wZodiac, 'w_mbti' => $wMbti, 'w_interests' => $wInterests]) }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
-                @else
-                    No matchable profiles found yet. Check back later!
-                @endif
+                No matchable profiles found yet. Check back later!
             </div>
             @else
             <div class="space-y-3">
