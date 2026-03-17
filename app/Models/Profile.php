@@ -102,4 +102,22 @@ class Profile extends Model
 					->withPivot('id')
 					->withTimestamps();
 	}
+
+    public function visibility(): string
+    {
+        return $this->user?->settings?->profile_visibility ?? 'public';
+    }
+
+    public function isVisibleTo(?User $viewer, bool $hasRelationship = false): bool
+    {
+        if ($viewer && $viewer->id === $this->user_id) {
+            return true;
+        }
+
+        return match ($this->visibility()) {
+            'private' => false,
+            'matches_only' => $hasRelationship,
+            default => true,
+        };
+    }
 }
