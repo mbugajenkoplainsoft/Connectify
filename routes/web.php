@@ -103,9 +103,10 @@ Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix(
     Route::get('/horoscope-matching', [ConnectifyController::class, 'horoscopeMatching'])->name('horoscope-matching');
     Route::post('/horoscope-matching',[ConnectifyController::class, 'calculateSynastry'])->name('horoscope-matching.calculate');
     Route::post('/request',           [ConnectifyController::class, 'requestMatch'])->name('request.send');
-    Route::post('/request/{id}/accept', [ConnectifyController::class, 'acceptRequest'])->name('request.accept');
-    Route::post('/request/{id}/deny',   [ConnectifyController::class, 'denyRequest'])->name('request.deny');
-    Route::post('/request/{id}/block',  [ConnectifyController::class, 'blockRequest'])->name('request.block');
+    Route::post('/request/{id}/accept',  [ConnectifyController::class, 'acceptRequest'])->name('request.accept');
+    Route::post('/request/{id}/deny',    [ConnectifyController::class, 'denyRequest'])->name('request.deny');
+    Route::post('/request/{id}/block',   [ConnectifyController::class, 'blockRequest'])->name('request.block');
+    Route::delete('/request/{id}/cancel',[ConnectifyController::class, 'cancelRequest'])->name('request.cancel');
 });
 
 Route::get('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'create'])

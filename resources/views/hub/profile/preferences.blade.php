@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Preferences • ' . config('app.name'))
+@section('title', 'Matching Preferences • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Manage your connection preferences and what you're looking for on Connectify.">
 @endpush
@@ -17,7 +17,7 @@
     </a>
 
     <header class="text-center mb-10 animate-fade-in">
-        <h1 id="prefs-title" class="text-4xl font-header text-y2k drop-shadow-lg">PREFERENCES</h1>
+        <h1 id="prefs-title" class="text-4xl font-header text-y2k drop-shadow-lg">MATCHING PREFERENCES</h1>
         <p class="mt-2 font-subheader text-y2k-pink text-base">Who you want to connect with — private matching settings</p>
     </header>
 
@@ -41,10 +41,74 @@
         @csrf
         @method('PATCH')
 
+        {{-- What are you here for --}}
+        <div class="card-y2k space-y-5"
+             x-data="{
+                 intention: '{{ old('connectify_intention', $profile->connectify_intention ?? 'both') }}',
+                 filter: '{{ old('connection_filter', $settings->connection_filter ?? '') }}'
+             }">
+            <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">What are you here for?</h2>
+            <p class="font-sans text-y2k-violet/70 text-sm -mt-2">Tells the matching system what type of connection you're seeking. Private — not shown on your profile.</p>
+
+            <fieldset class="space-y-2">
+                <legend class="sr-only">Connectify intention</legend>
+                @foreach ([
+                    'relationship' => ['label' => '💘 Romance',    'hint' => 'You are looking for a romantic partner'],
+                    'friendship'   => ['label' => '🤝 Friendship', 'hint' => 'You want to meet new friends'],
+                    'both'         => ['label' => '✨ Both',        'hint' => 'Open to romance and friendship'],
+                ] as $val => $meta)
+                    <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30"
+                           :class="intention === '{{ $val }}' ? 'border-y2k/60 bg-y2k/10' : ''">
+                        <input type="radio" name="connectify_intention" value="{{ $val }}"
+                               x-model="intention"
+                               {{ old('connectify_intention', $profile->connectify_intention ?? 'both') === $val ? 'checked' : '' }}
+                               class="mt-1 accent-y2k">
+                        <span>
+                            <span class="block font-subheader text-y2k text-sm">{{ $meta['label'] }}</span>
+                            <span class="block font-sans text-y2k-violet/70 text-xs mt-0.5">{{ $meta['hint'] }}</span>
+                        </span>
+                    </label>
+                @endforeach
+                @error('connectify_intention')
+                    <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
+                @enderror
+            </fieldset>
+
+            {{-- Who you see in matching --}}
+            <fieldset class="space-y-2">
+                <legend class="block text-sm font-subheader text-y2k-violet mb-1">Who you see in matching</legend>
+
+                <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30"
+                       :class="filter === '' ? 'border-y2k/60 bg-y2k/10' : ''">
+                    <input type="radio" name="connection_filter" value="" x-model="filter"
+                           {{ old('connection_filter', $settings->connection_filter ?? '') === '' ? 'checked' : '' }}
+                           class="mt-1 accent-y2k">
+                    <span>
+                        <span class="block font-subheader text-y2k text-sm">✨ Interchangeable</span>
+                        <span class="block font-sans text-y2k-violet/70 text-xs mt-0.5">You appear to — and see — everyone, regardless of what they're seeking</span>
+                    </span>
+                </label>
+
+                <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30"
+                       :class="filter === 'exclusive' ? 'border-y2k/60 bg-y2k/10' : ''">
+                    <input type="radio" name="connection_filter" value="exclusive" x-model="filter"
+                           {{ old('connection_filter', $settings->connection_filter ?? '') === 'exclusive' ? 'checked' : '' }}
+                           class="mt-1 accent-y2k">
+                    <span>
+                        <span class="block font-subheader text-y2k text-sm">🔒 Exclusive</span>
+                        <span class="block font-sans text-y2k-violet/70 text-xs mt-0.5">You only appear to — and see — people seeking the same thing as you</span>
+                    </span>
+                </label>
+
+                @error('connection_filter')
+                    <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
+                @enderror
+            </fieldset>
+        </div>
+
         {{-- Who you're looking for --}}
         <div class="card-y2k space-y-5">
             <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">Who you're looking for</h2>
-            <p class="font-sans text-y2k-violet/70 text-sm -mt-2">These settings influence who you get matched with. They are private.</p>
 
             {{-- Preferred genders --}}
             <fieldset class="space-y-2">
@@ -73,30 +137,7 @@
                 @enderror
             </fieldset>
 
-            {{-- Connection type --}}
-            <fieldset class="space-y-2">
-                <legend class="block text-sm font-subheader text-y2k-violet mb-1">
-                    Type of connection <span class="text-y2k-pink">*</span>
-                </legend>
-                @foreach ([
-                    'romantic'  => ['label' => '💘 Romantic',  'hint' => 'Interested in a romantic connection'],
-                    'platonic'  => ['label' => '🤝 Platonic',  'hint' => 'Friendship only, no romance'],
-                    'both'      => ['label' => '✨ Both',       'hint' => 'Open to either'],
-                ] as $val => $meta)
-                    <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30">
-                        <input type="radio" name="connection_type" value="{{ $val }}"
-                               {{ old('connection_type', $settings->connection_type ?? 'both') === $val ? 'checked' : '' }}
-                               class="mt-1 accent-y2k">
-                        <span>
-                            <span class="block font-subheader text-y2k text-sm">{{ $meta['label'] }}</span>
-                            <span class="block font-sans text-y2k-violet/70 text-xs mt-0.5">{{ $meta['hint'] }}</span>
-                        </span>
-                    </label>
-                @endforeach
-                @error('connection_type')
-                    <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
-                @enderror
-            </fieldset>
+
         </div>
 
         <div class="flex justify-end">

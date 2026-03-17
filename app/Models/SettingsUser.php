@@ -61,6 +61,7 @@ class SettingsUser extends Model
         'allow_profile_deletion',
         'preferred_genders',
         'connection_type',
+        'connection_filter',
     ];
 
     public function user()

@@ -34,7 +34,7 @@
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
         <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">WAITING AREA</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Profiles interested in connecting with you</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">Incoming and sent match requests</p>
     </div>
 
     {{-- ── Flash messages ──────────────────────────────────────────── --}}
@@ -48,6 +48,14 @@
         <p class="font-sans text-y2k-violet/70 text-sm">{{ session('info') }}</p>
     </div>
     @endif
+
+    {{-- ── Incoming Requests ────────────────────────────────────────────── --}}
+    <h2 class="font-subheader text-y2k text-base mb-3 animate-fade-in" style="animation-delay: 70ms">
+        💌 Incoming requests
+        @if($ranked->isNotEmpty())
+            <span class="ml-2 px-2 py-0.5 text-xs font-sans bg-y2k/15 border border-y2k/25 rounded-y2k-full text-y2k">{{ $ranked->count() }}</span>
+        @endif
+    </h2>
 
     {{-- ── Filters ──────────────────────────────────────────────────── --}}
     @if ($ranked->isNotEmpty() || !empty($filterSign) || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
@@ -287,6 +295,79 @@
         @endforeach
     </div>
     @endif
+
+    {{-- ── Sent Requests ────────────────────────────────────────────────── --}}
+    <div class="mt-10 animate-fade-in" style="animation-delay: 200ms">
+        <h2 class="font-subheader text-y2k text-base mb-3">
+            📤 Sent requests
+            @if($sentProfiles->isNotEmpty())
+                <span class="ml-2 px-2 py-0.5 text-xs font-sans bg-y2k-violet/15 border border-y2k-violet/25 rounded-y2k-full text-y2k-violet">{{ $sentProfiles->count() }}</span>
+            @endif
+        </h2>
+
+        @if($sentProfiles->isEmpty())
+            <div class="card-y2k text-center text-y2k-violet/60 font-sans text-sm">
+                You haven't sent any pending requests yet.
+            </div>
+        @else
+            <div class="space-y-3">
+                @foreach($sentProfiles as $i => $entry)
+                @php
+                    $profile  = $entry['profile'];
+                    $matchId  = $entry['match_id'];
+                    $delay    = 80 + ($i * 35);
+                @endphp
+                <div class="card-y2k animate-fade-in" style="animation-delay: {{ $delay }}ms">
+                    <div class="flex items-center gap-4">
+
+                        {{-- Pending indicator --}}
+                        <div class="shrink-0 w-13 h-13 flex items-center justify-center">
+                            <span class="text-2xl">⏳</span>
+                        </div>
+
+                        {{-- Profile summary --}}
+                        <a href="{{ route('connectify.profile.view', $profile->id) }}"
+                           class="flex-1 min-w-0 group no-underline">
+                            <p class="font-header text-y2k text-lg leading-tight truncate group-hover:text-y2k-pink transition-colors">
+                                {{ $profile->display_name }}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                                @if($profile->horoscope?->horoscope_sign)
+                                <span class="font-subheader text-y2k-pink text-sm">
+                                    {{ $profile->horoscope->horoscope_sign->name }}
+                                </span>
+                                @endif
+                                @if($profile->mbti?->type)
+                                <span class="font-subheader text-y2k-violet/80 text-sm">
+                                    {{ $profile->mbti->type }}
+                                </span>
+                                @endif
+                                @if($entry['initiated_at'])
+                                <span class="font-sans text-y2k-violet/40 text-xs">
+                                    Sent {{ \Carbon\Carbon::parse($entry['initiated_at'])->diffForHumans() }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
+
+                    </div>
+
+                    {{-- Withdraw action --}}
+                    <div class="mt-4 pt-4 border-t border-white/10 flex items-center">
+                        <form method="POST" action="{{ route('connectify.request.cancel', $matchId) }}" class="shrink-0">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                    class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">
+                                Withdraw request
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
 
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">

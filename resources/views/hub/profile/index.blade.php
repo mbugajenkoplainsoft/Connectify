@@ -113,7 +113,7 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:430ms">
                 <div class="text-3xl">🎯</div>
                 <div>
-                    <p class="font-subheader text-y2k-pink text-base">Preferences</p>
+                    <p class="font-subheader text-y2k-pink text-base">Matching Preferences</p>
                     <p class="font-sans text-y2k-violet/70 text-sm mt-1">What you're here for and who you want to connect with</p>
                     <div class="flex flex-wrap gap-2 mt-2">
                         @php

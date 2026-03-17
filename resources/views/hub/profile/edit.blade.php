@@ -207,49 +207,18 @@
                     <span class="text-y2k-violet/50 font-subheader text-sm">→</span>
                 </a>
             </div>
-        </div>
 
-        {{-- What are you here for + relationship/friendship styles --}}
-        <div class="card-y2k space-y-5"
-             x-data="{ intention: '{{ old('connectify_intention', $profile->connectify_intention ?? 'both') }}' }">
-            <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">What are you here for?</h2>
-            <p class="font-sans text-y2k-violet/70 text-sm -mt-2">Shown publicly on your profile.</p>
+            @php $editIntention = $profile->connectify_intention ?? null; @endphp
 
-            <fieldset class="space-y-2">
-                <legend class="sr-only">Connectify intention</legend>
-                @foreach ([
-                    'relationship' => ['label' => '💘 Relationship', 'hint' => 'You are looking for a romantic partner'],
-                    'friendship'   => ['label' => '🤝 Friendship',   'hint' => 'You want to meet new friends'],
-                    'both'         => ['label' => '✨ Both',          'hint' => 'Open to romance and friendship'],
-                ] as $val => $meta)
-                    <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30"
-                           :class="intention === '{{ $val }}' ? 'border-y2k/60 bg-y2k/10' : ''">
-                        <input type="radio" name="connectify_intention" value="{{ $val }}"
-                               x-model="intention"
-                               {{ old('connectify_intention', $profile->connectify_intention ?? 'both') === $val ? 'checked' : '' }}
-                               class="mt-1 accent-y2k">
-                        <span>
-                            <span class="block font-subheader text-y2k text-sm">{{ $meta['label'] }}</span>
-                            <span class="block font-sans text-y2k-violet/70 text-xs mt-0.5">{{ $meta['hint'] }}</span>
-                        </span>
-                    </label>
-                @endforeach
-                @error('connectify_intention')
-                    <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
-                @enderror
-            </fieldset>
-
-            {{-- Relationship preferences --}}
-            <div x-show="intention === 'relationship' || intention === 'both'" x-transition class="space-y-5 pt-2">
-                <h3 class="font-subheader text-y2k text-sm border-b border-y2k-violet/10 pb-2">Relationship preferences</h3>
-
-                <fieldset class="space-y-2">
+            @if(in_array($editIntention, ['relationship', 'both']))
+                {{-- Relationship structure --}}
+                <fieldset class="space-y-2 pt-1">
                     <legend class="block text-sm font-subheader text-y2k-violet mb-1">
                         Relationship structure <span class="text-y2k-pink">*</span>
                     </legend>
                     @foreach ([
-                        '1' => ['label' => '💍 Monogamous',             'hint' => 'One partner at a time'],
-                        '0' => ['label' => '🌈 Non-monogamous / open',  'hint' => 'Open to multiple connections'],
+                        '1' => ['label' => '💍 Monogamous',            'hint' => 'One partner at a time'],
+                        '0' => ['label' => '🌈 Non-monogamous / open', 'hint' => 'Open to multiple connections'],
                     ] as $val => $meta)
                         <label class="flex items-start gap-3 rounded-y2k border border-white/30 bg-white/20 px-4 py-3 cursor-pointer transition hover:bg-white/30">
                             <input type="radio" name="is_monogamous" value="{{ $val }}"
@@ -266,6 +235,7 @@
                     @enderror
                 </fieldset>
 
+                {{-- Relationship style --}}
                 <fieldset class="space-y-2">
                     <legend class="block text-sm font-subheader text-y2k-violet mb-1">
                         Relationship style <span class="text-y2k-pink">*</span>
@@ -292,13 +262,11 @@
                         <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
                 </fieldset>
-            </div>
+            @endif
 
-            {{-- Friendship preferences --}}
-            <div x-show="intention === 'friendship' || intention === 'both'" x-transition class="space-y-5 pt-2">
-                <h3 class="font-subheader text-y2k text-sm border-b border-y2k-violet/10 pb-2">Friendship preferences</h3>
-
-                <fieldset class="space-y-2">
+            @if(in_array($editIntention, ['friendship', 'both']))
+                {{-- Friendship style --}}
+                <fieldset class="space-y-2 pt-1">
                     <legend class="block text-sm font-subheader text-y2k-violet mb-1">
                         Friendship style <span class="text-y2k-pink">*</span>
                         <span class="font-sans text-y2k-violet/50 font-normal"> — select all that apply</span>
@@ -324,7 +292,13 @@
                         <p class="text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
                 </fieldset>
-            </div>
+            @endif
+
+            @if(!$editIntention)
+                <p class="font-sans text-y2k-violet/50 text-xs pt-1">
+                    Set your <a href="{{ route('hub.profile.preferences') }}" class="text-y2k-violet hover:text-y2k underline">matching preferences</a> first to unlock relationship &amp; friendship style fields.
+                </p>
+            @endif
         </div>
 
         {{-- Submit --}}

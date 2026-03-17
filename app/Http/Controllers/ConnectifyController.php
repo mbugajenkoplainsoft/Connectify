@@ -82,6 +82,7 @@ class ConnectifyController extends Controller
             : $this->profilesForMatching(exclude: $myProfile?->id);
 
         $candidates = $this->filterProfilesVisibleToViewer($candidates, Auth::user());
+        $candidates = $this->filterByConnectionIntent($candidates, Auth::user());
 
         if ($waitingAreaUserIds->isNotEmpty()) {
             $candidates = $candidates->filter(
@@ -254,6 +255,31 @@ class ConnectifyController extends Controller
             ->get()
             ->keyBy('user_id_1');
 
+        // Outgoing pending requests the current user sent
+        $sentMatchings = Matching::where('user_id_1', $myUserId)
+            ->where('status', Matching::STATUS_PENDING)
+            ->get();
+
+        $sentProfiles = collect();
+        if ($sentMatchings->isNotEmpty()) {
+            $sentProfileMap = Profile::whereIn('user_id', $sentMatchings->pluck('user_id_2'))
+                ->with(['horoscope.horoscope_sign', 'mbti'])
+                ->get()
+                ->keyBy('user_id');
+
+            $sentProfiles = $sentMatchings->map(function ($matching) use ($sentProfileMap) {
+                $profile = $sentProfileMap->get($matching->user_id_2);
+                if (! $profile) {
+                    return null;
+                }
+                return [
+                    'profile'      => $profile,
+                    'match_id'     => $matching->id,
+                    'initiated_at' => $matching->initiated_at,
+                ];
+            })->filter()->values();
+        }
+
         if ($pendingMatches->isEmpty()) {
             return view('connectify.waiting', [
                 'myHasChart' => $myHasChart,
@@ -267,6 +293,7 @@ class ConnectifyController extends Controller
                 'defaultWMbti' => $defaultWMbti,
                 'defaultWInterests' => $defaultWInterests,
                 'ranked'     => collect(),
+                'sentProfiles' => $sentProfiles,
             ]);
         }
 
@@ -356,7 +383,7 @@ class ConnectifyController extends Controller
 
         return view('connectify.waiting', compact(
             'myHasChart', 'myHasMbti', 'allSigns', 'filterSign', 'ranked', 'wZodiac', 'wMbti', 'wInterests',
-            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests'
+            'defaultWZodiac', 'defaultWMbti', 'defaultWInterests', 'sentProfiles'
         ));
     }
 
@@ -471,6 +498,18 @@ class ConnectifyController extends Controller
         return redirect()->route('connectify.waiting')->with('info', 'Profile blocked.');
     }
 
+    public function cancelRequest(int $id): RedirectResponse
+    {
+        $record = Matching::where('id', $id)
+            ->where('user_id_1', Auth::id())
+            ->where('status', Matching::STATUS_PENDING)
+            ->firstOrFail();
+
+        $record->delete();
+
+        return redirect()->route('connectify.waiting')->with('info', 'Match request withdrawn.');
+    }
+
     // ── Horoscope Matching ────────────────────────────────────────────────────
 
     public function horoscopeMatching(): View
@@ -480,6 +519,7 @@ class ConnectifyController extends Controller
 
         $profiles = $this->profilesWithFullCharts(exclude: $myProfile?->id);
         $profiles = $this->filterProfilesVisibleToViewer($profiles, Auth::user());
+        $profiles = $this->filterByConnectionIntent($profiles, Auth::user());
 
         return view('connectify.horoscope-matching', compact('profiles', 'myProfile', 'myHasChart'));
     }
@@ -492,8 +532,7 @@ class ConnectifyController extends Controller
 
         $myProfile = Auth::user()->profile;
         $profiles  = $this->profilesWithFullCharts(exclude: $myProfile?->id);
-        $profiles  = $this->filterProfilesVisibleToViewer($profiles, Auth::user());
-        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $profiles  = $this->filterProfilesVisibleToViewer($profiles, Auth::user());        $profiles  = $this->filterByConnectionIntent($profiles, Auth::user());        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $selectedProfileId = (int) $request->profile_b_id;
 
         // Guard: logged-in user must have a full birth chart
@@ -564,6 +603,49 @@ class ConnectifyController extends Controller
             ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
             ->get()
             ->values();
+    }
+
+    /**
+     * Filter candidates based on mutual connection-intent compatibility.
+     *
+     * connection_filter has two values:
+     *   'exclusive'    — closed pool: viewer only sees (and appears to) profiles
+     *                    with the same intention AND also set to exclusive.
+     *   '' / null      — interchangeable: viewer sees all non-exclusive profiles,
+     *                    regardless of what those profiles are seeking.
+     *
+     * Exclusive profiles are never surfaced to interchangeable viewers, and
+     * interchangeable profiles are never surfaced to exclusive viewers.
+     */
+    private function filterByConnectionIntent(Collection $profiles, $viewer): Collection
+    {
+        if ($profiles->isEmpty()) {
+            return $profiles;
+        }
+
+        $viewerProfile  = $viewer?->profile;
+        $viewerSettings = $viewer?->settings;
+
+        $viewerIntention = $viewerProfile?->connectify_intention ?? 'both';
+        $viewerFilter    = $viewerSettings?->connection_filter;
+
+        return $profiles->filter(function (Profile $p) use ($viewerIntention, $viewerFilter) {
+            $pIntention = $p->connectify_intention ?? 'both';
+            $pFilter    = $p->user?->settings?->connection_filter;
+
+            // Exclusive viewer: only see same-intention exclusive profiles
+            if ($viewerFilter === 'exclusive') {
+                return $pIntention === $viewerIntention && $pFilter === 'exclusive';
+            }
+
+            // Interchangeable viewer: exclusive profiles are never visible
+            if ($pFilter === 'exclusive') {
+                return false;
+            }
+
+            // Both interchangeable: see everyone
+            return true;
+        })->values();
     }
 
     private function filterProfilesVisibleToViewer(Collection $profiles, $viewer, bool $allowRelationshipVisibility = false): Collection
