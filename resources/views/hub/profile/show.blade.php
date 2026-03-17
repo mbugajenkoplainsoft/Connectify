@@ -96,6 +96,71 @@
                 </div>
             @endif
 
+            {{-- Looking For --}}
+            @php
+                $intention = $profile->connectify_intention;
+                $intentionLabels = [
+                    'relationship' => '💍 Relationship',
+                    'friendship'   => '🤝 Friendship',
+                    'both'         => '💍 Relationship & 🤝 Friendship',
+                ];
+                $rsLabels = [
+                    'long_term'        => 'Long-term',
+                    'short_term'       => 'Short-term',
+                    'based_on_vibes'   => 'Based on vibes',
+                    'open_to_anything' => 'Open to anything',
+                ];
+                $fsLabels = [
+                    'long_friendship'   => 'Long-term friendship',
+                    'activity_partners' => 'Activity partners',
+                    'language_exchange' => 'Language exchange',
+                    'online_friends'    => 'Online friends',
+                ];
+                $hasRelationship = in_array($intention, ['relationship', 'both']);
+                $hasFriendship   = in_array($intention, ['friendship', 'both']);
+                $showSection     = $intention || $profile->is_monogamous !== null
+                                   || !empty($profile->relationship_style)
+                                   || !empty($profile->friendship_style);
+            @endphp
+            @if($showSection)
+                <div class="py-4">
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Looking For</p>
+                    @if($intention && isset($intentionLabels[$intention]))
+                        <p class="font-sans text-y2k-violet text-sm mb-3">{{ $intentionLabels[$intention] }}</p>
+                    @endif
+                    @if($hasRelationship && $profile->is_monogamous !== null)
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Relationship structure</p>
+                        <p class="font-sans text-y2k-violet text-sm mb-3">
+                            {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous / open' }}
+                        </p>
+                    @endif
+                    @if($hasRelationship && !empty($profile->relationship_style))
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Relationship style</p>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            @foreach($profile->relationship_style as $rs)
+                                @if(isset($rsLabels[$rs]))
+                                    <span class="px-3 py-1 bg-y2k/10 border border-y2k/20 rounded-full text-xs font-subheader text-y2k">
+                                        {{ $rsLabels[$rs] }}
+                                    </span>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                    @if($hasFriendship && !empty($profile->friendship_style))
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Friendship style</p>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach($profile->friendship_style as $fs)
+                                @if(isset($fsLabels[$fs]))
+                                    <span class="px-3 py-1 bg-y2k-violet/10 border border-y2k-violet/20 rounded-full text-xs font-subheader text-y2k-violet">
+                                        {{ $fsLabels[$fs] }}
+                                    </span>
+                                @endif
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
+
         </div>
 
         {{-- Actions --}}

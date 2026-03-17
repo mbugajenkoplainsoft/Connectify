@@ -46,6 +46,28 @@
                 </p>
             @endif
 
+            {{-- Profile Prompts --}}
+            @php
+                $promptLabels = [
+                    'win_me_over'  => 'The way to win me over is...',
+                    'looking_for'  => "I'm looking for someone who...",
+                    'unusual'      => 'Something unusual about me is...',
+                    'love_talking' => 'I love talking about...',
+                    'best_day'     => 'My ideal day looks like...',
+                ];
+                $filledPrompts = array_filter($profile->prompts ?? [], fn($v) => $v !== null && $v !== '');
+            @endphp
+            @if(count($filledPrompts))
+                <div class="w-full border-t border-y2k-violet/10 pt-4 mt-2 space-y-3 text-left">
+                    @foreach($filledPrompts as $key => $answer)
+                        <div>
+                            <p class="font-subheader text-y2k-violet/50 text-xs mb-0.5">{{ $promptLabels[$key] ?? $key }}</p>
+                            <p class="font-sans text-y2k-violet text-sm leading-relaxed">{{ $answer }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+
             {{-- Detail pills --}}
             <div class="flex flex-wrap justify-center gap-2 mt-2">
                 @if($profile->location)
@@ -176,6 +198,74 @@
             </a>
         @endif
     </div>
+
+    {{-- Looking For --}}
+    @php
+        $intention = $profile->connectify_intention;
+        $intentionLabels = [
+            'relationship' => '💍 Relationship',
+            'friendship'   => '🤝 Friendship',
+            'both'         => '💍 Relationship & 🤝 Friendship',
+        ];
+        $rsLabels = [
+            'long_term'        => 'Long-term',
+            'short_term'       => 'Short-term',
+            'based_on_vibes'   => 'Based on vibes',
+            'open_to_anything' => 'Open to anything',
+        ];
+        $fsLabels = [
+            'long_friendship'   => 'Long-term friendship',
+            'activity_partners' => 'Activity partners',
+            'language_exchange' => 'Language exchange',
+            'online_friends'    => 'Online friends',
+        ];
+        $hasRelationship = in_array($intention, ['relationship', 'both']);
+        $hasFriendship   = in_array($intention, ['friendship', 'both']);
+        $showLookingFor  = $intention || $profile->is_monogamous !== null
+                           || !empty($profile->relationship_style)
+                           || !empty($profile->friendship_style);
+    @endphp
+    @if($showLookingFor)
+    <div class="card-y2k animate-fade-in mt-5" style="animation-delay: 360ms">
+        <div class="flex items-center gap-3 mb-4">
+            <span class="text-2xl">🎯</span>
+            <h3 class="font-subheader text-y2k text-base">Looking For</h3>
+        </div>
+        @if($intention && isset($intentionLabels[$intention]))
+            <p class="font-sans text-y2k-violet text-sm mb-4">{{ $intentionLabels[$intention] }}</p>
+        @endif
+        @if($hasRelationship && $profile->is_monogamous !== null)
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-1">Relationship structure</p>
+            <p class="font-sans text-y2k-violet text-sm mb-4">
+                {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous / open' }}
+            </p>
+        @endif
+        @if($hasRelationship && !empty($profile->relationship_style))
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">Relationship style</p>
+            <div class="flex flex-wrap gap-2 mb-4">
+                @foreach($profile->relationship_style as $rs)
+                    @if(isset($rsLabels[$rs]))
+                        <span class="px-3 py-1 bg-y2k/10 border border-y2k/20 rounded-y2k-full text-xs font-subheader text-y2k">
+                            {{ $rsLabels[$rs] }}
+                        </span>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+        @if($hasFriendship && !empty($profile->friendship_style))
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">Friendship style</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach($profile->friendship_style as $fs)
+                    @if(isset($fsLabels[$fs]))
+                        <span class="px-3 py-1 bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full text-xs font-subheader text-y2k-violet">
+                            {{ $fsLabels[$fs] }}
+                        </span>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+    </div>
+    @endif
 
     {{-- Edit Button --}}
     <div class="flex justify-center mt-8 animate-fade-in" style="animation-delay: 400ms">
