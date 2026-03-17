@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="mb-8 text-center animate-fade-in">
-        <h1 class="text-3xl font-header text-y2k mb-2">✉️ Verify Email</h1>
-        <p class="font-sans text-y2k-violet/80 text-sm">Confirm your email address to complete signup</p>
+        <h1 class="text-3xl font-header text-y2k mb-2">✉️ Check Your Inbox!</h1>
+        <p class="font-sans text-y2k-violet/80 text-sm">One more step before you start connecting</p>
     </div>
 
     <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">
@@ -13,7 +13,7 @@
         <!-- Verification Message -->
         <div class="p-4 bg-y2k-blue/20 rounded-y2k border border-y2k-blue/40 mb-6">
             <p class="text-sm text-y2k-violet/90 font-sans">
-                {{ __('Thanks for signing up! Before getting started, could you verify your email address by clicking on the link we just emailed to you? If you didn\'t receive the email, we will gladly send you another.') }}
+                {{ __("Thanks for signing up! We've sent a verification link to your email address. Please check your inbox and click the link to verify your account.") }}
             </p>
         </div>
 
@@ -28,16 +28,26 @@
 
         <!-- Action Buttons -->
         <div class="space-y-4 pt-4">
+
+            {{-- Continue button (shown while mail service isn't active — email is auto-verified) --}}
+            @auth
+                @if(auth()->user()->hasVerifiedEmail())
+                    <a href="{{ route('hub') }}" class="btn-gradient block w-full py-3 rounded-y2k-xl font-subheader text-center">
+                        {{ __('Continue to Setup') }}
+                    </a>
+                @endif
+            @endauth
+
             <form method="POST" action="{{ route('verification.send') }}" class="w-full">
                 @csrf
-                <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">
+                <button type="submit" class="w-full px-4 py-3 border border-y2k-violet/30 rounded-y2k-xl text-y2k-violet/70 hover:text-y2k-violet font-subheader transition text-sm">
                     {{ __('Resend Verification Email') }}
                 </button>
             </form>
 
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf
-                <button type="submit" class="w-full px-4 py-3 text-y2k-pink hover:text-y2k font-subheader transition">
+                <button type="submit" class="w-full px-4 py-3 text-y2k-pink hover:text-y2k font-subheader transition text-sm">
                     {{ __('Log Out') }}
                 </button>
             </form>

@@ -41,58 +41,65 @@ use Illuminate\Database\Eloquent\Model;
  */
 class Profile extends Model
 {
-	protected $table = 'profiles';
+    protected $table = 'profiles';
 
-	protected $casts = [
-		'user_id' => 'int',
-		'birthdate' => 'datetime',
-		'gender' => 'int',
-		'mbti_id' => 'int',
-		'horoscope_id' => 'int',
-		'interests_user_id' => 'int',
-		'match_weight_interests' => 'int',
-		'match_weight_mbti' => 'int',
-		'match_weight_zodiac' => 'int',
-		'prompts' => 'array',
-	];
+    protected $casts = [
+        'user_id'               => 'int',
+        'birthdate'             => 'datetime',
+        'gender'                => 'int',
+        'mbti_id'               => 'int',
+        'horoscope_id'          => 'int',
+        'interests_user_id'     => 'int',
+        'match_weight_interests'=> 'int',
+        'match_weight_mbti'     => 'int',
+        'match_weight_zodiac'   => 'int',
+        'prompts'               => 'array',
+        'is_monogamous'         => 'boolean',
+        'relationship_style'    => 'array',
+        'friendship_style'      => 'array',
+    ];
 
-	protected $fillable = [
-		'user_id',
-		'username',
-		'display_name',
-		'biography',
-		'birthdate',
-		'gender',
-		'pronouns',
-		'location',
-		'prompts',
-		'mbti_id',
-		'horoscope_id',
-		'interests_user_id',
-		'match_weight_interests',
-		'match_weight_mbti',
-		'match_weight_zodiac',
-	];
+    protected $fillable = [
+        'user_id',
+        'username',
+        'display_name',
+        'biography',
+        'birthdate',
+        'gender',
+        'pronouns',
+        'location',
+        'prompts',
+        'mbti_id',
+        'horoscope_id',
+        'interests_user_id',
+        'match_weight_interests',
+        'match_weight_mbti',
+        'match_weight_zodiac',
+        'connectify_intention',
+        'is_monogamous',
+        'relationship_style',
+        'friendship_style',
+    ];
 
-	public function horoscope()
-	{
-		return $this->belongsTo(Horoscope::class);
-	}
+    public function horoscope()
+    {
+        return $this->belongsTo(Horoscope::class);
+    }
 
-	public function mbti()
-	{
-		return $this->belongsTo(Mbti::class);
-	}
+    public function mbti()
+    {
+        return $this->belongsTo(Mbti::class);
+    }
 
-	public function user()
-	{
-		return $this->belongsTo(User::class);
-	}
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
-	public function interest_tags()
-	{
-		return $this->belongsToMany(InterestTag::class)
-					->withPivot('id')
-					->withTimestamps();
-	}
+    public function interest_tags()
+    {
+        return $this->belongsToMany(InterestTag::class)
+                    ->withPivot('id')
+                    ->withTimestamps();
+    }
 }

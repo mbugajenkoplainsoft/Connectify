@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
+use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,16 +12,22 @@ Route::get('/', function () {
     return view('auth.index');
 });
 
+// First-time onboarding (auth + verified, but NOT the onboarding middleware itself)
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/onboarding', [OnboardingController::class, 'show'])->name('onboarding');
+    Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
+});
+
 Route::get('/hub', function () {
     return view('hub.index');
-})->middleware(['auth', 'verified', 'not.restricted'])->name('hub');
+})->middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->name('hub');
 
 // Restricted notice (auth only — no restriction middleware)
 Route::get('/hub/restricted', function () {
     return view('hub.restricted');
 })->middleware(['auth', 'verified'])->name('hub.restricted');
 
-Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
+Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
     Route::get('/',              [HubProfileController::class, 'index'])->name('index');
     Route::get('/view',          [HubProfileController::class, 'show'])->name('show');
 
@@ -73,7 +80,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/chat')->name('hub.chat.')->group(function () {
+Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix('hub/chat')->name('hub.chat.')->group(function () {
     Route::get('/',                  [ChatController::class, 'index'])->name('index');
     Route::get('/{matching}',        [ChatController::class, 'show'])->name('show');
     Route::post('/{matching}',       [ChatController::class, 'store'])->name('store');
@@ -81,7 +88,7 @@ Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('hub/chat')->n
     Route::post('/{matching}/block', [ChatController::class, 'blockFromChat'])->name('block');
 });
 
-Route::middleware(['auth', 'verified', 'not.restricted'])->prefix('connectify')->name('connectify.')->group(function () {
+Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix('connectify')->name('connectify.')->group(function () {
     Route::get('/',                   [ConnectifyController::class, 'index'])->name('index');
     Route::get('/matching',           [ConnectifyController::class, 'matchRanking'])->name('matching');
     Route::get('/waiting',            [ConnectifyController::class, 'waitingArea'])->name('waiting');

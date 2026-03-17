@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'verified'       => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
             'admin'          => \App\Http\Middleware\AdminMiddleware::class,
             'not.restricted' => \App\Http\Middleware\CheckNotRestricted::class,
+            'onboarding'     => \App\Http\Middleware\EnsureOnboardingComplete::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

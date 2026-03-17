@@ -32,36 +32,39 @@ use Illuminate\Database\Eloquent\Model;
  */
 class SettingsUser extends Model
 {
-	use HasFactory;
+    use HasFactory;
 
-	protected $table = 'settings_user';
+    protected $table = 'settings_user';
 
-	protected $casts = [
-		'user_id' => 'int',
-		'dark_mode' => 'bool',
-		'high_contrast' => 'bool',
-		'reduce_motion' => 'bool',
-		'font_size' => 'string',
-		'profile_visibility' => 'string',
-		'allow_data_export' => 'bool',
-		'allow_profile_deactivation' => 'bool',
-		'allow_profile_deletion' => 'bool',
-	];
+    protected $casts = [
+        'user_id'                   => 'int',
+        'dark_mode'                 => 'bool',
+        'high_contrast'             => 'bool',
+        'reduce_motion'             => 'bool',
+        'font_size'                 => 'string',
+        'profile_visibility'        => 'string',
+        'allow_data_export'         => 'bool',
+        'allow_profile_deactivation'=> 'bool',
+        'allow_profile_deletion'    => 'bool',
+        'preferred_genders'         => 'array',
+    ];
 
-	protected $fillable = [
-		'user_id',
-		'dark_mode',
-		'high_contrast',
-		'reduce_motion',
-		'font_size',
-		'profile_visibility',
-		'allow_data_export',
-		'allow_profile_deactivation',
-		'allow_profile_deletion',
-	];
+    protected $fillable = [
+        'user_id',
+        'dark_mode',
+        'high_contrast',
+        'reduce_motion',
+        'font_size',
+        'profile_visibility',
+        'allow_data_export',
+        'allow_profile_deactivation',
+        'allow_profile_deletion',
+        'preferred_genders',
+        'connection_type',
+    ];
 
-	public function user()
-	{
-		return $this->belongsTo(User::class);
-	}
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

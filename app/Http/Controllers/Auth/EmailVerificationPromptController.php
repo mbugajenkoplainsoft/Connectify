@@ -14,8 +14,11 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|View
     {
-        return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(route('hub', absolute: false))
-                    : view('auth.verify-email');
+        // Always show the notice right after registration; otherwise skip if already verified.
+        if ($request->user()->hasVerifiedEmail() && !session('just_registered')) {
+            return redirect()->intended(route('hub', absolute: false));
+        }
+
+        return view('auth.verify-email');
     }
 }
