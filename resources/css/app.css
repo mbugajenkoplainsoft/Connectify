@@ -295,12 +295,23 @@ html.theme-dark {
 	--surface-bg: rgba(20, 14, 48, 0.72);
 	--surface-bg-hover: rgba(28, 20, 64, 0.84);
 	--surface-border: rgba(196, 147, 245, 0.32);
+	--color-y2k: #c9bbff;
+	--color-y2k-pink: #ffbaf8;
+	--color-y2k-violet: #dcc0ff;
+	--color-y2k-blue: #c7d6ff;
+	--color-y2k-magenta: #ffb9de;
+	--color-y2k-lavender: #ead8ff;
 	--text-primary: #f6efff;
 	--text-secondary: #d7c2ff;
 }
 
 html.theme-dark .input-y2k {
 	border-color: rgba(196, 147, 245, 0.42);
+}
+
+html.theme-dark .text-y2k-violet-dark,
+html.theme-dark .text-y2k-violet-dark\/70 {
+	color: var(--text-secondary);
 }
 
 html.theme-high-contrast {
