@@ -6,7 +6,7 @@
     // If validation failed, resume on the step that has the first error
     $initialStep = 1;
     $step2Fields = ['connectify_intention', 'is_monogamous', 'relationship_style', 'friendship_style'];
-    $step3Fields = ['preferred_genders', 'connection_type', 'match_weight_zodiac', 'match_weight_mbti', 'match_weight_interests', 'match_weights'];
+    $step3Fields = ['preferred_genders', 'match_weight_zodiac', 'match_weight_mbti', 'match_weight_interests', 'match_weights'];
     if ($errors->hasAny($step3Fields)) {
         $initialStep = 3;
     } elseif ($errors->hasAny($step2Fields)) {
@@ -166,7 +166,7 @@
                            value="{{ old('birthdate') }}"
                            class="input-y2k @error('birthdate') border-red-400 @enderror"
                            required />
-                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">Used to show your age · must be at least 13</p>
+                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">Used to show your age · must be at least 18</p>
                     @error('birthdate')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
@@ -369,35 +369,6 @@
                         @endforeach
                     </div>
                     @error('preferred_genders')
-                        <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                {{-- Connection type --}}
-                <div class="border-t border-y2k-violet/20 pt-4">
-                    <p class="text-sm font-subheader text-y2k-violet-dark mb-3 font-semibold">
-                        Types of connections I want <span class="text-y2k-pink">*</span>
-                    </p>
-                    <div class="grid grid-cols-3 gap-2">
-                        @foreach([
-                            ['value' => 'romantic', 'label' => '💕 Romantic', 'sub' => 'Romantic only'],
-                            ['value' => 'platonic', 'label' => '🤝 Platonic', 'sub' => 'Platonic only'],
-                            ['value' => 'both',     'label' => '✨ Both',     'sub' => 'Open to all'],
-                        ] as $ct)
-                        <label class="cursor-pointer">
-                            <input type="radio" name="connection_type" value="{{ $ct['value'] }}"
-                                   {{ old('connection_type', 'both') === $ct['value'] ? 'checked' : '' }}
-                                   class="sr-only peer" />
-                            <div class="rounded-y2k border-2 border-y2k-violet/30 p-2.5 text-center
-                                        peer-checked:border-y2k-pink peer-checked:bg-y2k-pink/10
-                                        hover:border-y2k-violet/60 transition-all duration-200 select-none">
-                                <p class="font-subheader text-y2k text-sm">{{ $ct['label'] }}</p>
-                                <p class="text-xs font-sans text-y2k-violet/60 mt-0.5">{{ $ct['sub'] }}</p>
-                            </div>
-                        </label>
-                        @endforeach
-                    </div>
-                    @error('connection_type')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
                 </div>

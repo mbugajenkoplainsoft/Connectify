@@ -25,7 +25,7 @@ class OnboardingController extends Controller
             'display_name'          => ['required', 'string', 'max:25'],
             'gender'                => ['required', 'integer', 'between:0,4'],
             'pronouns'              => ['nullable', 'string', 'max:100'],
-            'birthdate'             => ['required', 'date', 'before:-13 years'],
+            'birthdate'             => ['required', 'date', 'before:-18 years'],
             'location'              => ['nullable', 'string', 'max:100'],
 
             'connectify_intention'  => ['required', Rule::in(['relationship', 'friendship', 'both'])],
@@ -45,7 +45,6 @@ class OnboardingController extends Controller
 
             'preferred_genders'     => ['required', 'array', 'min:1'],
             'preferred_genders.*'   => [Rule::in(['woman', 'man', 'non_binary', 'any'])],
-            'connection_type'       => ['required', Rule::in(['romantic', 'platonic', 'both'])],
 
             'match_weight_zodiac'   => ['required', 'integer', 'min:0', 'max:100'],
             'match_weight_mbti'     => ['required', 'integer', 'min:0', 'max:100'],
@@ -83,11 +82,17 @@ class OnboardingController extends Controller
             'match_weight_interests'=> $validated['match_weight_interests'],
         ]);
 
+        $connectionType = match($validated['connectify_intention']) {
+            'relationship' => 'romantic',
+            'friendship'   => 'platonic',
+            default        => 'both',
+        };
+
         SettingsUser::updateOrCreate(
             ['user_id' => $user->id],
             [
                 'preferred_genders' => $validated['preferred_genders'],
-                'connection_type'   => $validated['connection_type'],
+                'connection_type'   => $connectionType,
             ]
         );
 
