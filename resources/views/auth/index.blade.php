@@ -3,37 +3,62 @@
 @section('title','Connectify • Find Your Perfect Match')
 @push('head')
     <meta name="description" content="Welcome to Connectify! Match and connect with people based on horoscope, MBTI, shared interests, and more. Create a profile and start meeting like-minded people today.">
+    <style>
+        /* Positions for decorative floating stars */
+        #deco-1  { top: 7%;  left: 6%;  font-size: 2rem;  }
+        #deco-2  { top: 14%; right: 7%; font-size: 1.6rem; animation-delay: -0.8s !important; }
+        #deco-3  { top: 4%;  left: 46%; font-size: 1.4rem; animation-delay: -1.7s !important; }
+        #deco-4  { top: 70%; left: 5%;  font-size: 1.8rem; animation-delay: -0.3s !important; }
+        #deco-5  { top: 62%; right: 6%; font-size: 1.5rem; animation-delay: -2.2s !important; }
+        #deco-6  { top: 83%; right: 20%;font-size: 1.3rem; animation-delay: -1.0s !important; }
+        #deco-7  { top: 88%; left: 18%; font-size: 1.2rem; animation-delay: -1.5s !important; }
+        #deco-8  { top: 38%; left: 3%;  font-size: 1.1rem; animation-delay: -2.8s !important; }
+        #deco-9  { top: 45%; right: 4%; font-size: 1.2rem; animation-delay: -0.5s !important; }
+    </style>
 @endpush
 
 @section('content')
 
-    <h1 class="text-6xl font-header text-y2k mb-4">Connectify</h1>
-    <p class="font-subheader text-y2k-pink text-xl">Find Your People</p>
-    <p class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto">
+    {{-- Floating decorative stars (positioned fixed so they span the viewport) --}}
+    <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index:1" aria-hidden="true">
+        <span id="deco-1" class="deco-star absolute">✨</span>
+        <span id="deco-2" class="deco-star absolute">💫</span>
+        <span id="deco-3" class="deco-star absolute">⭐</span>
+        <span id="deco-4" class="deco-star absolute">🔮</span>
+        <span id="deco-5" class="deco-star absolute">⚡</span>
+        <span id="deco-6" class="deco-star absolute">🌙</span>
+        <span id="deco-7" class="deco-star absolute">💜</span>
+        <span id="deco-8" class="deco-star absolute">🌟</span>
+        <span id="deco-9" class="deco-star absolute">✦</span>
+    </div>
+
+    <h1 id="landing-title" class="text-6xl font-header text-y2k mb-4" style="position:relative;z-index:2">Connectify</h1>
+    <p id="landing-subtitle" class="font-subheader text-y2k-pink text-xl" style="position:relative;z-index:2">Find Your People</p>
+    <p id="landing-tagline" class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto" style="position:relative;z-index:2">
         Match with others based on horoscope, MBTI, shared interests, and more
     </p>
 
     <!-- Options + Panels -->
-    <div class="mt-6 w-full max-w-md animate-fade-in" x-data="{ panel: null }">
+    <div class="mt-6 w-full max-w-md" style="position:relative;z-index:2" x-data="{ panel: null }">
 
         <!-- Buttons -->
         <div class="flex flex-row gap-3 justify-center">
             <button @click="panel = (panel === 'login' ? null : 'login')"
-                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
+                    class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 🔮 Log In
             </button>
             <button @click="panel = (panel === 'register' ? null : 'register')"
-                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
+                    class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 ✨ Create Account
             </button>
             <button @click="panel = (panel === 'about' ? null : 'about')"
-                    class="btn-gradient py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
+                    class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
                 💫 About
             </button>
         </div>
 
         <!-- Login Panel -->
-        <div x-show="panel === 'login'" x-transition x-cloak class="mt-4 card-y2k">
+        <div x-show="panel === 'login'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
             <h2 class="text-xl font-header text-y2k mb-1 text-center">🔮 WELCOME BACK</h2>
             <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Log in to keep connecting with your matches</p>
             <form method="POST" action="{{ route('login') }}" class="space-y-4">
@@ -76,7 +101,7 @@
         </div>
 
         <!-- Register Panel -->
-        <div x-show="panel === 'register'" x-transition x-cloak class="mt-4 card-y2k">
+        <div x-show="panel === 'register'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
             <h2 class="text-xl font-header text-y2k mb-1 text-center">✨ Create Your Account</h2>
             <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Set up your profile and start finding your matches</p>
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
@@ -126,7 +151,7 @@
         </div>
 
         <!-- About Panel -->
-        <div x-show="panel === 'about'" x-transition x-cloak class="mt-4 card-y2k">
+        <div x-show="panel === 'about'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
             <h2 class="text-xl font-header text-y2k mb-4 text-center">💫 About Connectify</h2>
             <div class="space-y-4">
                 <div class="flex items-start gap-3">
@@ -156,7 +181,11 @@
     </div>
 
     <!-- Footer -->
-    <div class="mt-8 text-center text-xs text-y2k-violet font-sans animate-fade-in" style="animation-delay: 200ms">
+    <div id="landing-footer" class="mt-8 text-center text-xs text-y2k-violet font-sans" style="position:relative;z-index:2">
         <p>🔒 Private • Secure • Free</p>
     </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/landing.js')
+@endpush

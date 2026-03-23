@@ -126,6 +126,38 @@ body {
 	75% { transform: translateX(4px); }
 }
 
+@keyframes letterGlow {
+	0%, 100% { text-shadow: none; }
+	50% { text-shadow: 0 0 18px rgba(214, 37, 250, 0.75), 0 0 36px rgba(68, 33, 245, 0.45); }
+}
+
+@keyframes decoFloat {
+	0%, 100% { transform: translateY(0) rotate(-4deg); }
+	50%       { transform: translateY(-18px) rotate(6deg); }
+}
+
+@keyframes decoFloat2 {
+	0%, 100% { transform: translateY(0) rotate(5deg); }
+	50%       { transform: translateY(-14px) rotate(-8deg); }
+}
+
+/* 🌟 Decorative stars: floating loop */
+.deco-star {
+	animation: decoFloat  3.4s ease-in-out infinite;
+	user-select: none;
+	pointer-events: none;
+	line-height: 1;
+}
+.deco-star:nth-child(2n) { animation-name: decoFloat2; animation-duration: 4.1s; }
+.deco-star:nth-child(3n) { animation-duration: 3.8s; animation-delay: -1.2s; }
+.deco-star:nth-child(4n) { animation-duration: 4.5s; animation-delay: -0.6s; }
+.deco-star:nth-child(5n) { animation-name: decoFloat2; animation-duration: 3.2s; animation-delay: -2s; }
+
+@media (prefers-reduced-motion: reduce) {
+	.deco-star    { animation: none; }
+	.letter       { animation: none !important; }
+}
+
 /* 🔘 Gradient Button */
 .btn-gradient {
 	position: relative;

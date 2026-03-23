@@ -6,7 +6,7 @@ export default defineConfig({
     plugins: [
         tailwindcss(),
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/hub-scene.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/hub-scene.js', 'resources/js/landing.js'],
             refresh: true,
         }),
     ],
