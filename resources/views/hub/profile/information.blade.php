@@ -152,18 +152,5 @@
         </button>
     </form>
 
-    {{-- Danger Zone --}}
-    <div class="mt-6 card-y2k animate-fade-in" style="animation-delay: 240ms">
-        <h2 class="font-subheader text-red-600 text-base mb-3 border-b border-red-200/50 pb-3">Danger Zone</h2>
-        <p class="font-sans text-y2k-violet/70 text-sm mb-4">
-            Permanently delete your account and all associated data. This cannot be undone.
-        </p>
-        <a href="{{ route('profile.edit') }}#delete-account"
-           class="inline-block px-5 py-2 font-subheader text-sm text-red-600 border border-red-400/50 rounded-y2k
-                  hover:bg-red-50/50 transition">
-            Delete Account
-        </a>
-    </div>
-
 </div>
 @endsection

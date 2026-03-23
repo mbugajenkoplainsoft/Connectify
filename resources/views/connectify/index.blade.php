@@ -68,23 +68,6 @@
             </a>
         </div>
 
-        <div class="card-y2k animate-fade-in" style="animation-delay: 180ms">
-            <a href="{{ route('connectify.horoscope-matching') }}"
-               class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
-                <div class="text-5xl select-none">🔭</div>
-                <div>
-                    <p class="font-subheader text-y2k text-xl mb-1">Horoscope Matching</p>
-                    <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
-                        Compare birth charts through synastry — see which planetary energies flow together
-                        and which create friction between you and any other profile.
-                    </p>
-                    <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
-                        Calculate Synastry →
-                    </p>
-                </div>
-            </a>
-        </div>
-
     </div>
 
     {{-- Back link --}}
