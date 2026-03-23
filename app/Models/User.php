@@ -17,7 +17,8 @@ use Illuminate\Notifications\Notifiable;
  * Class User
  * 
  * @property int $id
- * @property string $name
+ * @property string $fname
+ * @property string|null $lname
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -52,7 +53,8 @@ class User extends Authenticatable implements MustVerifyEmail
 	];
 
 	protected $fillable = [
-		'name',
+		'fname',
+		'lname',
 		'email',
 		'email_verified_at',
 		'password',

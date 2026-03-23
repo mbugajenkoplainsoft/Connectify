@@ -69,7 +69,8 @@ class DatabaseSeeder extends Seeder
 
         // one admin account; password in plain text is "Kennwort1"
         $admin = \Database\Factories\UserFactory::new()->create([
-            'name' => 'Admin User',
+            'fname' => 'Admin',
+            'lname' => 'User',
             'email' => 'admin@example.com',
             'is_admin' => 1,
             'password' => bcrypt('Kennwort1'),
@@ -77,9 +78,9 @@ class DatabaseSeeder extends Seeder
 
         // create profiles and attach interests, settings
         foreach (User::all() as $user) {
-            $uname = strtolower(str_replace(' ', '_', $user->name));
+            $uname = strtolower(str_replace(' ', '_', $user->fname));
             $uname = substr($uname, 0, 20); // profile.username column max 20
-            $display = substr($user->name, 0, 25); // display_name column max 25
+            $display = substr($user->fname, 0, 25); // display_name column max 25
 
             $profile = \Database\Factories\ProfileFactory::new()->create([
                 'user_id' => $user->id,

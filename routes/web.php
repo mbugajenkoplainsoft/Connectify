@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('auth.index');
-});
+})->middleware('guest')->name('landing');
 
 // First-time onboarding (auth + verified, but NOT the onboarding middleware itself)
 Route::middleware(['auth', 'verified'])->group(function () {

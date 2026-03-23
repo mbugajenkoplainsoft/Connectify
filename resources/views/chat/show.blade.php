@@ -57,12 +57,12 @@
 
         {{-- Avatar --}}
         <div class="w-10 h-10 rounded-full bg-linear-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-base shadow-lg shrink-0">
-            {{ strtoupper(substr($otherUser?->profile?->display_name ?? $otherUser?->name ?? '?', 0, 1)) }}
+            {{ strtoupper(substr($otherUser?->profile?->display_name ?? '?', 0, 1)) }}
         </div>
 
         <div class="flex-1 min-w-0">
             <h2 class="font-subheader text-y2k-violet text-lg leading-tight truncate">
-                {{ $otherUser?->profile?->display_name ?? $otherUser?->name ?? 'Unknown' }}
+                {{ $otherUser?->profile?->display_name ?? 'User' }}
             </h2>
             @if($otherUser?->profile?->username)
                 <p class="font-sans text-y2k-violet/40 text-xs">{{ $otherUser->profile->username }}</p>
@@ -87,7 +87,7 @@
                     </button>
                 </form>
                 <form method="POST" action="{{ route('hub.chat.block', $matching->id) }}"
-                      onsubmit="return confirm('Block {{ addslashes($otherUser?->profile?->display_name ?? $otherUser?->name ?? 'this user') }}? This will remove the match and all messages.')">
+                      onsubmit="return confirm('Block {{ addslashes($otherUser?->profile?->display_name ?? 'this user') }}? This will remove the match and all messages.')">
                     @csrf
                     <button type="submit"
                             class="w-full text-left px-4 py-2.5 font-sans text-sm text-red-400/70 hover:bg-red-400/10 hover:text-red-400 transition">
@@ -113,7 +113,7 @@
                 @php
                     $isMe    = $msg->sender_id === Auth::id();
                     $profile = $msg->sender?->profile;
-                    $initial = strtoupper(substr($profile?->display_name ?? $msg->sender?->name ?? '?', 0, 1));
+                    $initial = strtoupper(substr($profile?->display_name ?? '?', 0, 1));
                 @endphp
                 <div class="flex items-end gap-2 msg-bubble {{ $isMe ? 'flex-row-reverse' : 'flex-row' }}">
 

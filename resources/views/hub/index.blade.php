@@ -112,7 +112,7 @@
             style="font-size: clamp(3.5rem, 10vw, 7rem); line-height: 1;">HUB</h1>
         <p class="font-subheader text-y2k-pink select-none"
            style="font-size: clamp(0.65rem, 1.5vw, 0.9rem); margin-top: 0.5rem; letter-spacing: 0.05em;">
-            {{ Auth::user()->name }}
+            {{ Auth::user()->fname }}
         </p>
     </div>
 

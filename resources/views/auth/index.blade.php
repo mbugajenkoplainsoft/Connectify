@@ -107,10 +107,18 @@
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="reg_name" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Name</label>
-                    <input id="reg_name" class="input-y2k @error('name') border-red-400 @enderror"
-                           type="text" name="name" value="{{ old('name') }}" required autocomplete="name" />
-                    @error('name')
+                    <label for="reg_fname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">First Name</label>
+                    <input id="reg_fname" class="input-y2k @error('fname') border-red-400 @enderror"
+                           type="text" name="fname" value="{{ old('fname') }}" required autocomplete="given-name" />
+                    @error('fname')
+                        <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label for="reg_lname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Last Name</label>
+                    <input id="reg_lname" class="input-y2k @error('lname') border-red-400 @enderror"
+                           type="text" name="lname" value="{{ old('lname') }}" required autocomplete="family-name" />
+                    @error('lname')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
                 </div>

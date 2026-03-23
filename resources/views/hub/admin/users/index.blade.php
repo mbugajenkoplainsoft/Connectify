@@ -53,11 +53,11 @@
                     <div class="flex items-center gap-3 flex-1 min-w-0">
                         <div class="w-10 h-10 rounded-full flex items-center justify-center text-white font-header text-lg shrink-0"
                              style="background: linear-gradient(135deg, #4421F5, #D625FA)">
-                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                            {{ strtoupper(substr($user->fname, 0, 1)) }}
                         </div>
                         <div class="min-w-0">
                             <div class="flex flex-wrap items-center gap-2">
-                                <p class="font-subheader text-y2k text-sm truncate">{{ $user->name }}</p>
+                                <p class="font-subheader text-y2k text-sm truncate">{{ $user->fname }} {{ $user->lname }}</p>
                                 @if($user->is_admin)
                                     <span class="px-1.5 py-0.5 bg-y2k/20 border border-y2k/40 rounded-y2k-full text-xs font-subheader text-y2k">Admin</span>
                                 @endif

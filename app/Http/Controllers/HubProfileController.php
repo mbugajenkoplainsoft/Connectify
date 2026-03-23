@@ -30,8 +30,8 @@ class HubProfileController extends Controller
         return Profile::firstOrCreate(
             ['user_id' => $user->id],
             [
-                'username'          => strtolower(preg_replace('/\s+/', '_', $user->name)),
-                'display_name'      => $user->name,
+                'username'          => strtolower(preg_replace('/\s+/', '_', $user->fname)),
+                'display_name'      => $user->fname,
                 'biography'         => null,
                 'birthdate'         => now()->subYears(18)->startOfDay(),
                 'gender'            => 0,

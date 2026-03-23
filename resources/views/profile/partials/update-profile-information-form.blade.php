@@ -7,16 +7,30 @@
         @csrf
         @method('patch')
 
-        <!-- Name Field -->
+        <!-- First Name Field -->
         <div>
-            <label for="name" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
-                {{ __('Name') }}
+            <label for="fname" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('First Name') }}
             </label>
-            <input id="name" name="name" type="text" 
-                   value="{{ old('name', $user->name) }}"
-                   required autofocus autocomplete="name"
-                   class="input-y2k @error('name') border-red-400 @enderror">
-            @error('name')
+            <input id="fname" name="fname" type="text"
+                   value="{{ old('fname', $user->fname) }}"
+                   required autofocus autocomplete="given-name"
+                   class="input-y2k @error('fname') border-red-400 @enderror">
+            @error('fname')
+                <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <!-- Last Name Field -->
+        <div>
+            <label for="lname" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                {{ __('Last Name') }}
+            </label>
+            <input id="lname" name="lname" type="text"
+                   value="{{ old('lname', $user->lname) }}"
+                   autocomplete="family-name"
+                   class="input-y2k @error('lname') border-red-400 @enderror">
+            @error('lname')
                 <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
             @enderror
         </div>

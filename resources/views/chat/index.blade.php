@@ -62,7 +62,7 @@
                 $last     = $item['last_message'];
                 $unread   = $item['unread'];
                 $matching = $item['matching'];
-                $initial  = strtoupper(substr($profile?->display_name ?? $other?->name ?? '?', 0, 1));
+                $initial  = strtoupper(substr($profile?->display_name ?? '?', 0, 1));
             @endphp
 
             <div class="card-y2k animate-fade-in group" style="animation-delay: {{ $i * 50 }}ms">
@@ -84,7 +84,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="font-subheader text-y2k-violet text-base truncate">
-                                {{ $profile?->display_name ?? $other?->name ?? 'Unknown' }}
+                                {{ $profile?->display_name ?? 'User' }}
                             </span>
                             @if($profile?->username)
                                 <span class="font-sans text-y2k-violet/40 text-xs truncate">{{ $profile->username }}</span>

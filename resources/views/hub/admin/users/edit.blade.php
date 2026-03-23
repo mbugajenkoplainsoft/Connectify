@@ -16,19 +16,29 @@
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
         <h1 class="text-4xl font-header text-y2k drop-shadow-lg">EDIT USER</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ $user->name }}</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ $user->fname }} {{ $user->lname }}</p>
     </div>
 
     <div class="card-y2k animate-fade-in" style="animation-delay:100ms">
         <form action="{{ route('hub.admin.users.update', $user) }}" method="POST" class="space-y-5">
             @csrf @method('PATCH')
 
-            {{-- Name --}}
+            {{-- First Name --}}
             <div>
-                <label class="block font-subheader text-y2k-violet text-sm mb-1">Name</label>
-                <input type="text" name="name" value="{{ old('name', $user->name) }}" required maxlength="255"
-                       class="w-full px-4 py-2.5 font-sans text-sm bg-white/70 border rounded-y2k focus:outline-none focus:border-y2k-violet/60 {{ $errors->has('name') ? 'border-red-400' : 'border-y2k-violet/30' }}">
-                @error('name')
+                <label class="block font-subheader text-y2k-violet text-sm mb-1">First Name</label>
+                <input type="text" name="fname" value="{{ old('fname', $user->fname) }}" required maxlength="255"
+                       class="w-full px-4 py-2.5 font-sans text-sm bg-white/70 border rounded-y2k focus:outline-none focus:border-y2k-violet/60 {{ $errors->has('fname') ? 'border-red-400' : 'border-y2k-violet/30' }}">
+                @error('fname')
+                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Last Name --}}
+            <div>
+                <label class="block font-subheader text-y2k-violet text-sm mb-1">Last Name</label>
+                <input type="text" name="lname" value="{{ old('lname', $user->lname) }}" maxlength="255"
+                       class="w-full px-4 py-2.5 font-sans text-sm bg-white/70 border rounded-y2k focus:outline-none focus:border-y2k-violet/60 {{ $errors->has('lname') ? 'border-red-400' : 'border-y2k-violet/30' }}">
+                @error('lname')
                     <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                 @enderror
             </div>

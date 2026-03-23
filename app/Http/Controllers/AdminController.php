@@ -46,13 +46,15 @@ class AdminController extends Controller
         }
 
         $validated = $request->validate([
-            'name'     => 'required|string|max:255',
+            'fname'    => 'required|string|max:255',
+            'lname'    => 'nullable|string|max:255',
             'email'    => 'required|email|unique:users,email,' . $user->id,
             'is_admin' => 'boolean',
         ]);
 
         $user->update([
-            'name'     => $validated['name'],
+            'fname'    => $validated['fname'],
+            'lname'    => $validated['lname'],
             'email'    => $validated['email'],
             'is_admin' => $request->boolean('is_admin') ? 1 : 0,
         ]);

@@ -14,10 +14,10 @@
         <div class="card-y2k animate-fade-in" style="animation-delay:100ms">
             {{-- Avatar + name --}}
             <div class="flex flex-col items-center text-center pb-6 border-b border-white/20">
-                <div class="w-24 h-24 rounded-full bg-gradient-to-br from-y2k to-y2k-pink flex items-center justify-center text-white text-4xl font-header shadow-lg mb-4">
-                    {{ strtoupper(substr($profile->display_name ?? auth()->user()->name, 0, 1)) }}
+                <div class="w-24 h-24 rounded-full bg-linear-to-br from-y2k to-y2k-pink flex items-center justify-center text-white text-4xl font-header shadow-lg mb-4">
+                    {{ strtoupper(substr($profile->display_name ?? auth()->user()->fname, 0, 1)) }}
                 </div>
-                <h2 class="text-3xl font-header text-y2k">{{ $profile->display_name ?? auth()->user()->name }}</h2>
+                <h2 class="text-3xl font-header text-y2k">{{ $profile->display_name ?? auth()->user()->fname }}</h2>
                 @if ($profile->username)
                     <p class="font-subheader text-y2k-violet/60 text-base mt-1">{{ $profile->username }}</p>
                 @endif
@@ -62,13 +62,13 @@
             {{-- Badges --}}
             <div class="py-4 border-b border-white/20 flex flex-wrap gap-3">
                 @if ($profile->mbti)
-                    <div class="flex flex-col items-center px-4 py-3 bg-y2k/10 border border-y2k/20 rounded-y2k min-w-[90px]">
+                    <div class="flex flex-col items-center px-4 py-3 bg-y2k/10 border border-y2k/20 rounded-y2k min-w-22.5">
                         <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-1">MBTI</p>
                         <p class="font-header text-y2k text-2xl">{{ $profile->mbti->type }}</p>
                     </div>
                 @endif
                 @if ($profile->horoscope?->horoscope_sign)
-                    <div class="flex flex-col items-center px-4 py-3 bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k min-w-[90px]">
+                    <div class="flex flex-col items-center px-4 py-3 bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k min-w-22.5">
                         <p class="font-subheader text-y2k-pink text-xs uppercase tracking-widest mb-1">
                             {{ $profile->horoscope->horoscope_type?->name ?? 'Sign' }}
                         </p>
