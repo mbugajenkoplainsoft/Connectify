@@ -2,7 +2,7 @@
 
 @section('title', 'Connectify • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Discover your cosmic compatibility — Connectify brings horoscope synastry to life.">
+    <meta name="description" content="Discover people who truly match you — Connectify brings real connections to life through shared interests, personality, and optional astrology insights.">
 @endpush
 
 @section('body-classes', 'relative')
@@ -14,7 +14,7 @@
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
         <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">CONNECTIFY</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Let the stars show you the way</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">Where real connections begin</p>
     </div>
 
     {{-- Feature cards --}}
@@ -27,8 +27,8 @@
                 <div>
                     <p class="font-subheader text-y2k text-xl mb-1">Your Matches</p>
                     <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
-                        See all profiles ranked by synastry compatibility with your birth chart.
-                        Filter by sun sign to find your best cosmic matches at a glance.
+                        See all profiles ranked by compatibility — by shared interests, personality, and astrology.
+                        Find the people who truly resonate with you.
                     </p>
                     <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
                         View Rankings →

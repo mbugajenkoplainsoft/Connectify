@@ -34,7 +34,7 @@
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
         <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">YOUR MATCHES</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Ranked by synastry compatibility</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">People who resonate with you</p>
     </div>
 
     {{-- ── Two-column layout ────────────────────────────────────────── --}}
@@ -47,7 +47,7 @@
             @if(!($myHasChart ?? false))
             <div class="card-y2k animate-fade-in text-center">
                 <p class="font-subheader text-y2k-violet text-base mb-2">Your birth chart is not saved yet.</p>
-                <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with {{ ($myHasMbti ?? false) ? 'MBTI and interests' : 'interests' }}. Horoscope filters stay off until you save a full chart.</p>
+                <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with {{ ($myHasMbti ?? false) ? 'MBTI and interests' : 'interests' }}. Astrology filters unlock once you save a birth chart.</p>
                 <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
             </div>
             @endif
@@ -94,7 +94,7 @@
                                 <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
                             </div>
                             <p class="mt-2 font-sans text-y2k-violet/55 text-xs">
-                                Es werden nur Profile mit mindestens <span x-text="minMatch"></span> % angezeigt.
+                                Only profiles with at least <span x-text="minMatch"></span>% compatibility are shown.
                             </p>
                         </div>
                         <p class="font-sans text-y2k-violet/60 text-xs uppercase tracking-wider mb-4">

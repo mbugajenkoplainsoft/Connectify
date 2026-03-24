@@ -34,7 +34,7 @@
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
         <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">WAITING AREA</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Incoming and sent match requests</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">People reaching out to connect with you</p>
     </div>
 
     {{-- ── Flash messages ──────────────────────────────────────────── --}}

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title','Connectify • Find Your Perfect Match')
+@section('title','Connectify • Meet Your People')
 @push('head')
-    <meta name="description" content="Welcome to Connectify! Match and connect with people based on horoscope, MBTI, shared interests, and more. Create a profile and start meeting like-minded people today.">
+    <meta name="description" content="Welcome to Connectify! Meet and connect with people who share your personality, interests, and values. Find real connections that go beyond the surface.">
     <style>
         /* Positions for decorative floating stars */
         #deco-1  { top: 7%;  left: 6%;  font-size: 2rem;  }
@@ -35,7 +35,7 @@
     <h1 id="landing-title" class="text-6xl font-header text-y2k mb-4" style="position:relative;z-index:2">Connectify</h1>
     <p id="landing-subtitle" class="font-subheader text-y2k-pink text-xl" style="position:relative;z-index:2">Find Your People</p>
     <p id="landing-tagline" class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto" style="position:relative;z-index:2">
-        Match with others based on horoscope, MBTI, shared interests, and more
+        Connect with people who truly get you — by personality, interests, and values
     </p>
 
     <!-- Options + Panels -->
@@ -103,7 +103,7 @@
         <!-- Register Panel -->
         <div x-show="panel === 'register'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
             <h2 class="text-xl font-header text-y2k mb-1 text-center">✨ Create Your Account</h2>
-            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Set up your profile and start finding your matches</p>
+            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Build your profile and start making real connections</p>
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
                 <div>
@@ -163,24 +163,24 @@
             <h2 class="text-xl font-header text-y2k mb-4 text-center">💫 About Connectify</h2>
             <div class="space-y-4">
                 <div class="flex items-start gap-3">
-                    <span class="text-2xl">💫</span>
+                    <span class="text-2xl">✨</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Birth Chart</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">View your birth chart and astrological profile</p>
+                        <h3 class="font-subheader text-y2k mb-1">Express Yourself</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">Set your interests, personality type, and vibe — let people see the real you</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="text-2xl">💫</span>
+                    <span class="text-2xl">💌</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Profile</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">Set your interests, MBTI, and match preferences</p>
+                        <h3 class="font-subheader text-y2k mb-1">Find Your People</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">Browse people who match your personality, values, and interests — plus optional astrology insights</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
-                    <span class="text-2xl">🔮</span>
+                    <span class="text-2xl">💬</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Connect</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">Browse and match with like-minded people</p>
+                        <h3 class="font-subheader text-y2k mb-1">Start Connecting</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">Send a match request and start a real conversation with the people you click with</p>
                     </div>
                 </div>
             </div>

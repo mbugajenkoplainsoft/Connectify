@@ -18,7 +18,7 @@
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
         <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">PROFILE</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Potential match</p>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">Someone who might be your person</p>
     </div>
 
     {{-- ── Main profile card ──────────────────────────────────────── --}}
@@ -188,8 +188,8 @@
     <div class="mt-6 animate-fade-in" style="animation-delay: 200ms">
         @if ($myHasChart && $profile->horoscope?->is_full_chart)
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k text-base mb-1">Curious about the cosmic connection?</p>
-            <p class="font-sans text-y2k-violet/65 text-sm mb-5">Calculate a full synastry chart to see how your planetary placements align.</p>
+            <p class="font-subheader text-y2k text-base mb-1">Explore your astrological connection</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">Run a full synastry chart to see how your planetary placements align with theirs.</p>
             <form method="POST" action="{{ route('connectify.horoscope-matching.calculate') }}">
                 @csrf
                 <input type="hidden" name="profile_b_id" value="{{ $profile->id }}">

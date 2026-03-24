@@ -2,7 +2,7 @@
 
 @section('title', 'Log In • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Log in to Connectify and continue matching with people who share your interests, personality type, and values.">
+    <meta name="description" content="Log in to Connectify and keep connecting with people who share your interests, personality, and values.">
 @endpush
 
 @section('content')

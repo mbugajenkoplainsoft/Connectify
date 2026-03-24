@@ -2,13 +2,13 @@
 
 @section('title', 'Register • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Create your Connectify account and start matching with people based on horoscope, MBTI, shared interests, and more.">
+    <meta name="description" content="Create your Connectify account and start connecting with people based on personality, interests, and values.">
 @endpush
 
 @section('content')
     <div class="mb-8 text-center animate-fade-in">
         <h1 class="text-3xl font-header text-y2k mb-2">✨ Create Your Account</h1>
-        <p class="font-sans text-y2k-violet/80 text-sm">Set up your profile and start finding your matches</p>
+        <p class="font-sans text-y2k-violet/80 text-sm">Build your profile and start making real connections</p>
     </div>
 
     <div class="card-y2k w-full max-w-md animate-fade-in" style="animation-delay: 100ms">

@@ -19,7 +19,7 @@
 
     {{-- Header --}}
     <h1 class="text-5xl font-header text-y2k mb-1 text-center">Connectify</h1>
-    <p class="font-subheader text-y2k-pink text-center text-lg mb-6">Let's set up your vibe ✨</p>
+    <p class="font-subheader text-y2k-pink text-center text-lg mb-6">Let's build your connection profile ✨</p>
 
     <div
         x-data="{

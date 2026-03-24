@@ -2,7 +2,7 @@
 
 @section('title','Enter Your Birth Details • '.config('app.name'))
 @push('head')
-    <meta name="description" content="Enter your birth details to generate your personal birth chart and unlock astrological matching filters.">
+    <meta name="description" content="Enter your birth details to generate your personal birth chart and deepen your compatibility insights on Connectify.">
 @endpush
 
 @section('body-classes','relative')
