@@ -11,7 +11,7 @@
 
     /* Message bubbles */
     .bubble-me    { background: linear-gradient(135deg, #4421F5, #9333ea, #D625FA); color: #fff; border-radius: 18px 18px 4px 18px; }
-    .bubble-them  { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12); color: #c4b5fd; border-radius: 18px 18px 18px 4px; }
+    .bubble-them  { background: rgba(155,66,245,0.12); border: 1px solid rgba(155,66,245,0.25); color: #d4bbff; border-radius: 18px 18px 18px 4px; }
 
     /* Markdown rendered output */
     .md-content strong { font-weight: 700; }
@@ -27,16 +27,63 @@
     .md-content blockquote { border-left: 3px solid rgba(255,255,255,0.3); padding-left: 8px; margin: 4px 0; opacity: 0.7; }
 
     /* Giphy picker */
-    #giphy-panel { max-height: 280px; overflow-y: auto; }
+    #giphy-panel { max-height: 280px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #9B42F5 rgba(155,66,245,0.15); }
+    #giphy-panel::-webkit-scrollbar { width: 6px; }
+    #giphy-panel::-webkit-scrollbar-track { background: rgba(155,66,245,0.1); border-radius: 9999px; }
+    #giphy-panel::-webkit-scrollbar-thumb { background: #9B42F5; border-radius: 9999px; }
+    #giphy-panel::-webkit-scrollbar-thumb:hover { background: #D625FA; }
     .giphy-thumb { cursor: pointer; border-radius: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .giphy-thumb:hover { transform: scale(1.04); box-shadow: 0 0 12px rgba(214,37,250,0.6); }
 
     /* Message scroll area */
-    #messages-area { scroll-behavior: smooth; }
+    #messages-area { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #9B42F5 rgba(155,66,245,0.1); }
+    #messages-area::-webkit-scrollbar { width: 6px; }
+    #messages-area::-webkit-scrollbar-track { background: rgba(155,66,245,0.08); border-radius: 9999px; }
+    #messages-area::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #9B42F5, #D625FA); border-radius: 9999px; }
+    #messages-area::-webkit-scrollbar-thumb:hover { background: #D625FA; }
 
-    /* Markdown toolbar */
-    .md-btn { padding: 2px 6px; border-radius: 4px; font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #c4b5fd; cursor: pointer; transition: background 0.15s; }
-    .md-btn:hover { background: rgba(255,255,255,0.12); }
+    /* Formatting toolbar */
+    #format-toolbar { background: transparent; }
+    .fmt-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 34px; height: 32px; padding: 0 10px;
+        border-radius: var(--radius-y2k-xl, 9999px);
+        font-size: 14px; line-height: 1; font-family: var(--font-subheader);
+        color: #fff;
+        background: linear-gradient(135deg, #4421F5 0%, #9B42F5 50%, #D625FA 100%);
+        background-size: 200% 200%;
+        border: none;
+        box-shadow: 0 4px 14px rgba(68,33,245,0.25), 0 0 20px rgba(214,37,250,0.1);
+        cursor: pointer;
+        transition: all 0.3s ease; user-select: none;
+    }
+    .fmt-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(68,33,245,0.4), 0 0 30px rgba(214,37,250,0.25);
+        animation: gradientShift 6s ease infinite;
+    }
+    .fmt-btn:active { transform: translateY(-1px); }
+    .fmt-sep { width: 1px; height: 20px; background: rgba(155,66,245,0.35); flex-shrink: 0; margin: 0 2px; }
+    .fmt-gif {
+        font-size: 11px !important; font-weight: 800 !important; letter-spacing: 0.07em; padding: 0 14px !important;
+    }
+    .fmt-gif.gif-open {
+        box-shadow: 0 0 18px rgba(214,37,250,0.6), 0 4px 14px rgba(68,33,245,0.4) !important;
+    }
+
+    /* GIF Panel — smooth slide-down via CSS grid trick */
+    #giphy-panel-wrap {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+                    margin-bottom   0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        margin-bottom: 0;
+    }
+    #giphy-panel-wrap.gif-open {
+        grid-template-rows: 1fr;
+        margin-bottom: 10px;
+    }
+    #giphy-panel-inner { overflow: hidden; min-height: 0; }
 
     /* GIF preview in form */
     #gif-preview-wrap { background: rgba(0,0,0,0.3); border-radius: 10px; overflow: hidden; display: inline-block; }
@@ -99,7 +146,7 @@
     </div>
 
     {{-- ── Messages ──────────────────────────────────────────────── --}}
-    <div class="card-y2k flex-1 overflow-hidden flex flex-col animate-fade-in" style="min-height: 400px; max-height: 60vh">
+    <div class="card-y2k flex-1 overflow-hidden flex flex-col animate-fade-in" style="min-height: 400px; max-height: 60vh; transform: none !important; transition: box-shadow 0.3s ease !important;">
         <div id="messages-area" class="flex-1 overflow-y-auto p-4 space-y-3">
 
             @if($messages->isEmpty())
@@ -177,41 +224,48 @@
             @csrf
             <input type="hidden" name="gif_url" id="gif_url_input">
 
-            {{-- Markdown toolbar --}}
-            <div class="flex gap-1 mb-1.5 flex-wrap">
-                <button type="button" class="md-btn font-bold" onclick="wrapSelection('**', '**')" title="Bold">B</button>
-                <button type="button" class="md-btn italic" onclick="wrapSelection('*', '*')" title="Italic">I</button>
-                <button type="button" class="md-btn line-through" onclick="wrapSelection('~~', '~~')" title="Strikethrough">S</button>
-                <button type="button" class="md-btn" onclick="wrapSelection('`', '`')" title="Code">⌨</button>
-                <button type="button" class="md-btn" onclick="wrapSelection('> ', '')" title="Quote">❝</button>
-                <div class="flex-1"></div>
-                <button type="button" id="giphy-toggle-btn"
-                        class="md-btn px-2"
-                        onclick="toggleGiphyPanel()"
-                        title="Add GIF">
-                    🎞 GIF
+            {{-- Formatting toolbar --}}
+            <div id="format-toolbar" class="flex items-center gap-1 mb-2">
+                <button type="button" class="fmt-btn" data-before="**" data-after="**" data-placeholder="bold" title="Bold · Ctrl+B">
+                    <strong style="font-weight:900;font-family:Georgia,serif;font-size:15px">B</strong>
                 </button>
+                <button type="button" class="fmt-btn" data-before="*" data-after="*" data-placeholder="italic" title="Italic · Ctrl+I">
+                    <em style="font-style:italic;font-family:Georgia,serif;font-size:15px">I</em>
+                </button>
+                <button type="button" class="fmt-btn" data-before="~~" data-after="~~" data-placeholder="text" title="Strikethrough">
+                    <span style="text-decoration:line-through;font-size:14px">S</span>
+                </button>
+                <button type="button" class="fmt-btn" data-before="`" data-after="`" data-placeholder="code" title="Inline code · Ctrl+E">
+                    <span style="font-family:monospace;font-size:12px;letter-spacing:-0.02em">&lt;/&gt;</span>
+                </button>
+                <button type="button" class="fmt-btn" data-before="> " data-after="" data-placeholder="" title="Blockquote">
+                    <span style="font-size:16px;line-height:1">❝</span>
+                </button>
+                <div class="fmt-sep"></div>
+                <button type="button" id="giphy-toggle-btn" class="fmt-btn fmt-gif" onclick="toggleGiphyPanel()" title="Add GIF">GIF</button>
             </div>
 
-            {{-- Giphy search panel --}}
-            <div id="giphy-panel-wrap" class="hidden mb-2">
-                <div class="p-3 bg-white/5 border border-y2k-violet/20 rounded-y2k">
-                    <div class="flex gap-2 mb-2">
-                        <input type="text" id="giphy-search-input"
-                               placeholder="Search GIFs…"
-                               class="flex-1 bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-1.5 focus:outline-none focus:border-y2k-pink/60 transition"
-                               onkeydown="if(event.key==='Enter'){event.preventDefault();searchGiphy();}">
-                        <button type="button" onclick="searchGiphy()"
-                                class="px-3 py-1.5 font-subheader text-xs btn-gradient rounded-y2k">
-                            Search
-                        </button>
+            {{-- Giphy search panel (animates open via CSS grid) --}}
+            <div id="giphy-panel-wrap">
+                <div id="giphy-panel-inner">
+                    <div class="pt-0.5 pb-1">
+                        <div class="p-3 rounded-xl border border-y2k-violet/30" style="background: linear-gradient(135deg, rgba(68,33,245,0.1), rgba(155,66,245,0.07))">
+                            <div class="flex gap-2 mb-2.5">
+                                <input type="text" id="giphy-search-input"
+                                       placeholder="Search GIFs… or browse trending ✨"
+                                       class="flex-1 bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-1.5 focus:outline-none focus:border-y2k-pink/60 transition"
+                                       onkeydown="if(event.key==='Enter'){event.preventDefault();searchGiphy();}">
+                                <button type="button" onclick="searchGiphy()"
+                                        class="px-4 py-1.5 font-subheader text-xs btn-gradient rounded-y2k shrink-0">
+                                    Search
+                                </button>
+                            </div>
+                            <div id="giphy-panel" class="grid grid-cols-3 gap-1.5">
+                                <p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">Loading trending GIFs…</p>
+                            </div>
+                            <p class="text-[10px] font-sans text-y2k-violet/30 text-right mt-1.5">Powered by GIPHY</p>
+                        </div>
                     </div>
-                    <div id="giphy-panel" class="grid grid-cols-3 gap-1.5">
-                        <p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">
-                            Search for a GIF above ✨
-                        </p>
-                    </div>
-                    <p class="text-[10px] font-sans text-y2k-violet/30 text-right mt-1">Powered by GIPHY</p>
                 </div>
             </div>
 
@@ -221,7 +275,7 @@
                     id="message-body"
                     name="body"
                     rows="2"
-                    placeholder="Type a message… Markdown supported (**bold**, *italic*, ~~strike~~, \`code\`)"
+                    placeholder="Type a message… select text and use the toolbar to format"
                     class="flex-1 bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-4 py-2.5 focus:outline-none focus:border-y2k-pink/60 transition resize-none"
                     onkeydown="handleEnter(event)"
                 >{{ old('body') }}</textarea>
@@ -281,24 +335,89 @@
         if (area) area.scrollTop = area.scrollHeight;
     }
 
-    // Send on Ctrl+Enter or Cmd+Enter
+    // Send on Ctrl+Enter or Cmd+Enter; formatting shortcuts
     function handleEnter(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
             document.getElementById('chat-form').submit();
+            return;
+        }
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
+            if (e.key === 'b' || e.key === 'B') { e.preventDefault(); wrapSelection('**', '**', 'bold'); return; }
+            if (e.key === 'i' || e.key === 'I') { e.preventDefault(); wrapSelection('*',  '*',  'italic'); return; }
+            if (e.key === 'e' || e.key === 'E') { e.preventDefault(); wrapSelection('`',  '`',  'code'); return; }
         }
     }
 
     // ────────────── MARKDOWN TOOLBAR ────────────────────────────
-    function wrapSelection(before, after) {
+    function wrapSelection(before, after, placeholder) {
         const ta    = document.getElementById('message-body');
         const start = ta.selectionStart;
         const end   = ta.selectionEnd;
-        const sel   = ta.value.substring(start, end) || 'text';
-        ta.value    = ta.value.substring(0, start) + before + sel + after + ta.value.substring(end);
+        let sel, selStart, selEnd;
+
+        if (start !== end) {
+            // Wrap the existing selection
+            sel = ta.value.substring(start, end);
+            ta.value = ta.value.substring(0, start) + before + sel + after + ta.value.substring(end);
+            selStart = start + before.length;
+            selEnd   = selStart + sel.length;
+        } else {
+            // No selection — try to grab the current word under cursor
+            const text = ta.value;
+            let wStart = start, wEnd = start;
+            while (wStart > 0 && /\S/.test(text[wStart - 1])) wStart--;
+            while (wEnd < text.length && /\S/.test(text[wEnd])) wEnd++;
+
+            if (wStart !== wEnd && !before.startsWith('> ')) {
+                // Wrap the word the cursor is in
+                sel = text.substring(wStart, wEnd);
+                ta.value = text.substring(0, wStart) + before + sel + after + text.substring(wEnd);
+                selStart = wStart + before.length;
+                selEnd   = selStart + sel.length;
+            } else {
+                // Insert placeholder and select it so user can type right away
+                const ph = placeholder || 'text';
+                const ins = before + ph + after;
+                ta.value = text.substring(0, start) + ins + text.substring(end);
+                selStart = start + before.length;
+                selEnd   = selStart + (ph ? ph.length : 0);
+            }
+        }
+
         ta.focus();
-        ta.selectionStart = start + before.length;
-        ta.selectionEnd   = start + before.length + sel.length;
+        ta.selectionStart = selStart;
+        ta.selectionEnd   = selEnd;
+        updateToolbarState();
+    }
+
+    function updateToolbarState() {
+        const ta  = document.getElementById('message-body');
+        const bar = document.getElementById('format-toolbar');
+        const hint = document.getElementById('fmt-hint');
+        if (!ta || !bar) return;
+        const hasSel = ta.selectionStart !== ta.selectionEnd;
+        bar.classList.toggle('has-selection', hasSel);
+        if (hint) hint.classList.toggle('hidden', !hasSel);
+    }
+
+    // Wire up toolbar buttons
+    document.querySelectorAll('.fmt-btn[data-before]').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            wrapSelection(
+                btn.dataset.before,
+                btn.dataset.after || '',
+                btn.dataset.placeholder || ''
+            );
+        });
+    });
+
+    // Track selection changes on the textarea
+    const _ta = document.getElementById('message-body');
+    if (_ta) {
+        ['mouseup', 'keyup', 'selectionchange'].forEach(evt =>
+            _ta.addEventListener(evt, updateToolbarState)
+        );
     }
 
     // ────────────── GIPHY INTEGRATION ───────────────────────────
@@ -306,45 +425,67 @@
     const GIPHY_API    = 'https://api.giphy.com/v1/gifs/search';
     let selectedGifUrl = null;
 
+    let gifPanelOpen       = false;
+    let gifTrendingLoaded  = false;
+
     function toggleGiphyPanel() {
+        gifPanelOpen = !gifPanelOpen;
         const wrap = document.getElementById('giphy-panel-wrap');
-        wrap.classList.toggle('hidden');
-        if (!wrap.classList.contains('hidden')) {
-            document.getElementById('giphy-search-input').focus();
+        const btn  = document.getElementById('giphy-toggle-btn');
+        wrap.classList.toggle('gif-open', gifPanelOpen);
+        btn.classList.toggle('gif-open', gifPanelOpen);
+        if (gifPanelOpen) {
+            setTimeout(() => document.getElementById('giphy-search-input')?.focus(), 260);
+            if (!gifTrendingLoaded) { gifTrendingLoaded = true; loadTrendingGifs(); }
         }
+    }
+
+    async function loadTrendingGifs() {
+        try {
+            const url  = `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(GIPHY_KEY)}&limit=12&rating=g`;
+            const res  = await fetch(url);
+            if (!res.ok) throw new Error();
+            const json = await res.json();
+            renderGifs(json.data);
+        } catch {
+            document.getElementById('giphy-panel').innerHTML =
+                '<p class="col-span-3 font-sans text-y2k-violet/35 text-xs text-center py-4">Type to search ✨</p>';
+        }
+    }
+
+    function renderGifs(data) {
+        const panel = document.getElementById('giphy-panel');
+        if (!data || data.length === 0) {
+            panel.innerHTML = '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">No GIFs found.</p>';
+            return;
+        }
+        panel.innerHTML = '';
+        data.forEach(gif => {
+            const thumb = gif.images.fixed_height_small?.url || gif.images.preview_gif?.url;
+            const full  = gif.images.fixed_height?.url      || gif.images.original?.url;
+            const img   = document.createElement('img');
+            img.src     = thumb;
+            img.alt     = gif.title || 'GIF';
+            img.className = 'giphy-thumb w-full h-20 object-cover';
+            img.onclick   = () => selectGif(full);
+            panel.appendChild(img);
+        });
     }
 
     async function searchGiphy() {
         const q = document.getElementById('giphy-search-input').value.trim();
         if (!q) return;
-
-        const panel = document.getElementById('giphy-panel');
-        panel.innerHTML = '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">Searching…</p>';
-
+        document.getElementById('giphy-panel').innerHTML =
+            '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">Searching…</p>';
         try {
-            const url = `${GIPHY_API}?api_key=${encodeURIComponent(GIPHY_KEY)}&q=${encodeURIComponent(q)}&limit=12&rating=g`;
+            const url  = `${GIPHY_API}?api_key=${encodeURIComponent(GIPHY_KEY)}&q=${encodeURIComponent(q)}&limit=12&rating=g`;
             const res  = await fetch(url);
             if (!res.ok) throw new Error('Giphy request failed');
             const json = await res.json();
-
-            if (!json.data || json.data.length === 0) {
-                panel.innerHTML = '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">No GIFs found.</p>';
-                return;
-            }
-
-            panel.innerHTML = '';
-            json.data.forEach(gif => {
-                const thumb   = gif.images.fixed_height_small?.url || gif.images.preview_gif?.url;
-                const full    = gif.images.fixed_height?.url || gif.images.original?.url;
-                const img     = document.createElement('img');
-                img.src       = thumb;
-                img.alt       = gif.title || 'GIF';
-                img.className = 'giphy-thumb w-full h-20 object-cover';
-                img.onclick   = () => selectGif(full);
-                panel.appendChild(img);
-            });
+            renderGifs(json.data);
         } catch (err) {
-            panel.innerHTML = '<p class="col-span-3 font-sans text-red-400/60 text-xs text-center py-4">Failed to load GIFs. Please try again.</p>';
+            document.getElementById('giphy-panel').innerHTML =
+                '<p class="col-span-3 font-sans text-red-400/60 text-xs text-center py-4">Failed to load GIFs. Please try again.</p>';
             console.error(err);
         }
     }
@@ -354,7 +495,10 @@
         document.getElementById('gif_url_input').value = url;
         document.getElementById('gif-preview-img').src = url;
         document.getElementById('gif-preview-container').classList.remove('hidden');
-        document.getElementById('giphy-panel-wrap').classList.add('hidden');
+        // Close panel with animation
+        gifPanelOpen = false;
+        document.getElementById('giphy-panel-wrap').classList.remove('gif-open');
+        document.getElementById('giphy-toggle-btn').classList.remove('gif-open');
     }
 
     function clearGif() {
