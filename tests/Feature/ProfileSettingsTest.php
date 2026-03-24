@@ -104,6 +104,21 @@ test('layout includes accessibility classes from settings', function () {
         ->assertSee('data-font-size="xl"', false);
 });
 
+test('hub page includes reduced motion class when enabled', function () {
+    $user = User::factory()->create();
+    createProfileForUser($user);
+    SettingsUser::factory()->create([
+        'user_id' => $user->id,
+        'reduce_motion' => true,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('hub'))
+        ->assertOk()
+        ->assertSee('id="hub-scene"', false)
+        ->assertSee('motion-reduce', false);
+});
+
 test('private profiles are hidden from matching and direct profile views', function () {
     $viewer = User::factory()->create();
     $target = User::factory()->create();

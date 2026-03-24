@@ -97,6 +97,40 @@
         z-index: 20;
         pointer-events: all;
     }
+
+    html.motion-reduce #hub-center,
+    html.motion-reduce .hub-node {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    html.motion-reduce #hub-ring {
+        opacity: 0.35;
+        transform: none !important;
+    }
+
+    html.motion-reduce .hub-node,
+    html.motion-reduce .hub-node:active {
+        cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #hub-center,
+        .hub-node {
+            opacity: 1;
+            transform: none !important;
+        }
+
+        #hub-ring {
+            opacity: 0.35;
+            transform: none !important;
+        }
+
+        .hub-node,
+        .hub-node:active {
+            cursor: pointer;
+        }
+    }
 </style>
 @endpush
 
@@ -118,7 +152,7 @@
 
     {{-- ── Menu nodes (positioned radially by JS) ── --}}
 
-    <a href="{{ route('hub.profile.index') }}" class="hub-node">
+    <a href="{{ route('hub.profile.index') }}" class="hub-node" data-hub-slot="profile">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">👤</div>
             <div class="font-subheader text-y2k-pink" style="font-size: 0.85rem;">Profile</div>
@@ -128,7 +162,7 @@
         </div>
     </a>
 
-    <a href="{{ route('connectify.index') }}" class="hub-node">
+    <a href="{{ route('connectify.index') }}" class="hub-node" data-hub-slot="connectify">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💫</div>
             <div class="font-subheader text-y2k" style="font-size: 0.85rem;">Connectify</div>
@@ -138,7 +172,7 @@
         </div>
     </a>
 
-    <a href="{{ route('hub.chat.index') }}" class="hub-node">
+    <a href="{{ route('hub.chat.index') }}" class="hub-node" data-hub-slot="chat">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💬</div>
             <div class="font-subheader text-y2k-violet" style="font-size: 0.85rem;">Chat</div>
@@ -149,7 +183,7 @@
     </a>
 
     @if(Auth::user()->isAdmin())
-    <a href="{{ route('hub.admin.index') }}" class="hub-node">
+    <a href="{{ route('hub.admin.index') }}" class="hub-node" data-hub-slot="admin">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">🛡️</div>
             <div class="font-subheader text-y2k-magenta" style="font-size: 0.85rem;">Admin</div>

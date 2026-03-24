@@ -1,4 +1,5 @@
 import { animate, stagger, spring } from 'animejs';
+import { hasEffectiveReducedMotion } from './reduced-motion';
 
 // ─── Canvas sparkle background ────────────────────────────────────────────────
 class LandingBackground {
@@ -127,15 +128,14 @@ function animatePanel(panel) {
 
 // ─── Main boot ────────────────────────────────────────────────────────────────
 // Vite loads this as type="module" (deferred) so the DOM is already parsed.
-const motionOK =
-  !document.documentElement.classList.contains('motion-reduce') &&
-  !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reducedMotion = hasEffectiveReducedMotion();
 
-// Canvas background always on
-new LandingBackground();
+if (!reducedMotion) {
+  new LandingBackground();
+}
 
 // If reduced-motion just ensure all elements are visible and exit early
-if (!motionOK) {
+if (reducedMotion) {
   document.querySelectorAll(
     '#landing-subtitle, #landing-tagline, #landing-footer, .landing-btn, .deco-star'
   ).forEach(el => (el.style.opacity = '1'));

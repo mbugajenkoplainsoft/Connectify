@@ -58,11 +58,10 @@
         transition: all 0.3s ease; user-select: none;
     }
     .fmt-btn:hover {
-        transform: translateY(-2px);
         box-shadow: 0 6px 20px rgba(68,33,245,0.4), 0 0 30px rgba(214,37,250,0.25);
         animation: gradientShift 6s ease infinite;
     }
-    .fmt-btn:active { transform: translateY(-1px); }
+    .fmt-btn:active { box-shadow: 0 4px 14px rgba(68,33,245,0.25), 0 0 20px rgba(214,37,250,0.1); }
     .fmt-sep { width: 1px; height: 20px; background: rgba(155,66,245,0.35); flex-shrink: 0; margin: 0 2px; }
     .fmt-gif {
         font-size: 11px !important; font-weight: 800 !important; letter-spacing: 0.07em; padding: 0 14px !important;

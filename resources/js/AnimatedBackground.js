@@ -1,9 +1,15 @@
 import anime from 'animejs';
+import { hasEffectiveReducedMotion } from './reduced-motion';
 
 class AnimatedBackground {
   constructor(canvasId = 'animated-bg') {
     this.canvas = document.getElementById(canvasId);
     if (!this.canvas) return;
+
+    if (hasEffectiveReducedMotion()) {
+      this.canvas.style.display = 'none';
+      return;
+    }
     
     this.ctx = this.canvas.getContext('2d');
     this.particles = [];
