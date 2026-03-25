@@ -158,6 +158,35 @@ body {
 	.letter       { animation: none !important; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+
+	#animated-bg {
+		display: none;
+	}
+
+	.btn-gradient,
+	.btn-gradient:hover,
+	.btn-gradient:active,
+	.fmt-btn,
+	.fmt-btn:hover,
+	.fmt-btn:active,
+	a[class*="hover:scale"],
+	a[class*="scale-"],
+	button[class*="hover:scale"],
+	button[class*="scale-"] {
+		transform: none !important;
+		scale: 1 !important;
+	}
+}
+
 /* 🔘 Gradient Button */
 .btn-gradient {
 	position: relative;
@@ -178,12 +207,11 @@ body {
 
 .btn-gradient:hover {
 	animation: gradientShift 6s ease infinite;
-	transform: translateY(-3px);
 	box-shadow: var(--shadow-y2k-glow-lg);
 }
 
 .btn-gradient:active {
-	transform: translateY(-1px);
+	box-shadow: var(--shadow-y2k-glow);
 }
 
 /* 🎴 Card Styles - GLASSMORPHISM */
@@ -384,4 +412,18 @@ html.motion-reduce *::after {
 
 html.motion-reduce #animated-bg {
 	display: none;
+}
+
+html.motion-reduce .btn-gradient,
+html.motion-reduce .btn-gradient:hover,
+html.motion-reduce .btn-gradient:active,
+html.motion-reduce .fmt-btn,
+html.motion-reduce .fmt-btn:hover,
+html.motion-reduce .fmt-btn:active,
+html.motion-reduce a[class*="hover:scale"],
+html.motion-reduce a[class*="scale-"],
+html.motion-reduce button[class*="hover:scale"],
+html.motion-reduce button[class*="scale-"] {
+	transform: none !important;
+	scale: 1 !important;
 }

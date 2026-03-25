@@ -1,4 +1,4 @@
-import { animate, createAnimatable, createDraggable, stagger, spring } from 'animejs';
+import { animate, createAnimatable, createDraggable, spring } from 'animejs';
 import hoverSoundSrc   from '../audio/selection_hover.wav';
 import clickSoundSrc   from '../audio/selection_click.wav';
 import startupSoundSrc from '../audio/hub_startup_sound.wav';
@@ -8,6 +8,7 @@ import connectSoundSrc from '../audio/connect.mp3';
 import profileSoundSrc from '../audio/profile.mp3';
 import logOutSoundSrc  from '../audio/log_out.wav';
 import byeByeSoundSrc  from '../audio/bye-bye.mp3';
+import { hasEffectiveReducedMotion } from './reduced-motion';
 
 // ── Sound helpers ─────────────────────────────
 const hoverAudio = new Audio(hoverSoundSrc);
@@ -162,30 +163,93 @@ class HubScene {
     this.activeIndex     = -1;
     this.ready           = false;
     this.mouse           = { x: -9999, y: -9999 };
-    this.center          = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    this.radius          = Math.min(window.innerWidth, window.innerHeight) * 0.31;
+    this.center          = { x: 0, y: 0 };
+    this.radiusX         = 0;
+    this.radiusY         = 0;
+    this.reducedMotion   = hasEffectiveReducedMotion();
 
-    this.fluid = new FluidBackground();
+    this.fluid = this.reducedMotion ? null : new FluidBackground();
     this.init();
   }
 
   // ── Setup ──────────────────────────────────
   init() {
     this.nodes = Array.from(document.querySelectorAll('.hub-node'));
+    this.updateSceneMetrics();
     this.positionNodes();
-    this.animateIn();
+    if (this.reducedMotion) {
+      this.showStaticState();
+    } else {
+      this.animateIn();
+    }
     this.bindEvents();
     window.addEventListener('resize', () => this.onResize());
   }
 
+  updateSceneMetrics() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const compact = width < 900;
+
+    this.center = {
+      x: width / 2,
+      y: height * (compact ? 0.42 : 0.46),
+    };
+    this.radiusX = Math.min(width * (compact ? 0.24 : 0.28), compact ? 180 : 320);
+    this.radiusY = Math.min(height * (compact ? 0.20 : 0.23), compact ? 150 : 240);
+  }
+
+  getLayoutPreset() {
+    const compact = window.innerWidth < 900;
+    const hasAdmin = this.nodes.some((node) => node.dataset.hubSlot === 'admin');
+
+    if (hasAdmin) {
+      return compact
+        ? {
+            admin:      { x: 0,     y: -1.0 },
+            profile:    { x: -0.92, y:  0.02 },
+            connectify: { x: 0.92,  y:  0.02 },
+            chat:       { x: 0,     y:  1.0 },
+          }
+        : {
+            admin:      { x: 0,     y: -1.0 },
+            profile:    { x: -1.04, y: -0.02 },
+            connectify: { x: 1.04,  y: -0.02 },
+            chat:       { x: 0,     y:  1.02 },
+          };
+    }
+
+    return compact
+      ? {
+          profile:    { x: -0.84, y: 0.1 },
+          connectify: { x: 0.84,  y: 0.1 },
+          chat:       { x: 0,     y: 1.02 },
+        }
+      : {
+          profile:    { x: -0.96, y: -0.28 },
+          connectify: { x: 0.96,  y: -0.28 },
+          chat:       { x: 0,     y: 0.98 },
+        };
+  }
+
   getPosition(index) {
+    const preset = this.getLayoutPreset();
+    const node = this.nodes[index];
+    const slot = node?.dataset.hubSlot;
+
+    if (slot && preset[slot]) {
+      return {
+        x: this.center.x + preset[slot].x * this.radiusX,
+        y: this.center.y + preset[slot].y * this.radiusY,
+        angle: Math.atan2(preset[slot].y, preset[slot].x || 0.001),
+      };
+    }
+
     const n     = this.nodes.length;
-    // Distribute evenly, rotated slightly so items never sit at pure
-    // top/bottom which can overlap the hub title or logout button.
     const angle = (index / n) * Math.PI * 2 - Math.PI / 2 + (Math.PI / n) * 0.5;
     return {
-      x: this.center.x + Math.cos(angle) * this.radius,
-      y: this.center.y + Math.sin(angle) * this.radius,
+      x: this.center.x + Math.cos(angle) * this.radiusX,
+      y: this.center.y + Math.sin(angle) * this.radiusY,
       angle,
     };
   }
@@ -201,11 +265,33 @@ class HubScene {
         position: 'fixed',
         left:     `${x}px`,
         top:      `${y}px`,
-        opacity:  '0',
+        opacity:  this.reducedMotion ? '1' : '0',
         zIndex:   '10',
       });
       node._homeX = x;
       node._homeY = y;
+    });
+  }
+
+  showStaticState() {
+    const hubCenter = document.getElementById('hub-center');
+    const hubRing = document.getElementById('hub-ring');
+
+    if (hubCenter) {
+      hubCenter.style.opacity = '1';
+      hubCenter.style.transform = 'none';
+    }
+
+    if (hubRing) {
+      hubRing.style.opacity = '0.35';
+      hubRing.style.transform = 'none';
+    }
+
+    this.nodes.forEach((node) => {
+      node.style.opacity = '1';
+      node.style.transform = 'none';
+      node.style.zIndex = '10';
+      node.classList.remove('hub-node--active');
     });
   }
 
@@ -349,18 +435,20 @@ class HubScene {
 
   // ── Event binding ──────────────────────────
   bindEvents() {
-    document.addEventListener('mousemove', (e) => {
-      this.mouse.x = e.clientX;
-      this.mouse.y = e.clientY;
-      if (this.ready) this.handleProximity();
-    });
+    if (!this.reducedMotion) {
+      document.addEventListener('mousemove', (e) => {
+        this.mouse.x = e.clientX;
+        this.mouse.y = e.clientY;
+        if (this.ready) this.handleProximity();
+      });
 
-    document.addEventListener('mouseleave', () => {
-      if (this.ready) this.setActive(-1);
-    });
+      document.addEventListener('mouseleave', () => {
+        if (this.ready) this.setActive(-1);
+      });
+    }
 
     // Click sound on node selection — delay navigation so the sound can echo
-    document.querySelectorAll('.hub-node').forEach(node => {
+    this.nodes.forEach(node => {
       node.addEventListener('click', (e) => {
         const href = node.getAttribute('href');
         if (!href || href === '#') return; // nothing to delay
@@ -402,6 +490,7 @@ class HubScene {
   }
 
   setActive(index) {
+    if (this.reducedMotion) return;
     if (index >= 0 && index !== this.activeIndex) playHover();
     this.activeIndex = index;
     if (!this.nodeAnimatables.length) return;
@@ -431,6 +520,10 @@ class HubScene {
     }
 
     // Drive the fluid background
+    if (!this.fluid) {
+      return;
+    }
+
     if (index >= 0) {
       const rect = this.nodes[index].getBoundingClientRect();
       this.fluid.attractTo(rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -440,8 +533,7 @@ class HubScene {
   }
 
   onResize() {
-    this.center = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    this.radius = Math.min(window.innerWidth, window.innerHeight) * 0.31;
+    this.updateSceneMetrics();
 
     const lines = document.querySelectorAll('.hub-line');
 
