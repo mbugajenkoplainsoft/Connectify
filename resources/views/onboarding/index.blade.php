@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Welcome to Connectify • Set Up Your Profile')
+@section('title', __('ui.onboarding.title') . ' • Set Up Your Profile')
 
 @php
     // If validation failed, resume on the step that has the first error
@@ -18,8 +18,8 @@
 <div class="w-full max-w-xl">
 
     {{-- Header --}}
-    <h1 class="text-5xl font-header text-y2k mb-1 text-center">Connectify</h1>
-    <p class="font-subheader text-y2k-pink text-center text-lg mb-6">Let's build your connection profile ✨</p>
+    <h1 class="text-5xl font-header text-y2k mb-1 text-center">{{ config('app.name') }}</h1>
+    <p class="font-subheader text-y2k-pink text-center text-lg mb-6">{{ __('ui.onboarding.subtitle') }}</p>
 
     <div
         x-data="{
@@ -86,21 +86,21 @@
                  x-cloak class="card-y2k space-y-4">
 
                 <div class="text-center mb-2">
-                    <h2 class="text-xl font-header text-y2k">🌟 Who Are You?</h2>
-                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">This is how you'll appear on Connectify</p>
+                    <h2 class="text-xl font-header text-y2k">{{ __('ui.onboarding.step1_title') }}</h2>
+                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">{{ __('ui.onboarding.step1_subtitle') }}</p>
                 </div>
 
                 {{-- Username --}}
                 <div>
                     <label for="username" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Username <span class="text-y2k-pink">*</span>
+                        {{ __('ui.profile.username') }} <span class="text-y2k-pink">*</span>
                     </label>
                     <input id="username" name="username" type="text"
                            value="{{ old('username') }}"
                            placeholder="stargazer42"
                            class="input-y2k @error('username') border-red-400 @enderror"
                            required maxlength="20" />
-                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">3–20 chars, letters / numbers / _ / -  · shown in your URL</p>
+                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">{{ __('ui.onboarding.username_hint') }}</p>
                     @error('username')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
@@ -109,14 +109,14 @@
                 {{-- Display Name --}}
                 <div>
                     <label for="display_name" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Display Name <span class="text-y2k-pink">*</span>
+                        {{ __('ui.profile.display_name') }} <span class="text-y2k-pink">*</span>
                     </label>
                     <input id="display_name" name="display_name" type="text"
                            value="{{ old('display_name') }}"
                            placeholder="Luna ✨"
                            class="input-y2k @error('display_name') border-red-400 @enderror"
                            required maxlength="25" />
-                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">Up to 25 chars · shown to other users</p>
+                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">{{ __('ui.onboarding.display_name_hint') }}</p>
                     @error('display_name')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
@@ -125,17 +125,17 @@
                 {{-- Gender --}}
                 <div>
                     <label for="gender" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Gender <span class="text-y2k-pink">*</span>
+                        {{ __('ui.profile.gender') }} <span class="text-y2k-pink">*</span>
                     </label>
                     <select id="gender" name="gender"
                             class="input-y2k @error('gender') border-red-400 @enderror"
                             required>
-                        <option value="" disabled {{ old('gender') === null ? 'selected' : '' }}>— Select —</option>
-                        <option value="1" {{ old('gender') == 1 ? 'selected' : '' }}>Woman</option>
-                        <option value="2" {{ old('gender') == 2 ? 'selected' : '' }}>Man</option>
-                        <option value="3" {{ old('gender') == 3 ? 'selected' : '' }}>Non-binary</option>
-                        <option value="4" {{ old('gender') == 4 ? 'selected' : '' }}>Other</option>
-                        <option value="0" {{ old('gender') == 0 ? 'selected' : '' }}>Prefer not to say</option>
+                        <option value="" disabled {{ old('gender') === null ? 'selected' : '' }}>{{ __('ui.common.select') }}</option>
+                        <option value="1" {{ old('gender') == 1 ? 'selected' : '' }}>{{ __('ui.profile.gender_woman') }}</option>
+                        <option value="2" {{ old('gender') == 2 ? 'selected' : '' }}>{{ __('ui.profile.gender_man') }}</option>
+                        <option value="3" {{ old('gender') == 3 ? 'selected' : '' }}>{{ __('ui.profile.gender_nonbinary') }}</option>
+                        <option value="4" {{ old('gender') == 4 ? 'selected' : '' }}>{{ __('ui.profile.gender_other') }}</option>
+                        <option value="0" {{ old('gender') == 0 ? 'selected' : '' }}>{{ __('ui.profile.gender_no_say') }}</option>
                     </select>
                     @error('gender')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
@@ -145,11 +145,11 @@
                 {{-- Pronouns --}}
                 <div>
                     <label for="pronouns" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Pronouns
+                        {{ __('ui.profile.pronouns') }}
                     </label>
                     <input id="pronouns" name="pronouns" type="text"
                            value="{{ old('pronouns') }}"
-                           placeholder="she/her, they/them…"
+                           placeholder="{{ __('ui.profile.pronouns_ph') }}"
                            class="input-y2k @error('pronouns') border-red-400 @enderror"
                            maxlength="100" />
                     @error('pronouns')
@@ -160,13 +160,13 @@
                 {{-- Birthdate --}}
                 <div>
                     <label for="birthdate" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Date of Birth <span class="text-y2k-pink">*</span>
+                        {{ __('ui.profile.date_of_birth') }} <span class="text-y2k-pink">*</span>
                     </label>
                     <input id="birthdate" name="birthdate" type="date"
                            value="{{ old('birthdate') }}"
                            class="input-y2k @error('birthdate') border-red-400 @enderror"
                            required />
-                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">Used to show your age · must be at least 18</p>
+                    <p class="mt-1 text-xs font-sans text-y2k-violet/60">{{ __('ui.onboarding.birthdate_hint') }}</p>
                     @error('birthdate')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
@@ -175,7 +175,7 @@
                 {{-- Location --}}
                 <div>
                     <label for="location" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">
-                        Location
+                        {{ __('ui.profile.location') }}
                     </label>
                     <input id="location" name="location" type="text"
                            value="{{ old('location') }}"
@@ -190,7 +190,7 @@
                 <div class="pt-2 flex justify-end">
                     <button type="button" @click="next()"
                             class="btn-gradient py-2! px-6! rounded-y2k-xl font-subheader text-sm!">
-                        Next →
+                        {{ __('ui.onboarding.next') }}
                     </button>
                 </div>
             </div>
@@ -203,20 +203,20 @@
                  x-cloak class="card-y2k space-y-5">
 
                 <div class="text-center mb-2">
-                    <h2 class="text-xl font-header text-y2k">🔮 What Are You Here For?</h2>
-                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">Visible on your profile</p>
+                    <h2 class="text-xl font-header text-y2k">{{ __('ui.onboarding.step2_title') }}</h2>
+                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">{{ __('ui.onboarding.step2_subtitle') }}</p>
                 </div>
 
                 {{-- Connectify Intention --}}
                 <div>
                     <p class="text-sm font-subheader text-y2k-violet-dark mb-3 font-semibold">
-                        I'm looking for… <span class="text-y2k-pink">*</span>
+                        {{ __('ui.onboarding.looking_for') }} <span class="text-y2k-pink">*</span>
                     </p>
                     <div class="grid grid-cols-3 gap-2">
                         @foreach([
-                            ['value' => 'relationship', 'label' => '💞 Relationship', 'sub' => 'Romantic connections'],
-                            ['value' => 'friendship',   'label' => '🌸 Friendship',   'sub' => 'Platonic connections'],
-                            ['value' => 'both',         'label' => '✨ Both',          'sub' => 'Open to everything'],
+                            ['value' => 'relationship', 'label' => __('ui.onboarding.intention_relationship'), 'sub' => __('ui.onboarding.intention_relationship_sub')],
+                            ['value' => 'friendship',   'label' => __('ui.onboarding.intention_friendship'),   'sub' => __('ui.onboarding.intention_friendship_sub')],
+                            ['value' => 'both',         'label' => __('ui.onboarding.intention_both'),         'sub' => __('ui.onboarding.intention_both_sub')],
                         ] as $opt)
                         <label class="cursor-pointer">
                             <input type="radio" name="connectify_intention" value="{{ $opt['value'] }}"
@@ -241,13 +241,13 @@
                 <div x-show="intention === 'relationship' || intention === 'both'"
                      x-transition x-cloak class="space-y-4 border-t border-y2k-violet/20 pt-4">
 
-                    <p class="text-sm font-subheader text-y2k-violet-dark font-semibold">Relationship style</p>
+                    <p class="text-sm font-subheader text-y2k-violet-dark font-semibold">{{ __('ui.onboarding.rel_style_label') }}</p>
 
                     {{-- Monogamy toggle --}}
                     <div>
-                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">My style is…</p>
+                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">{{ __('ui.onboarding.my_style') }}</p>
                         <div class="flex gap-3">
-                            @foreach([['val' => '1', 'label' => '💍 Monogamous'], ['val' => '0', 'label' => '🌈 Non-monogamous']] as $m)
+                            @foreach([['val' => '1', 'label' => __('ui.onboarding.monogamous')], ['val' => '0', 'label' => __('ui.onboarding.non_monogamous')]] as $m)
                             <label class="flex-1 cursor-pointer">
                                 <input type="radio" name="is_monogamous" value="{{ $m['val'] }}"
                                        x-model="isMonogamous"
@@ -268,13 +268,13 @@
 
                     {{-- Relationship style checkboxes --}}
                     <div>
-                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">What I'm seeking <span class="text-y2k-pink">*</span></p>
+                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">{{ __('ui.onboarding.what_seeking') }} <span class="text-y2k-pink">*</span></p>
                         <div class="grid grid-cols-2 gap-2">
                             @foreach([
-                                ['value' => 'long_term',       'label' => '🌸 Long-term'],
-                                ['value' => 'short_term',      'label' => '⚡ Short-term'],
-                                ['value' => 'based_on_vibes',  'label' => '🌊 Based on vibes'],
-                                ['value' => 'open_to_anything','label' => '✨ Open to anything'],
+                                ['value' => 'long_term',       'label' => __('ui.onboarding.long_term')],
+                                ['value' => 'short_term',      'label' => __('ui.onboarding.short_term')],
+                                ['value' => 'based_on_vibes',  'label' => __('ui.onboarding.based_on_vibes')],
+                                ['value' => 'open_to_anything','label' => __('ui.onboarding.open_to_anything')],
                             ] as $rs)
                             <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
                                           has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
@@ -297,14 +297,14 @@
                      x-transition x-cloak class="space-y-3 border-t border-y2k-violet/20 pt-4">
 
                     <div>
-                        <p class="text-sm font-subheader text-y2k-violet-dark font-semibold mb-1">Friendship style</p>
-                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">What I'm looking for <span class="text-y2k-pink">*</span></p>
+                        <p class="text-sm font-subheader text-y2k-violet-dark font-semibold mb-1">{{ __('ui.onboarding.friendship_style') }}</p>
+                        <p class="text-xs font-sans text-y2k-violet/70 mb-2">{{ __('ui.onboarding.looking_for') }} <span class="text-y2k-pink">*</span></p>
                         <div class="grid grid-cols-2 gap-2">
                             @foreach([
-                                ['value' => 'long_friendship',   'label' => '🌱 Long fruitful friendship'],
-                                ['value' => 'activity_partners', 'label' => '🎮 Activity partners'],
-                                ['value' => 'language_exchange', 'label' => '🗣️ Language exchange'],
-                                ['value' => 'online_friends',    'label' => '💻 Online friends'],
+                                ['value' => 'long_friendship',   'label' => __('ui.onboarding.long_friendship')],
+                                ['value' => 'activity_partners', 'label' => __('ui.onboarding.activity_partners')],
+                                ['value' => 'language_exchange', 'label' => __('ui.onboarding.language_exchange')],
+                                ['value' => 'online_friends',    'label' => __('ui.onboarding.online_friends')],
                             ] as $fs)
                             <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
                                           has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
@@ -325,11 +325,11 @@
                 <div class="pt-2 flex justify-between">
                     <button type="button" @click="back()"
                             class="text-sm font-subheader text-y2k-violet/70 hover:text-y2k transition px-2">
-                        ← Back
+                        {{ __('ui.onboarding.back') }}
                     </button>
                     <button type="button" @click="next()"
                             class="btn-gradient py-2! px-6! rounded-y2k-xl font-subheader text-sm!">
-                        Next →
+                        {{ __('ui.onboarding.next') }}
                     </button>
                 </div>
             </div>
@@ -342,21 +342,21 @@
                  x-cloak class="card-y2k space-y-5">
 
                 <div class="text-center mb-2">
-                    <h2 class="text-xl font-header text-y2k">💫 Your Preferences</h2>
-                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">Help us find your best matches</p>
+                    <h2 class="text-xl font-header text-y2k">{{ __('ui.onboarding.step3_title') }}</h2>
+                    <p class="text-sm font-sans text-y2k-violet/70 mt-1">{{ __('ui.onboarding.step3_subtitle') }}</p>
                 </div>
 
                 {{-- Preferred genders --}}
                 <div>
                     <p class="text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
-                        I'm interested in connecting with… <span class="text-y2k-pink">*</span>
+                        {{ __('ui.onboarding.connect_with') }} <span class="text-y2k-pink">*</span>
                     </p>
                     <div class="grid grid-cols-2 gap-2">
                         @foreach([
-                            ['value' => 'woman',     'label' => '🌸 Women'],
-                            ['value' => 'man',       'label' => '🌊 Men'],
-                            ['value' => 'non_binary','label' => '🌈 Non-binary people'],
-                            ['value' => 'any',       'label' => '✨ Everyone'],
+                            ['value' => 'woman',     'label' => '🌸 ' . __('ui.onboarding.gender_woman')],
+                            ['value' => 'man',       'label' => '🌊 ' . __('ui.onboarding.gender_man')],
+                            ['value' => 'non_binary','label' => '🌈 ' . __('ui.onboarding.gender_nonbinary')],
+                            ['value' => 'any',       'label' => '✨ ' . __('ui.onboarding.gender_any')],
                         ] as $pg)
                         <label class="cursor-pointer flex items-center gap-2 rounded-y2k border border-y2k-violet/30 p-2.5
                                       has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
@@ -376,10 +376,8 @@
                 {{-- Match score weights --}}
                 <div class="border-t border-y2k-violet/20 pt-4 space-y-4">
                     <div>
-                        <p class="text-sm font-subheader text-y2k-violet-dark font-semibold">Matching score weights</p>
-                        <p class="text-xs font-sans text-y2k-violet/70 mt-0.5">
-                            Decide how much each factor shapes your compatibility score. Must total 100%.
-                        </p>
+                        <p class="text-sm font-subheader text-y2k-violet-dark font-semibold">{{ __('ui.onboarding.weights_section') }}</p>
+                        <p class="text-xs font-sans text-y2k-violet/70 mt-0.5">{{ __('ui.onboarding.weights_section_hint') }}</p>
                     </div>
 
                     {{-- Live total indicator --}}
@@ -396,9 +394,9 @@
                     </div>
 
                     @foreach([
-                        ['key' => 'zodiac',    'label' => '♈ Horoscope / Astrology', 'color' => 'from-purple-400 to-pink-400'],
-                        ['key' => 'mbti',      'label' => '🧠 MBTI Personality',      'color' => 'from-blue-400 to-cyan-400'],
-                        ['key' => 'interests', 'label' => '🎯 Shared Interests',       'color' => 'from-emerald-400 to-teal-400'],
+                        ['key' => 'zodiac',    'label' => __('ui.onboarding.weight_zodiac_label'),    'color' => 'from-purple-400 to-pink-400'],
+                        ['key' => 'mbti',      'label' => __('ui.onboarding.weight_mbti_label'),       'color' => 'from-blue-400 to-cyan-400'],
+                        ['key' => 'interests', 'label' => __('ui.onboarding.weight_interests_label'),  'color' => 'from-emerald-400 to-teal-400'],
                     ] as $w)
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
@@ -430,7 +428,7 @@
                 <div class="pt-2 flex justify-between items-center">
                     <button type="button" @click="back()"
                             class="text-sm font-subheader text-y2k-violet/70 hover:text-y2k transition px-2">
-                        ← Back
+                        {{ __('ui.onboarding.back') }}
                     </button>
                     <button type="submit"
                             :disabled="!weightsOk"
@@ -438,7 +436,7 @@
                                 ? 'btn-gradient cursor-pointer'
                                 : 'bg-y2k-violet/30 text-y2k-violet/50 cursor-not-allowed'"
                             class="py-2.5! px-8! rounded-y2k-xl font-subheader transition-all duration-200">
-                        🚀 Let's Go!
+                        {{ __('ui.onboarding.submit') }}
                     </button>
                 </div>
             </div>
@@ -448,7 +446,7 @@
 
     {{-- Footer note --}}
     <p class="mt-6 text-center text-xs font-sans text-y2k-violet/50 animate-fade-in">
-        You can always update this later in your profile settings.
+        {{ __('ui.onboarding.footer_note') }}
     </p>
 </div>
 @endsection

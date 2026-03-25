@@ -8,8 +8,8 @@
     <div class="max-w-3xl mx-auto relative z-10">
         {{-- Header --}}
         <div class="text-center mb-8 animate-fade-in">
-            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">PROFILE</h1>
-            <p class="mt-2 font-subheader text-y2k-pink text-lg">Manage your account and personality</p>
+            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.profile.title') }}</h1>
+            <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.profile.subtitle') }}</p>
         </div>
 
         {{-- Profile summary card --}}
@@ -35,7 +35,7 @@
                     </div>
                 </div>
                 <a href="{{ route('hub.profile.show') }}" class="btn-gradient px-4 py-2 text-sm shrink-0">
-                    View
+                    {{ __('ui.profile.view_btn') }}
                 </a>
             </div>
         </div>
@@ -46,8 +46,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:150ms">
                 <div class="text-3xl">👤</div>
                 <div>
-                    <p class="font-subheader text-y2k text-base">My Profile</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">See what others see on your profile</p>
+                    <p class="font-subheader text-y2k text-base">{{ __('ui.profile.tile_my_profile') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_my_profile_desc') }}</p>
                 </div>
             </a>
 
@@ -55,8 +55,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:200ms">
                 <div class="text-3xl">✏️</div>
                 <div>
-                    <p class="font-subheader text-y2k-pink text-base">Edit Profile</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Bio, display name, prompts, and public details</p>
+                    <p class="font-subheader text-y2k-pink text-base">{{ __('ui.profile.tile_edit') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_edit_desc') }}</p>
                 </div>
             </a>
 
@@ -64,8 +64,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:250ms">
                 <div class="text-3xl">🔐</div>
                 <div>
-                    <p class="font-subheader text-y2k-violet text-base">Account Information</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Birthdate, email address, password</p>
+                    <p class="font-subheader text-y2k-violet text-base">{{ __('ui.profile.tile_account_info') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_account_info_desc') }}</p>
                 </div>
             </a>
 
@@ -73,8 +73,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:300ms">
                 <div class="text-3xl">🧠</div>
                 <div>
-                    <p class="font-subheader text-y2k text-base">MBTI Test</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Discover your personality type with a quiz</p>
+                    <p class="font-subheader text-y2k text-base">{{ __('ui.profile.tile_mbti') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_mbti_desc') }}</p>
                     @if($profile->mbti)
                         <span class="inline-block mt-1 px-2 py-0.5 text-xs font-subheader text-white rounded-y2k-full"
                               style="background: linear-gradient(135deg, #4421F5, #9B42F5)">{{ $profile->mbti->type }}</span>
@@ -86,8 +86,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:350ms">
                 <div class="text-3xl">✨</div>
                 <div>
-                    <p class="font-subheader text-y2k-pink text-base">Horoscope</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Set your zodiac sign or generate your birth chart</p>
+                    <p class="font-subheader text-y2k-pink text-base">{{ __('ui.profile.tile_horoscope') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_horoscope_desc') }}</p>
                     @if($profile->horoscope?->horoscope_sign)
                         <span class="inline-block mt-1 px-2 py-0.5 text-xs font-subheader text-white rounded-y2k-full"
                               style="background: linear-gradient(135deg, #9B42F5, #D625FA)">{{ $profile->horoscope->horoscope_sign->name }}</span>
@@ -99,8 +99,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:400ms">
                 <div class="text-3xl">💫</div>
                 <div>
-                    <p class="font-subheader text-y2k-violet text-base">Interests</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Pick tags that define what you love</p>
+                    <p class="font-subheader text-y2k-violet text-base">{{ __('ui.profile.tile_interests') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_interests_desc') }}</p>
                     @if($profile->interest_tags->count())
                         <span class="inline-block mt-1 px-2 py-0.5 text-xs font-subheader text-y2k-violet bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full">
                             {{ $profile->interest_tags->count() }} selected
@@ -113,8 +113,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:430ms">
                 <div class="text-3xl">🎯</div>
                 <div>
-                    <p class="font-subheader text-y2k-pink text-base">Matching Preferences</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">What you're here for and who you want to connect with</p>
+                    <p class="font-subheader text-y2k-pink text-base">{{ __('ui.profile.tile_preferences') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_preferences_desc') }}</p>
                     <div class="flex flex-wrap gap-2 mt-2">
                         @php
                             $intentionLabels = ['relationship' => '💘 Relationship', 'friendship' => '🤝 Friendship', 'both' => '✨ Both'];
@@ -142,8 +142,8 @@
                class="card-y2k animate-fade-in flex items-start gap-4 hover:scale-[1.02] transition-transform" style="animation-delay:450ms">
                 <div class="text-3xl">⚙️</div>
                 <div>
-                    <p class="font-subheader text-y2k text-base">Settings</p>
-                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">Privacy, accessibility, export, deactivation</p>
+                    <p class="font-subheader text-y2k text-base">{{ __('ui.profile.tile_settings') }}</p>
+                    <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_settings_desc') }}</p>
                     <div class="flex flex-wrap gap-2 mt-2">
                         @if(($settings->profile_visibility ?? 'public') !== 'public')
                             <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k bg-y2k/10 border border-y2k/20 rounded-y2k-full">
@@ -152,7 +152,7 @@
                         @endif
                         @if($settings->dark_mode ?? false)
                             <span class="inline-block px-2 py-0.5 text-xs font-subheader text-y2k-pink bg-y2k-pink/10 border border-y2k-pink/20 rounded-y2k-full">
-                                Dark mode
+                                {{ __('ui.profile.dark_mode_badge') }}
                             </span>
                         @endif
                     </div>
@@ -163,7 +163,7 @@
         {{-- Back nav --}}
         <div class="mt-8 text-center animate-fade-in" style="animation-delay:450ms">
             <a href="{{ route('hub') }}" class="font-subheader text-y2k-pink hover:text-y2k transition px-4 py-2 rounded-y2k hover:bg-white/10">
-                ← Back to Hub
+                {{ __('ui.common.back_to_hub') }}
             </a>
         </div>
     </div>

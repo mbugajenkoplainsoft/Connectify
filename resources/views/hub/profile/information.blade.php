@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Account Information • '.config('app.name'))
+@section('title', __('ui.profile.info_title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Manage your Connectify account information and password.">
 @endpush
@@ -14,23 +14,23 @@
     {{-- Back --}}
     <a href="{{ route('hub.profile.index') }}"
        class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Profile
+        {{ __('ui.common.back_to_profile') }}
     </a>
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">ACCOUNT INFO</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">Personal details and security settings</p>
+        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.profile.info_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ __('ui.profile.info_subtitle') }}</p>
     </div>
 
     {{-- Success / Status Messages --}}
     @if(session('status') === 'information-updated')
         <div class="mb-6 p-4 card-y2k border-green-400/50 animate-shake" role="alert">
-            <p class="font-subheader text-green-700">Account information updated!</p>
+            <p class="font-subheader text-green-700">{{ __('ui.profile.info_success') }}</p>
         </div>
     @elseif(session('status') === 'password-updated')
         <div class="mb-6 p-4 card-y2k border-green-400/50 animate-shake" role="alert">
-            <p class="font-subheader text-green-700">Password changed successfully!</p>
+            <p class="font-subheader text-green-700">{{ __('ui.profile.password_updated') }}</p>
         </div>
     @endif
 
@@ -40,12 +40,12 @@
         @csrf
         @method('PATCH')
 
-        <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">Personal Information</h2>
+        <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">{{ __('ui.profile.section_account') }}</h2>
 
         {{-- Email --}}
         <div>
             <label for="email" class="block text-sm font-subheader text-y2k-violet mb-1">
-                Email Address <span class="text-y2k-pink">*</span>
+                {{ __('ui.auth.email') }} <span class="text-y2k-pink">*</span>
             </label>
             <input type="email" id="email" name="email"
                    value="{{ old('email', $user->email) }}"
@@ -55,14 +55,14 @@
                 <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
             @enderror
             @if($user->email_verified_at === null)
-                <p class="mt-1 text-xs text-amber-600 font-sans">Email not verified — check your inbox.</p>
+                <p class="mt-1 text-xs text-amber-600 font-sans">{{ __('ui.profile.email_not_verified') }}</p>
             @endif
         </div>
 
         {{-- Birthdate --}}
         <div>
             <label for="birthdate" class="block text-sm font-subheader text-y2k-violet mb-1">
-                Birthdate <span class="text-y2k-pink">*</span>
+                {{ __('ui.profile.date_of_birth') }} <span class="text-y2k-pink">*</span>
             </label>
             <input type="date" id="birthdate" name="birthdate"
                    value="{{ old('birthdate', $profile->birthdate?->format('Y-m-d')) }}"
@@ -72,16 +72,16 @@
             @error('birthdate')
                 <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
             @enderror
-            <p class="mt-1 text-xs text-y2k-violet/50 font-sans">Your age is shown publicly, not your exact date.</p>
+                <p class="mt-1 text-xs text-y2k-violet/50 font-sans">{{ __('ui.profile.birthdate_age_hint') }}</p>
         </div>
 
         {{-- Gender --}}
         <div>
             <label class="block text-sm font-subheader text-y2k-violet mb-2">
-                Gender <span class="text-y2k-pink">*</span>
+                {{ __('ui.profile.gender') }} <span class="text-y2k-pink">*</span>
             </label>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                @foreach([0 => 'Prefer not to say', 1 => 'Male', 2 => 'Female', 3 => 'Non-binary'] as $val => $label)
+                @foreach([0 => __('ui.profile.gender_no_say'), 1 => __('ui.profile.gender_man'), 2 => __('ui.profile.gender_woman'), 3 => __('ui.profile.gender_nonbinary')] as $val => $label)
                     <label class="relative cursor-pointer">
                         <input type="radio" name="gender" value="{{ $val }}"
                                {{ old('gender', $profile->gender) == $val ? 'checked' : '' }}
@@ -100,7 +100,7 @@
         </div>
 
         <button type="submit" class="btn-gradient w-full py-3 text-sm">
-            Save Information
+            {{ __('ui.profile.save_account_info') }}
         </button>
     </form>
 
@@ -110,11 +110,11 @@
         @csrf
         @method('PATCH')
 
-        <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">Change Password</h2>
+        <h2 class="font-subheader text-y2k text-base border-b border-y2k-violet/10 pb-3">{{ __('ui.profile.section_password') }}</h2>
 
         <div>
             <label for="current_password" class="block text-sm font-subheader text-y2k-violet mb-1">
-                Current Password <span class="text-y2k-pink">*</span>
+                {{ __('ui.profile.current_password') }} <span class="text-y2k-pink">*</span>
             </label>
             <input type="password" id="current_password" name="current_password" required
                    autocomplete="current-password"
@@ -126,7 +126,7 @@
 
         <div>
             <label for="password" class="block text-sm font-subheader text-y2k-violet mb-1">
-                New Password <span class="text-y2k-pink">*</span>
+                {{ __('ui.profile.new_password') }} <span class="text-y2k-pink">*</span>
             </label>
             <input type="password" id="password" name="password" required
                    autocomplete="new-password"
@@ -135,12 +135,12 @@
             @error('password')
                 <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
             @enderror
-            <p class="mt-1 text-xs text-y2k-violet/50 font-sans">Minimum 8 characters</p>
+                <p class="mt-1 text-xs text-y2k-violet/50 font-sans">{{ __('ui.profile.password_min_hint') }}</p>
         </div>
 
         <div>
             <label for="password_confirmation" class="block text-sm font-subheader text-y2k-violet mb-1">
-                Confirm New Password <span class="text-y2k-pink">*</span>
+                {{ __('ui.profile.confirm_password') }} <span class="text-y2k-pink">*</span>
             </label>
             <input type="password" id="password_confirmation" name="password_confirmation" required
                    autocomplete="new-password"
@@ -148,7 +148,7 @@
         </div>
 
         <button type="submit" class="btn-gradient w-full py-3 text-sm">
-            Change Password
+            {{ __('ui.profile.save_password') }}
         </button>
     </form>
 

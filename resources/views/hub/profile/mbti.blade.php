@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'MBTI Test • '.config('app.name'))
+@section('title', __('ui.mbti.title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Discover your MBTI personality type with a quick quiz.">
 @endpush
@@ -15,13 +15,13 @@
     {{-- Back --}}
     <a href="{{ route('hub.profile.index') }}"
        class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Profile
+        {{ __('ui.common.back_to_profile') }}
     </a>
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">MBTI TEST</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">Discover your personality type</p>
+        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.mbti.title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ __('ui.mbti.subtitle') }}</p>
     </div>
 
     {{-- Current MBTI badge --}}
@@ -38,7 +38,7 @@
     {{-- Status --}}
     @if(session('status') === 'mbti-saved')
         <div class="mb-6 p-4 card-y2k border-green-400/50 animate-fade-in">
-            <p class="font-subheader text-green-700">MBTI type saved!</p>
+            <p class="font-subheader text-green-700">{{ __('ui.mbti.saved') }}</p>
         </div>
     @endif
     @if($errors->any())
@@ -53,11 +53,11 @@
     <div class="flex justify-center gap-3 mb-8 animate-fade-in">
         <button @click="mode='quiz'; step=0; answers=[]"
                 :class="mode==='quiz' ? 'btn-gradient py-2 px-6 text-sm' : 'py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30'">
-            Take the Quiz
+            {{ __('ui.mbti.mode_quiz') }}
         </button>
         <button @click="mode='pick'"
                 :class="mode==='pick' ? 'btn-gradient py-2 px-6 text-sm' : 'py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30'">
-            Pick Your Type
+            {{ __('ui.mbti.mode_pick') }}
         </button>
     </div>
 
@@ -112,12 +112,12 @@
                 @csrf
                 <input type="hidden" name="mbti_type" :value="result">
                 <button type="submit" class="btn-gradient px-8 py-3 text-base">
-                    Save My Type
+                    {{ __('ui.mbti.save_type') }}
                 </button>
             </form>
             <button @click="step=0; answers=[]; result=''"
                     class="mt-4 text-xs font-subheader text-y2k-violet/60 hover:text-y2k transition block mx-auto">
-                Retake quiz
+                {{ __('ui.mbti.retake') }}
             </button>
         </div>
     </div>
@@ -130,7 +130,7 @@
 
             <div class="card-y2k mb-6">
                 <h2 class="font-subheader text-y2k text-sm mb-4 border-b border-y2k-violet/10 pb-3">
-                    Select your MBTI type
+                    {{ __('ui.mbti.pick_title') }}
                 </h2>
                 <div class="grid grid-cols-4 gap-2">
                     @php
@@ -158,7 +158,7 @@
 
             <button type="submit" :disabled="!picked"
                     class="btn-gradient w-full py-4 text-base disabled:opacity-40 disabled:cursor-not-allowed">
-                Save My Type
+                {{ __('ui.mbti.save_type') }}
             </button>
         </form>
     </div>

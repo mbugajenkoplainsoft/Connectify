@@ -163,21 +163,26 @@ class HubProfileController extends Controller
     public function updateSettings(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'font_size' => 'required|string|in:sm,md,lg,xl',
+            'font_size'          => 'required|string|in:sm,md,lg,xl',
             'profile_visibility' => 'required|string|in:public,matches_only,private',
+            'locale'             => 'required|string|in:en,de',
         ]);
 
         $settings = $this->getOrCreateSettings();
         $settings->update([
-            'dark_mode' => $request->boolean('dark_mode'),
-            'high_contrast' => $request->boolean('high_contrast'),
-            'reduce_motion' => $request->boolean('reduce_motion'),
-            'font_size' => $validated['font_size'],
-            'profile_visibility' => $validated['profile_visibility'],
-            'allow_data_export' => $request->boolean('allow_data_export'),
+            'dark_mode'                  => $request->boolean('dark_mode'),
+            'high_contrast'              => $request->boolean('high_contrast'),
+            'reduce_motion'              => $request->boolean('reduce_motion'),
+            'font_size'                  => $validated['font_size'],
+            'profile_visibility'         => $validated['profile_visibility'],
+            'allow_data_export'          => $request->boolean('allow_data_export'),
             'allow_profile_deactivation' => $request->boolean('allow_profile_deactivation'),
-            'allow_profile_deletion' => $request->boolean('allow_profile_deletion'),
+            'allow_profile_deletion'     => $request->boolean('allow_profile_deletion'),
+            'locale'                     => $validated['locale'],
         ]);
+
+        $request->session()->put('locale', $validated['locale']);
+        app()->setLocale($validated['locale']);
 
         return redirect()->route('hub.profile.settings')->with('status', 'settings-updated');
     }

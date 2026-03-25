@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Interests • '.config('app.name'))
+@section('title', __('ui.interests.title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Select your interests to find better matches on Connectify.">
 @endpush
@@ -14,19 +14,19 @@
     {{-- Back --}}
     <a href="{{ route('hub.profile.index') }}"
        class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Profile
+        {{ __('ui.common.back_to_profile') }}
     </a>
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">INTERESTS</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">Pick up to 15 things that make you, you</p>
+        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.interests.title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ __('ui.interests.subtitle') }}</p>
     </div>
 
     {{-- Status --}}
     @if(session('status') === 'interests-saved')
         <div class="mb-6 p-4 card-y2k border-green-400/50 animate-fade-in" role="alert">
-            <p class="font-subheader text-green-700">Interests saved!</p>
+            <p class="font-subheader text-green-700">{{ __('ui.interests.saved') }}</p>
         </div>
     @endif
 
@@ -48,19 +48,19 @@
         <div class="flex items-center justify-between mb-6 animate-fade-in">
             <p class="font-subheader text-y2k-violet text-sm">
                 <span x-text="selected.length" class="text-y2k font-header text-lg"></span>
-                <span class="text-y2k-violet/60"> / 15 selected</span>
+                <span class="text-y2k-violet/60"> / 15 {{ __('ui.interests.subtitle') }}</span>
             </p>
             <button type="submit"
                     class="btn-gradient py-2 px-6 text-sm"
                     :disabled="selected.length === 0">
-                Save Interests
+                {{ __('ui.interests.save_btn') }}
             </button>
         </div>
 
         {{-- Over-limit warning --}}
         <div x-show="selected.length >= 15"
              class="mb-4 p-3 card-y2k border-amber-400/50 animate-fade-in">
-            <p class="font-subheader text-amber-700 text-sm">Maximum of 15 interests reached</p>
+            <p class="font-subheader text-amber-700 text-sm">{{ __('ui.interests.limit_warning') }}</p>
         </div>
 
         {{-- Categories + Tags --}}
@@ -106,12 +106,12 @@
              style="animation-delay: {{ $categories->count() * 60 }}ms">
             <button type="button" @click="open = !open"
                     class="w-full flex items-center justify-between font-subheader text-y2k-violet/70 text-sm hover:text-y2k transition">
-                <span>💡 Suggest a new tag</span>
+                <span>{{ __('ui.interests.suggest_title') }}</span>
                 <span x-text="open ? '▲' : '▼'" class="text-xs"></span>
             </button>
             <div x-show="open" x-transition class="mt-4 pt-4 border-t border-y2k-violet/10">
                 <p class="font-sans text-y2k-violet/60 text-xs mb-3">
-                    Can't find what you're looking for? Submit a tag suggestion — it will be reviewed by an admin before going live.
+                    {{ __('ui.interests.suggest_hint') }}
                 </p>
                 <form action="{{ route('hub.profile.interests.suggest') }}" method="POST" class="space-y-3">
                     @csrf
@@ -142,7 +142,7 @@
                     <div class="flex justify-end">
                         <button type="submit"
                                 class="px-5 py-2 font-subheader text-sm text-white bg-y2k-violet rounded-y2k hover:bg-y2k-violet/90 transition">
-                            Submit Suggestion
+                            {{ __('ui.interests.suggest_btn') }}
                         </button>
                     </div>
                 </form>

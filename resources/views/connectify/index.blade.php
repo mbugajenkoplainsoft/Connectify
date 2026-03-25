@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Connectify • '.config('app.name'))
+@section('title', __('ui.connectify.title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Discover people who truly match you — Connectify brings real connections to life through shared interests, personality, and optional astrology insights.">
 @endpush
@@ -13,8 +13,8 @@
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">CONNECTIFY</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Where real connections begin</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.connectify.title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.connectify.subtitle') }}</p>
     </div>
 
     {{-- Feature cards --}}
@@ -25,13 +25,12 @@
                class="flex items-start gap-5 hover:scale-[1.01] transition-transform">
                 <div class="text-5xl select-none">✨</div>
                 <div>
-                    <p class="font-subheader text-y2k text-xl mb-1">Your Matches</p>
+                    <p class="font-subheader text-y2k text-xl mb-1">{{ __('ui.connectify.matches_title') }}</p>
                     <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
-                        See all profiles ranked by compatibility — by shared interests, personality, and astrology.
-                        Find the people who truly resonate with you.
+                        {{ __('ui.connectify.matches_desc') }}
                     </p>
                     <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
-                        View Rankings →
+                        {{ __('ui.connectify.matches_btn') }}
                     </p>
                 </div>
             </a>
@@ -50,19 +49,18 @@
                 </div>
                 <div>
                     <p class="font-subheader text-y2k text-xl mb-1">
-                        Waiting Area
+                        {{ __('ui.connectify.waiting_title') }}
                         @if(($waitingCount ?? 0) > 0)
                         <span class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-header bg-y2k-pink/20 text-y2k-pink border border-y2k-pink/30">
-                            {{ $waitingCount }} new
+                            {{ __('ui.connectify.new_badge', ['count' => $waitingCount]) }}
                         </span>
                         @endif
                     </p>
                     <p class="font-sans text-y2k-violet/75 text-sm leading-relaxed">
-                        Profiles that are interested in you are waiting here.
-                        Review each request and choose to accept, deny, or block.
+                        {{ __('ui.connectify.waiting_desc') }}
                     </p>
                     <p class="mt-3 inline-block font-subheader text-y2k-pink text-sm border border-y2k-pink/40 rounded-y2k-full px-3 py-0.5">
-                        See Who's Waiting →
+                        {{ __('ui.connectify.waiting_btn') }}
                     </p>
                 </div>
             </a>
@@ -73,7 +71,7 @@
     {{-- Back link --}}
     <div class="mt-8 text-center animate-fade-in" style="animation-delay: 200ms">
         <a href="{{ route('hub') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            ← Back to Hub
+            {{ __('ui.common.back_to_hub') }}
         </a>
     </div>
 

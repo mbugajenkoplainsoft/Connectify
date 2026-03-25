@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Horoscope Matching • '.config('app.name'))
+@section('title', __('ui.connectify.horoscope_matching_title') . ' • ' . config('app.name'))
 
 @push('head')
 <style>
@@ -27,8 +27,8 @@
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">HOROSCOPE MATCHING</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Synastry — how the planets align between two charts</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.connectify.horoscope_matching_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.connectify.horoscope_matching_subtitle') }}</p>
     </div>
 
     {{-- ── Error / warning banner ──────────────────────────────────── --}}
@@ -47,9 +47,9 @@
     {{-- ── No birth chart warning ───────────────────────────────────── --}}
     @if(!($myHasChart ?? false))
     <div class="card-y2k mb-6 animate-fade-in text-center">
-        <p class="font-subheader text-y2k-violet text-base mb-2">Your birth chart is not saved yet.</p>
-        <p class="font-sans text-y2k-violet/70 text-sm mb-4">Save your birth chart first so the synastry calculation can read your planetary positions.</p>
-        <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
+        <p class="font-subheader text-y2k-violet text-base mb-2">{{ __('ui.connectify.no_birth_chart') }}</p>
+        <p class="font-sans text-y2k-violet/70 text-sm mb-4">{{ __('ui.connectify.no_chart_synastry') }}</p>
+        <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">{{ __('ui.connectify.go_birth_chart') }}</a>
     </div>
     @endif
 
@@ -57,7 +57,7 @@
     @isset($profileB)
     <div class="card-y2k animate-fade-in mb-8 flex items-center justify-between gap-4" style="animation-delay: 80ms">
         <div>
-            <p class="font-sans text-y2k-violet/50 text-xs uppercase tracking-wider mb-0.5">Comparing with</p>
+            <p class="font-sans text-y2k-violet/50 text-xs uppercase tracking-wider mb-0.5">{{ __('ui.connectify.comparing_with') }}</p>
             <p class="font-header text-y2k text-xl leading-tight">{{ $profileB->display_name }}</p>
             @if($profileB->horoscope?->horoscope_sign)
             <p class="font-sans text-y2k-violet/60 text-sm">{{ $profileB->horoscope->horoscope_sign->name }}</p>
@@ -65,17 +65,17 @@
         </div>
         <a href="{{ route('connectify.profile.view', $profileB->id) }}"
            class="shrink-0 font-subheader text-y2k-violet/60 hover:text-y2k text-sm transition">
-            ← Back to profile
+            {{ __('ui.common.back_to_profile') }}
         </a>
     </div>
     @else
     <div class="card-y2k animate-fade-in mb-8 text-center" style="animation-delay: 80ms">
-        <p class="font-subheader text-y2k-violet text-base mb-2">No profile selected.</p>
+        <p class="font-subheader text-y2k-violet text-base mb-2">{{ __('ui.connectify.no_profile_selected') }}</p>
         <p class="font-sans text-y2k-violet/70 text-sm mb-4">
-            Choose someone from the matching list, open their profile, then tap <strong>Calculate Synastry</strong>.
+            {{ __('ui.connectify.no_profile_hint') }}
         </p>
         <a href="{{ route('connectify.matching') }}" class="btn-gradient px-6 py-2 text-sm">
-            ← Go to Matching List
+            {{ __('ui.connectify.back_to_matches') }}
         </a>
     </div>
     @endisset
@@ -118,13 +118,13 @@
 
                 <div class="flex flex-wrap gap-3 mt-4 justify-center sm:justify-start">
                     <span class="badge-harmonious rounded-y2k-full px-3 py-0.5 text-xs font-subheader">
-                        ✦ {{ $analysis['harmonious_count'] }} harmonious
+                        ❆ {{ $analysis['harmonious_count'] }} {{ __('ui.connectify.harmonious') }}
                     </span>
                     <span class="badge-challenging rounded-y2k-full px-3 py-0.5 text-xs font-subheader">
-                        ✶ {{ $analysis['challenging_count'] }} challenging
+                        ✶ {{ $analysis['challenging_count'] }} {{ __('ui.connectify.challenging') }}
                     </span>
                     <span class="badge-minor rounded-y2k-full px-3 py-0.5 text-xs font-subheader">
-                        ◦ {{ $analysis['total_aspects'] }} total aspects
+                        ◦ {{ $analysis['total_aspects'] }} {{ __('ui.connectify.total_aspects') }}
                     </span>
                 </div>
             </div>
@@ -134,7 +134,7 @@
     {{-- Key aspects (why they match well/badly) --}}
     @if(!empty($analysis['key_aspects']))
     <div class="card-y2k animate-fade-in mb-6" style="animation-delay: 160ms">
-        <h2 class="font-subheader text-y2k text-base mb-4">✨ Key Connections</h2>
+        <h2 class="font-subheader text-y2k text-base mb-4">{{ __('ui.connectify.key_connections') }}</h2>
         <div class="grid sm:grid-cols-2 gap-3">
             @foreach($analysis['key_aspects'] as $ka)
             <div class="p-3 rounded-y2k border {{ $ka['is_harmonious'] ? 'border-y2k-violet/30 bg-y2k/10' : 'border-y2k-pink/30 bg-y2k-pink/10' }}">
@@ -156,7 +156,7 @@
     {{-- Full aspects table --}}
     @if(!empty($interaspects))
     <div class="card-y2k animate-fade-in" style="animation-delay: 200ms">
-        <h2 class="font-subheader text-y2k text-base mb-4">📋 All Inter-Chart Aspects</h2>
+        <h2 class="font-subheader text-y2k text-base mb-4">{{ __('ui.connectify.all_aspects') }}</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-sm font-sans">
                 <thead>
@@ -164,11 +164,11 @@
                         <th class="text-left py-2 pr-4">
                             {{ $myProfile->display_name }}
                         </th>
-                        <th class="text-left py-2 pr-4">Aspect</th>
+                        <th class="text-left py-2 pr-4">{{ __('ui.connectify.aspect_col') }}</th>
                         <th class="text-left py-2 pr-4">
                             {{ $profileB->display_name }}
                         </th>
-                        <th class="text-right py-2">Orb</th>
+                        <th class="text-right py-2">{{ __('ui.connectify.orb_col') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -206,7 +206,7 @@
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">
         <a href="{{ route('connectify.index') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            ← Back to Connectify
+            {{ __('ui.connectify.back_connectify') }}
         </a>
     </div>
 

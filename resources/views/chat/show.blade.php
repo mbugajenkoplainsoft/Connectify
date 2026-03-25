@@ -99,7 +99,7 @@
     {{-- ── Header ───────────────────────────────────────────────── --}}
     <div class="flex items-center gap-3 mb-4 animate-fade-in">
         <a href="{{ route('hub.chat.index') }}" class="font-sans text-sm text-y2k-violet/60 hover:text-y2k-violet transition shrink-0">
-            ← Back
+            ← {{ __('ui.chat.back') }}
         </a>
 
         {{-- Avatar --}}
@@ -125,20 +125,20 @@
             <div x-show="open" @click.outside="open = false" x-transition
                  class="absolute right-0 mt-1 w-44 bg-y2k-gradient border border-y2k-violet/30 rounded-y2k shadow-xl z-50 overflow-hidden">
                 <form method="POST" action="{{ route('hub.chat.delete', $matching->id) }}"
-                      onsubmit="return confirm('Delete this chat? All messages will be permanently removed.')">
+                      onsubmit="return confirm('{{ __('ui.chat.confirm_delete') }}')">
                     @csrf
                     @method('DELETE')
                     <button type="submit"
                             class="w-full text-left px-4 py-2.5 font-sans text-sm text-y2k-violet/70 hover:bg-y2k-violet/10 hover:text-y2k-violet transition">
-                        🗑 Delete Chat
+                        {{ __('ui.chat.delete_chat_menu') }}
                     </button>
                 </form>
                 <form method="POST" action="{{ route('hub.chat.block', $matching->id) }}"
-                      onsubmit="return confirm('Block {{ addslashes($otherUser?->profile?->display_name ?? 'this user') }}? This will remove the match and all messages.')">
+                      onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($otherUser?->profile?->display_name ?? 'this user')]) }}')">
                     @csrf
                     <button type="submit"
                             class="w-full text-left px-4 py-2.5 font-sans text-sm text-red-400/70 hover:bg-red-400/10 hover:text-red-400 transition">
-                        🚫 Block User
+                        {{ __('ui.chat.block_user_menu') }}
                     </button>
                 </form>
             </div>
@@ -152,7 +152,7 @@
             @if($messages->isEmpty())
                 <div class="flex items-center justify-center h-full">
                     <p class="font-sans text-y2k-violet/40 text-sm text-center">
-                        No messages yet.<br>Say hello! ✨
+                        {!! nl2br(e(__('ui.chat.no_messages_say_hello'))) !!}
                     </p>
                 </div>
             @else
@@ -187,7 +187,7 @@
                         <div class="text-[10px] mt-1 {{ $isMe ? 'text-white/50 text-right' : 'text-y2k-violet/35' }}">
                             {{ $msg->created_at->format('g:i A') }}
                             @if($isMe && $msg->read_at)
-                                · Read
+                                · {{ __('ui.chat.read_indicator') }}
                             @endif
                         </div>
                     </div>
@@ -275,14 +275,14 @@
                     id="message-body"
                     name="body"
                     rows="2"
-                    placeholder="Type a message… select text and use the toolbar to format"
+                    placeholder="{{ __('ui.chat.message_ph') }}"
                     class="flex-1 bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-4 py-2.5 focus:outline-none focus:border-y2k-pink/60 transition resize-none"
                     onkeydown="handleEnter(event)"
                 >{{ old('body') }}</textarea>
 
                 <button type="submit"
                         class="shrink-0 px-5 py-2 btn-gradient font-subheader text-sm rounded-y2k self-end">
-                    Send ✦
+                    {{ __('ui.chat.send_btn') }}
                 </button>
             </div>
         </form>

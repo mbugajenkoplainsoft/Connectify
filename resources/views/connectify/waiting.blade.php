@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Waiting Area • '.config('app.name'))
+@section('title', __('ui.connectify.waiting_page_title') . ' • ' . config('app.name'))
 
 @push('head')
 <style>
@@ -33,8 +33,8 @@
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">WAITING AREA</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">People reaching out to connect with you</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.connectify.waiting_page_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.connectify.waiting_page_subtitle') }}</p>
     </div>
 
     {{-- ── Flash messages ──────────────────────────────────────────── --}}
@@ -51,7 +51,7 @@
 
     {{-- ── Incoming Requests ────────────────────────────────────────────── --}}
     <h2 class="font-subheader text-y2k text-base mb-3 animate-fade-in" style="animation-delay: 70ms">
-        💌 Incoming requests
+        {{ __('ui.connectify.incoming_title') }}
         @if($ranked->isNotEmpty())
             <span class="ml-2 px-2 py-0.5 text-xs font-sans bg-y2k/15 border border-y2k/25 rounded-y2k-full text-y2k">{{ $ranked->count() }}</span>
         @endif
@@ -72,14 +72,14 @@
             <div class="flex flex-col sm:flex-row gap-4 items-end">
                 <div class="flex-1">
                     <label for="sign" class="block font-sans text-y2k-violet/80 text-xs mb-1 uppercase tracking-wider">
-                        Filter by Sun Sign
+                        {{ __('ui.connectify.filter_sign') }}
                     </label>
                     <select
                         id="sign"
                         name="sign"
                         class="w-full bg-white/5 border border-y2k-violet/30 rounded-y2k text-y2k-violet font-sans text-sm px-3 py-2 focus:outline-none focus:border-y2k-pink/60 transition"
                     >
-                        <option value="" {{ empty($filterSign) ? 'selected' : '' }}>— All signs —</option>
+                        <option value="" {{ empty($filterSign) ? 'selected' : '' }}>{{ __('ui.connectify.all_signs') }}</option>
                         @foreach($allSigns as $sign)
                         <option value="{{ $sign }}" {{ $filterSign === $sign ? 'selected' : '' }}>{{ $sign }}</option>
                         @endforeach
@@ -88,11 +88,11 @@
 
                 <div class="flex gap-2 shrink-0">
                     <button type="submit" class="btn-gradient px-5 py-2 text-sm">
-                        ✨ Apply
+                        {{ __('ui.connectify.apply_filter') }}
                     </button>
                     @if(!empty($filterSign) || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <a href="{{ route('connectify.waiting') }}" class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
-                        Reset
+                        {{ __('ui.connectify.reset_filters') }}
                     </a>
                     @endif
                 </div>
@@ -194,10 +194,10 @@
     @if($ranked->isEmpty())
     <div class="card-y2k animate-fade-in text-center text-y2k-violet/60 font-sans text-sm" style="animation-delay: 100ms">
         @if(!empty($filterSign))
-            No pending requests for <strong class="text-y2k-violet">{{ $filterSign }}</strong> matches.
-            <a href="{{ route('connectify.waiting') }}" class="text-y2k-pink hover:underline ml-1">Show all</a>
+            {{ __('ui.connectify.no_incoming_for') }} <strong class="text-y2k-violet">{{ $filterSign }}</strong> {{ __('ui.connectify.no_incoming_matches_suffix') }}
+            <a href="{{ route('connectify.waiting') }}" class="text-y2k-pink hover:underline ml-1">{{ __('ui.connectify.show_all') }}</a>
         @else
-            No one has requested to match with you yet. Check back later!
+            {{ __('ui.connectify.no_incoming') }}
         @endif
     </div>
     @else
@@ -271,7 +271,7 @@
                     @csrf
                     <button type="submit"
                             class="btn-gradient px-5 py-2 text-sm">
-                        ✓ Accept
+                        ✓ {{ __('ui.connectify.accept') }}
                     </button>
                 </form>
 
@@ -279,7 +279,7 @@
                     @csrf
                     <button type="submit"
                             class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">
-                        ✕ Deny
+                        ✕ {{ __('ui.connectify.deny') }}
                     </button>
                 </form>
 
@@ -287,7 +287,7 @@
                     @csrf
                     <button type="submit"
                             class="px-4 py-2 text-xs font-sans text-y2k-violet/35 hover:text-y2k-violet/60 border border-y2k-violet/10 hover:border-y2k-violet/25 rounded-y2k transition">
-                        Block
+                        {{ __('ui.connectify.block') }}
                     </button>
                 </form>
             </div>
@@ -299,7 +299,7 @@
     {{-- ── Sent Requests ────────────────────────────────────────────────── --}}
     <div class="mt-10 animate-fade-in" style="animation-delay: 200ms">
         <h2 class="font-subheader text-y2k text-base mb-3">
-            📤 Sent requests
+            {{ __('ui.connectify.sent_title') }}
             @if($sentProfiles->isNotEmpty())
                 <span class="ml-2 px-2 py-0.5 text-xs font-sans bg-y2k-violet/15 border border-y2k-violet/25 rounded-y2k-full text-y2k-violet">{{ $sentProfiles->count() }}</span>
             @endif
@@ -307,7 +307,7 @@
 
         @if($sentProfiles->isEmpty())
             <div class="card-y2k text-center text-y2k-violet/60 font-sans text-sm">
-                You haven't sent any pending requests yet.
+                {{ __('ui.connectify.no_sent') }}
             </div>
         @else
             <div class="space-y-3">
@@ -359,7 +359,7 @@
                             @method('DELETE')
                             <button type="submit"
                                     class="px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">
-                                Withdraw request
+                                {{ __('ui.connectify.withdraw') }}
                             </button>
                         </form>
                     </div>
@@ -372,7 +372,7 @@
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">
         <a href="{{ route('connectify.index') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            ← Back to Connectify
+            {{ __('ui.connectify.back_connectify') }}
         </a>
     </div>
 

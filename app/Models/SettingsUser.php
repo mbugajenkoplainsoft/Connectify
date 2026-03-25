@@ -47,6 +47,7 @@ class SettingsUser extends Model
         'allow_profile_deactivation'=> 'bool',
         'allow_profile_deletion'    => 'bool',
         'preferred_genders'         => 'array',
+        'locale'                    => 'string',
     ];
 
     protected $fillable = [
@@ -62,6 +63,7 @@ class SettingsUser extends Model
         'preferred_genders',
         'connection_type',
         'connection_filter',
+        'locale',
     ];
 
     public function user()

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Horoscope • '.config('app.name'))
+@section('title', __('ui.horoscope.title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Your birth chart and astrological profile.">
 @endpush
@@ -14,13 +14,13 @@
     {{-- Back --}}
     <a href="{{ route('hub.profile.index') }}"
        class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Profile
+        {{ __('ui.common.back_to_profile') }}
     </a>
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">HOROSCOPE</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">Your birth chart and astrological profile</p>
+        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.horoscope.title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ __('ui.horoscope.subtitle') }}</p>
     </div>
 
     @if($hasFullChart)
@@ -57,21 +57,21 @@
                 {{-- Sun --}}
                 <div class="text-center p-4 bg-yellow-300/10 rounded-y2k border border-yellow-400/20">
                     <div class="text-2xl mb-1">{{ $signEmojis[$sunSign] ?? '✨' }}</div>
-                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">Sun</div>
+                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">{{ __('ui.horoscope.sun_sign') }}</div>
                     <div class="font-subheader text-y2k text-sm">{{ $sunSign ?? '—' }}</div>
                 </div>
 
                 {{-- Moon --}}
                 <div class="text-center p-4 bg-blue-300/10 rounded-y2k border border-blue-400/20">
                     <div class="text-2xl mb-1">{{ $signEmojis[$moonSign] ?? '🌙' }}</div>
-                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">Moon</div>
+                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">{{ __('ui.horoscope.moon_sign') }}</div>
                     <div class="font-subheader text-y2k text-sm">{{ $moonSign ?? '—' }}</div>
                 </div>
 
                 {{-- Ascendant --}}
                 <div class="text-center p-4 bg-rose-300/10 rounded-y2k border border-rose-400/20">
                     <div class="text-2xl mb-1">{{ $signEmojis[$ascSign] ?? '🌅' }}</div>
-                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">Rising</div>
+                    <div class="text-xs text-y2k-violet/60 font-subheader mb-0.5">{{ __('ui.horoscope.rising_sign') }}</div>
                     <div class="font-subheader text-y2k text-sm">{{ $ascSign ?? '—' }}</div>
                 </div>
             </div>
@@ -80,12 +80,12 @@
                 <a href="{{ route('birthchart.saved') }}"
                    class="flex-1 text-center px-5 py-3 font-subheader text-sm text-white rounded-y2k-xl
                           bg-gradient-to-r from-y2k-violet to-y2k-pink hover:shadow-lg transition-shadow">
-                    View Full Birth Chart →
+                    {{ __('ui.horoscope.view_chart') }} →
                 </a>
                 <a href="{{ route('birthchart.input') }}"
                    class="text-center px-5 py-3 font-subheader text-sm rounded-y2k-xl border
                           border-y2k-violet/30 text-y2k-violet/70 hover:border-y2k-violet hover:text-y2k transition-colors">
-                    Regenerate ↺
+                    {{ __('ui.horoscope.regenerate') }} ↺
                 </a>
             </div>
 
@@ -100,7 +100,7 @@
         {{-- Success --}}
         @if(session('status') === 'horoscope-saved')
             <div class="mb-6 p-4 card-y2k border-green-400/50 animate-fade-in" role="alert">
-                <p class="font-subheader text-green-700">Sun sign saved!</p>
+                <p class="font-subheader text-green-700">{{ __('ui.horoscope.sign_saved') }}</p>
             </div>
         @endif
 
@@ -115,7 +115,7 @@
                 $currentSign = $profile->horoscope->horoscope_sign->name;
             @endphp
             <div class="text-center mb-8 animate-fade-in">
-                <p class="font-sans text-y2k-violet/60 text-sm mb-2">Your current sun sign</p>
+                <p class="font-sans text-y2k-violet/60 text-sm mb-2">{{ __('ui.horoscope.sun_sign') }}</p>
                 <div class="inline-flex items-center gap-3 px-6 py-3 card-y2k">
                     <span class="text-3xl">{{ $signEmojis[$currentSign] ?? '✨' }}</span>
                     <span class="font-header text-y2k text-2xl">{{ $currentSign }}</span>
@@ -130,7 +130,7 @@
             @csrf
 
             <h2 class="font-subheader text-y2k text-base mb-4 border-b border-y2k-violet/10 pb-3">
-                Select Your Sun Sign
+                {{ __('ui.horoscope.pick_sun') }}
             </h2>
 
             <input type="hidden" name="sign_id" :value="selected">
@@ -172,7 +172,7 @@
 
             <button type="submit" :disabled="!selected"
                     class="btn-gradient w-full py-3 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
-                Save Sun Sign
+                {{ __('ui.horoscope.save_sign') }}
             </button>
         </form>
 
@@ -181,15 +181,14 @@
             <div class="flex items-start gap-4">
                 <div class="text-3xl flex-shrink-0">🔮</div>
                 <div class="flex-1">
-                    <h2 class="font-subheader text-y2k text-base mb-1">Full Birth Chart</h2>
+                    <h2 class="font-subheader text-y2k text-base mb-1">{{ __('ui.horoscope.birth_chart_cta') }}</h2>
                     <p class="font-sans text-y2k-violet/70 text-sm mb-4">
-                        Go deeper — generate your complete birth chart with sun, moon, and rising signs,
-                        planetary positions, and element distributions.
+                        {{ __('ui.horoscope.birth_chart_hint') }}
                     </p>
                     <a href="{{ route('birthchart.input') }}"
                        class="inline-block px-5 py-2 font-subheader text-sm text-white rounded-y2k-xl
                               bg-gradient-to-r from-y2k-violet to-y2k-pink hover:shadow-lg transition-shadow">
-                        Generate Birth Chart →
+                        {{ __('ui.horoscope.birth_chart_cta') }} →
                     </a>
                 </div>
             </div>

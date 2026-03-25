@@ -1,14 +1,14 @@
 @extends('layouts.app')
 
-@section('title', 'My Profile • ' . config('app.name'))
+@section('title', __('ui.profile.show_title') . ' • ' . config('app.name'))
 @section('body-classes', 'relative')
 @section('wrapper-classes', 'min-h-screen py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden')
 
 @section('content')
     <div class="max-w-2xl mx-auto relative z-10">
         <div class="text-center mb-8 animate-fade-in">
-            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">My Profile</h1>
-            <p class="mt-2 font-subheader text-y2k-pink text-lg">How others see you</p>
+            <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.profile.show_title') }}</h1>
+            <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.profile.show_subtitle') }}</p>
         </div>
 
         <div class="card-y2k animate-fade-in" style="animation-delay:100ms">
@@ -32,7 +32,7 @@
             {{-- Bio --}}
             @if ($profile->biography)
                 <div class="py-4 border-b border-white/20">
-                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-2">About</p>
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-2">{{ __('ui.profile.about_label') }}</p>
                     <p class="font-sans text-y2k-violet/80 text-sm leading-relaxed">{{ $profile->biography }}</p>
                 </div>
             @endif
@@ -40,11 +40,11 @@
             {{-- Profile Prompts --}}
             @php
                 $promptLabels = [
-                    'win_me_over'  => 'The way to win me over is...',
-                    'looking_for'  => "I'm looking for someone who...",
-                    'unusual'      => 'Something unusual about me is...',
-                    'love_talking' => 'I love talking about...',
-                    'best_day'     => 'My ideal day looks like...',
+                    'win_me_over'  => __('ui.profile.prompt_win_me_over'),
+                    'looking_for'  => __('ui.profile.prompt_looking_for'),
+                    'unusual'      => __('ui.profile.prompt_unusual'),
+                    'love_talking' => __('ui.profile.prompt_love_talking'),
+                    'best_day'     => __('ui.profile.prompt_best_day'),
                 ];
                 $filledPrompts = array_filter($profile->prompts ?? [], fn($v) => $v !== null && $v !== '');
             @endphp
@@ -80,7 +80,7 @@
             {{-- Interests --}}
             @if ($profile->interest_tags->count())
                 <div class="py-4 border-b border-white/20">
-                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Interests</p>
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.profile.interests_label') }}</p>
                     <div class="flex flex-wrap gap-2">
                         @foreach ($profile->interest_tags as $tag)
                             <span class="px-3 py-1 bg-y2k-violet/15 border border-y2k-violet/25 rounded-full text-xs font-subheader text-y2k-violet">
@@ -91,8 +91,8 @@
                 </div>
             @else
                 <div class="py-4 border-b border-white/20 text-center">
-                    <p class="font-sans text-y2k-violet/50 text-sm">No interests added yet.</p>
-                    <a href="{{ route('hub.profile.interests') }}" class="font-subheader text-y2k-pink hover:text-y2k text-sm transition">Add interests →</a>
+                    <p class="font-sans text-y2k-violet/50 text-sm">{{ __('ui.profile.no_interests_yet') }}</p>
+                    <a href="{{ route('hub.profile.interests') }}" class="font-subheader text-y2k-pink hover:text-y2k text-sm transition">{{ __('ui.profile.add_interests') }}</a>
                 </div>
             @endif
 
@@ -100,21 +100,21 @@
             @php
                 $intention = $profile->connectify_intention;
                 $intentionLabels = [
-                    'relationship' => '💍 Relationship',
-                    'friendship'   => '🤝 Friendship',
-                    'both'         => '💍 Relationship & 🤝 Friendship',
+                    'relationship' => __('ui.profile.intention_relationship'),
+                    'friendship'   => __('ui.profile.intention_friendship'),
+                    'both'         => __('ui.profile.intention_both'),
                 ];
                 $rsLabels = [
-                    'long_term'        => 'Long-term',
-                    'short_term'       => 'Short-term',
-                    'based_on_vibes'   => 'Based on vibes',
-                    'open_to_anything' => 'Open to anything',
+                    'long_term'        => __('ui.profile.long_term'),
+                    'short_term'       => __('ui.profile.short_term'),
+                    'based_on_vibes'   => __('ui.profile.based_on_vibes'),
+                    'open_to_anything' => __('ui.profile.open_to_anything'),
                 ];
                 $fsLabels = [
-                    'long_friendship'   => 'Long-term friendship',
-                    'activity_partners' => 'Activity partners',
-                    'language_exchange' => 'Language exchange',
-                    'online_friends'    => 'Online friends',
+                    'long_friendship'   => __('ui.profile.long_friendship'),
+                    'activity_partners' => __('ui.profile.activity_partners'),
+                    'language_exchange' => __('ui.profile.language_exchange'),
+                    'online_friends'    => __('ui.profile.online_friends'),
                 ];
                 $hasRelationship = in_array($intention, ['relationship', 'both']);
                 $hasFriendship   = in_array($intention, ['friendship', 'both']);
@@ -124,18 +124,18 @@
             @endphp
             @if($showSection)
                 <div class="py-4">
-                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Looking For</p>
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.profile.looking_for') }}</p>
                     @if($intention && isset($intentionLabels[$intention]))
                         <p class="font-sans text-y2k-violet text-sm mb-3">{{ $intentionLabels[$intention] }}</p>
                     @endif
                     @if($hasRelationship && $profile->is_monogamous !== null)
-                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Relationship structure</p>
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">{{ __('ui.profile.rel_structure') }}</p>
                         <p class="font-sans text-y2k-violet text-sm mb-3">
-                            {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous / open' }}
+                            {{ $profile->is_monogamous ? __('ui.profile.monogamous') : __('ui.profile.non_monogamous') }}
                         </p>
                     @endif
                     @if($hasRelationship && !empty($profile->relationship_style))
-                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Relationship style</p>
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">{{ __('ui.profile.rel_style') }}</p>
                         <div class="flex flex-wrap gap-2 mb-3">
                             @foreach($profile->relationship_style as $rs)
                                 @if(isset($rsLabels[$rs]))
@@ -147,7 +147,7 @@
                         </div>
                     @endif
                     @if($hasFriendship && !empty($profile->friendship_style))
-                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">Friendship style</p>
+                        <p class="font-sans text-y2k-violet/70 text-xs mb-1">{{ __('ui.profile.friendship_style') }}</p>
                         <div class="flex flex-wrap gap-2">
                             @foreach($profile->friendship_style as $fs)
                                 @if(isset($fsLabels[$fs]))
@@ -165,8 +165,8 @@
 
         {{-- Actions --}}
         <div class="mt-6 flex flex-wrap gap-3 justify-center animate-fade-in" style="animation-delay:200ms">
-            <a href="{{ route('hub.profile.edit') }}" class="btn-gradient px-6 py-2 text-sm">Edit Profile</a>
-            <a href="{{ route('hub.profile.index') }}" class="font-subheader text-y2k-pink hover:text-y2k transition px-4 py-2 rounded-y2k hover:bg-white/10">← Profile Menu</a>
+            <a href="{{ route('hub.profile.edit') }}" class="btn-gradient px-6 py-2 text-sm">{{ __('ui.profile.edit_profile_btn') }}</a>
+            <a href="{{ route('hub.profile.index') }}" class="font-subheader text-y2k-pink hover:text-y2k transition px-4 py-2 rounded-y2k hover:bg-white/10">{{ __('ui.profile.profile_menu_btn') }}</a>
         </div>
     </div>
 @endsection

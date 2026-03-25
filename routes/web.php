@@ -4,6 +4,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -11,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('auth.index');
 })->middleware('guest')->name('landing');
+
+// Language switch (accessible to guests and authenticated users)
+Route::post('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 
 // First-time onboarding (auth + verified, but NOT the onboarding middleware itself)
 Route::middleware(['auth', 'verified'])->group(function () {

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'My Profile • '.config('app.name'))
+@section('title', __('ui.profile.show_title') . ' • ' . config('app.name'))
 @push('head')
     <meta name="description" content="Your Connectify profile — everything about you in one place.">
 @endpush
@@ -14,13 +14,13 @@
     {{-- Back --}}
     <a href="{{ route('hub.profile.index') }}"
        class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Profile
+        {{ __('ui.common.back_to_profile') }}
     </a>
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
-        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">MY PROFILE</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-base">How others see you on Connectify</p>
+        <h1 class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.profile.show_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-base">{{ __('ui.profile.view_subtitle') }}</p>
     </div>
 
     {{-- Profile Hero Card --}}
@@ -49,11 +49,11 @@
             {{-- Profile Prompts --}}
             @php
                 $promptLabels = [
-                    'win_me_over'  => 'The way to win me over is...',
-                    'looking_for'  => "I'm looking for someone who...",
-                    'unusual'      => 'Something unusual about me is...',
-                    'love_talking' => 'I love talking about...',
-                    'best_day'     => 'My ideal day looks like...',
+                    'win_me_over'  => __('ui.profile.prompt_win_me_over'),
+                    'looking_for'  => __('ui.profile.prompt_looking_for'),
+                    'unusual'      => __('ui.profile.prompt_unusual'),
+                    'love_talking' => __('ui.profile.prompt_love_talking'),
+                    'best_day'     => __('ui.profile.prompt_best_day'),
                 ];
                 $filledPrompts = array_filter($profile->prompts ?? [], fn($v) => $v !== null && $v !== '');
             @endphp
@@ -89,7 +89,7 @@
                     </span>
                 @endif
                 <span class="px-3 py-1 text-xs font-sans text-y2k-violet/50 bg-white/30 rounded-y2k-full border border-y2k-violet/10">
-                    Joined {{ $profile->created_at?->format('M Y') ?? 'recently' }}
+                    Joined {{ $profile->created_at?->format('M Y') ?? __('ui.profile.recently_label') }}
                 </span>
             </div>
         </div>
@@ -102,7 +102,7 @@
         <div class="card-y2k animate-fade-in" style="animation-delay: 160ms">
             <div class="flex items-center gap-3 mb-3">
                 <span class="text-2xl">🧠</span>
-                <h3 class="font-subheader text-y2k text-base">Personality (MBTI)</h3>
+                <h3 class="font-subheader text-y2k text-base">{{ __('ui.profile.personality_mbti') }}</h3>
             </div>
             @if($profile->mbti)
                 @php
@@ -133,10 +133,10 @@
                     @endif
                 </div>
             @else
-                <p class="font-sans text-y2k-violet/50 text-sm">Not set yet</p>
+                <p class="font-sans text-y2k-violet/50 text-sm">{{ __('ui.profile.no_personality') }}</p>
                 <a href="{{ route('hub.profile.mbti') }}"
                    class="inline-block mt-3 text-xs font-subheader text-y2k-violet hover:text-y2k transition-colors">
-                    Take the MBTI test →
+                    {{ __('ui.profile.take_mbti_test') }}
                 </a>
             @endif
         </div>
@@ -145,7 +145,7 @@
         <div class="card-y2k animate-fade-in" style="animation-delay: 220ms">
             <div class="flex items-center gap-3 mb-3">
                 <span class="text-2xl">✨</span>
-                <h3 class="font-subheader text-y2k text-base">Sun Sign</h3>
+                <h3 class="font-subheader text-y2k text-base">{{ __('ui.profile.sun_sign') }}</h3>
             </div>
             @if($profile->horoscope?->horoscope_sign)
                 @php
@@ -162,10 +162,10 @@
                     <span class="font-header text-y2k text-2xl">{{ $sign }}</span>
                 </div>
             @else
-                <p class="font-sans text-y2k-violet/50 text-sm">Not set yet</p>
+                <p class="font-sans text-y2k-violet/50 text-sm">{{ __('ui.profile.no_personality') }}</p>
                 <a href="{{ route('hub.profile.horoscope') }}"
                    class="inline-block mt-3 text-xs font-subheader text-y2k-violet hover:text-y2k transition-colors">
-                    Set your sign →
+                    {{ __('ui.profile.set_sign') }}
                 </a>
             @endif
         </div>
@@ -177,10 +177,10 @@
         <div class="flex items-center justify-between mb-4">
             <div class="flex items-center gap-3">
                 <span class="text-2xl">💫</span>
-                <h3 class="font-subheader text-y2k text-base">Interests</h3>
+                <h3 class="font-subheader text-y2k text-base">{{ __('ui.profile.interests_label') }}</h3>
             </div>
             <a href="{{ route('hub.profile.interests') }}"
-               class="text-xs font-subheader text-y2k-violet hover:text-y2k transition-colors">Edit →</a>
+               class="text-xs font-subheader text-y2k-violet hover:text-y2k transition-colors">{{ __('ui.profile.edit_interests_link') }}</a>
         </div>
         @if($profile->interest_tags->count())
             <div class="flex flex-wrap gap-2">
@@ -191,10 +191,10 @@
                 @endforeach
             </div>
         @else
-            <p class="font-sans text-y2k-violet/50 text-sm">No interests added yet</p>
+            <p class="font-sans text-y2k-violet/50 text-sm">{{ __('ui.profile.no_interests_yet') }}</p>
             <a href="{{ route('hub.profile.interests') }}"
                class="inline-block mt-3 text-xs font-subheader text-y2k-violet hover:text-y2k transition-colors">
-                Add interests →
+                {{ __('ui.profile.add_interests') }}
             </a>
         @endif
     </div>
@@ -203,21 +203,21 @@
     @php
         $intention = $profile->connectify_intention;
         $intentionLabels = [
-            'relationship' => '💍 Relationship',
-            'friendship'   => '🤝 Friendship',
-            'both'         => '💍 Relationship & 🤝 Friendship',
+            'relationship' => __('ui.profile.intention_relationship'),
+            'friendship'   => __('ui.profile.intention_friendship'),
+            'both'         => __('ui.profile.intention_both'),
         ];
         $rsLabels = [
-            'long_term'        => 'Long-term',
-            'short_term'       => 'Short-term',
-            'based_on_vibes'   => 'Based on vibes',
-            'open_to_anything' => 'Open to anything',
+            'long_term'        => __('ui.profile.long_term'),
+            'short_term'       => __('ui.profile.short_term'),
+            'based_on_vibes'   => __('ui.profile.based_on_vibes'),
+            'open_to_anything' => __('ui.profile.open_to_anything'),
         ];
         $fsLabels = [
-            'long_friendship'   => 'Long-term friendship',
-            'activity_partners' => 'Activity partners',
-            'language_exchange' => 'Language exchange',
-            'online_friends'    => 'Online friends',
+            'long_friendship'   => __('ui.profile.long_friendship'),
+            'activity_partners' => __('ui.profile.activity_partners'),
+            'language_exchange' => __('ui.profile.language_exchange'),
+            'online_friends'    => __('ui.profile.online_friends'),
         ];
         $hasRelationship = in_array($intention, ['relationship', 'both']);
         $hasFriendship   = in_array($intention, ['friendship', 'both']);
@@ -229,19 +229,19 @@
     <div class="card-y2k animate-fade-in mt-5" style="animation-delay: 360ms">
         <div class="flex items-center gap-3 mb-4">
             <span class="text-2xl">🎯</span>
-            <h3 class="font-subheader text-y2k text-base">Looking For</h3>
+            <h3 class="font-subheader text-y2k text-base">{{ __('ui.profile.looking_for') }}</h3>
         </div>
         @if($intention && isset($intentionLabels[$intention]))
             <p class="font-sans text-y2k-violet text-sm mb-4">{{ $intentionLabels[$intention] }}</p>
         @endif
         @if($hasRelationship && $profile->is_monogamous !== null)
-            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-1">Relationship structure</p>
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-1">{{ __('ui.profile.rel_structure') }}</p>
             <p class="font-sans text-y2k-violet text-sm mb-4">
-                {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous / open' }}
+                {{ $profile->is_monogamous ? __('ui.profile.monogamous') : __('ui.profile.non_monogamous') }}
             </p>
         @endif
         @if($hasRelationship && !empty($profile->relationship_style))
-            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">Relationship style</p>
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">{{ __('ui.profile.rel_style') }}</p>
             <div class="flex flex-wrap gap-2 mb-4">
                 @foreach($profile->relationship_style as $rs)
                     @if(isset($rsLabels[$rs]))
@@ -253,7 +253,7 @@
             </div>
         @endif
         @if($hasFriendship && !empty($profile->friendship_style))
-            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">Friendship style</p>
+            <p class="font-subheader text-y2k-violet/60 text-xs uppercase tracking-wide mb-2">{{ __('ui.profile.friendship_style') }}</p>
             <div class="flex flex-wrap gap-2">
                 @foreach($profile->friendship_style as $fs)
                     @if(isset($fsLabels[$fs]))
@@ -270,7 +270,7 @@
     {{-- Edit Button --}}
     <div class="flex justify-center mt-8 animate-fade-in" style="animation-delay: 400ms">
         <a href="{{ route('hub.profile.edit') }}" class="btn-gradient px-8 py-3 text-base">
-            ✏️ Edit Profile
+            {{ __('ui.profile.edit_profile_btn') }}
         </a>
     </div>
 

@@ -32,10 +32,10 @@
         <span id="deco-9" class="deco-star absolute">✦</span>
     </div>
 
-    <h1 id="landing-title" class="text-6xl font-header text-y2k mb-4" style="position:relative;z-index:2">Connectify</h1>
-    <p id="landing-subtitle" class="font-subheader text-y2k-pink text-xl" style="position:relative;z-index:2">Find Your People</p>
+    <h1 id="landing-title" class="text-6xl font-header text-y2k mb-4" style="position:relative;z-index:2">{{ __('ui.common.app_name') }}</h1>
+    <p id="landing-subtitle" class="font-subheader text-y2k-pink text-xl" style="position:relative;z-index:2">{{ __('ui.auth.tagline') }}</p>
     <p id="landing-tagline" class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto" style="position:relative;z-index:2">
-        Connect with people who truly get you — by personality, interests, and values
+        {{ __('ui.auth.subtitle') }}
     </p>
 
     <!-- Options + Panels -->
@@ -45,26 +45,26 @@
         <div class="flex flex-row gap-3 justify-center">
             <button @click="panel = (panel === 'login' ? null : 'login')"
                     class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
-                🔮 Log In
+                {{ __('ui.auth.btn_login') }}
             </button>
             <button @click="panel = (panel === 'register' ? null : 'register')"
                     class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
-                ✨ Create Account
+                {{ __('ui.auth.btn_register') }}
             </button>
             <button @click="panel = (panel === 'about' ? null : 'about')"
                     class="btn-gradient landing-btn py-2! px-4! rounded-y2k-xl font-subheader text-sm!">
-                💫 About
+                {{ __('ui.auth.btn_about') }}
             </button>
         </div>
 
         <!-- Login Panel -->
         <div x-show="panel === 'login'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
-            <h2 class="text-xl font-header text-y2k mb-1 text-center">🔮 WELCOME BACK</h2>
-            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Log in to keep connecting with your matches</p>
+            <h2 class="text-xl font-header text-y2k mb-1 text-center">{{ __('ui.auth.login_title') }}</h2>
+            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">{{ __('ui.auth.login_subtitle') }}</p>
             <form method="POST" action="{{ route('login') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="login_email" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Email</label>
+                    <label for="login_email" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.email') }}</label>
                     <input id="login_email" class="input-y2k @error('email') border-red-400 @enderror"
                            type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" />
                     @error('email')
@@ -72,7 +72,7 @@
                     @enderror
                 </div>
                 <div>
-                    <label for="login_password" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Password</label>
+                    <label for="login_password" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.password') }}</label>
                     <input id="login_password" class="input-y2k @error('password') border-red-400 @enderror"
                            type="password" name="password" required autocomplete="current-password" />
                     @error('password')
@@ -81,20 +81,20 @@
                 </div>
                 <div class="flex items-center">
                     <input id="remember_me" type="checkbox" class="w-4 h-4 rounded border-y2k-violet/40 text-y2k focus:ring-y2k" name="remember">
-                    <label for="remember_me" class="ms-2 text-sm font-sans text-y2k-violet/80">Remember me</label>
+                    <label for="remember_me" class="ms-2 text-sm font-sans text-y2k-violet/80">{{ __('ui.auth.remember_me') }}</label>
                 </div>
                 <div class="flex flex-col gap-3 pt-2">
-                    <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">Log In</button>
+                    <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">{{ __('ui.auth.btn_submit_login') }}</button>
                     @if (Route::has('password.request'))
                         <a class="text-center text-sm text-y2k-pink hover:text-y2k font-subheader transition" href="{{ route('password.request') }}">
-                            Forgot your password?
+                            {{ __('ui.auth.forgot_password') }}
                         </a>
                     @endif
                 </div>
                 <div class="text-center border-t border-y2k-violet/20 pt-3">
                     <p class="text-sm text-y2k-violet/80 font-sans">
-                        Don't have an account?
-                        <button type="button" @click="panel = 'register'" class="text-y2k-pink hover:text-y2k font-subheader transition">Register here</button>
+                        {{ __('ui.auth.no_account') }}
+                        <button type="button" @click="panel = 'register'" class="text-y2k-pink hover:text-y2k font-subheader transition">{{ __('ui.auth.register_here') }}</button>
                     </p>
                 </div>
             </form>
@@ -102,12 +102,12 @@
 
         <!-- Register Panel -->
         <div x-show="panel === 'register'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
-            <h2 class="text-xl font-header text-y2k mb-1 text-center">✨ Create Your Account</h2>
-            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">Build your profile and start making real connections</p>
+            <h2 class="text-xl font-header text-y2k mb-1 text-center">{{ __('ui.auth.register_title') }}</h2>
+            <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">{{ __('ui.auth.register_subtitle') }}</p>
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
                 <div>
-                    <label for="reg_fname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">First Name</label>
+                    <label for="reg_fname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.first_name') }}</label>
                     <input id="reg_fname" class="input-y2k @error('fname') border-red-400 @enderror"
                            type="text" name="fname" value="{{ old('fname') }}" required autocomplete="given-name" />
                     @error('fname')
@@ -115,7 +115,7 @@
                     @enderror
                 </div>
                 <div>
-                    <label for="reg_lname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Last Name</label>
+                    <label for="reg_lname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.last_name') }}</label>
                     <input id="reg_lname" class="input-y2k @error('lname') border-red-400 @enderror"
                            type="text" name="lname" value="{{ old('lname') }}" required autocomplete="family-name" />
                     @error('lname')
@@ -123,7 +123,7 @@
                     @enderror
                 </div>
                 <div>
-                    <label for="reg_email" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Email</label>
+                    <label for="reg_email" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.email') }}</label>
                     <input id="reg_email" class="input-y2k @error('email') border-red-400 @enderror"
                            type="email" name="email" value="{{ old('email') }}" required autocomplete="username" />
                     @error('email')
@@ -131,7 +131,7 @@
                     @enderror
                 </div>
                 <div>
-                    <label for="reg_password" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Password</label>
+                    <label for="reg_password" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.password') }}</label>
                     <input id="reg_password" class="input-y2k @error('password') border-red-400 @enderror"
                            type="password" name="password" required autocomplete="new-password" />
                     @error('password')
@@ -139,7 +139,7 @@
                     @enderror
                 </div>
                 <div>
-                    <label for="reg_password_confirmation" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">Confirm Password</label>
+                    <label for="reg_password_confirmation" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.password_confirm') }}</label>
                     <input id="reg_password_confirmation" class="input-y2k @error('password_confirmation') border-red-400 @enderror"
                            type="password" name="password_confirmation" required autocomplete="new-password" />
                     @error('password_confirmation')
@@ -147,12 +147,12 @@
                     @enderror
                 </div>
                 <div class="flex flex-col gap-3 pt-2">
-                    <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">Create Account</button>
+                    <button type="submit" class="btn-gradient w-full py-3 rounded-y2k-xl font-subheader">{{ __('ui.auth.btn_submit_register') }}</button>
                 </div>
                 <div class="text-center border-t border-y2k-violet/20 pt-3">
                     <p class="text-sm text-y2k-violet/80 font-sans">
-                        Already have an account?
-                        <button type="button" @click="panel = 'login'" class="text-y2k-pink hover:text-y2k font-subheader transition">Log in here</button>
+                        {{ __('ui.auth.have_account') }}
+                        <button type="button" @click="panel = 'login'" class="text-y2k-pink hover:text-y2k font-subheader transition">{{ __('ui.auth.login_here') }}</button>
                     </p>
                 </div>
             </form>
@@ -160,27 +160,27 @@
 
         <!-- About Panel -->
         <div x-show="panel === 'about'" x-transition x-cloak class="mt-4 card-y2k landing-panel">
-            <h2 class="text-xl font-header text-y2k mb-4 text-center">💫 About Connectify</h2>
+            <h2 class="text-xl font-header text-y2k mb-4 text-center">{{ __('ui.auth.about_title') }}</h2>
             <div class="space-y-4">
                 <div class="flex items-start gap-3">
                     <span class="text-2xl">✨</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Express Yourself</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">Set your interests, personality type, and vibe — let people see the real you</p>
+                        <h3 class="font-subheader text-y2k mb-1">{{ __('ui.auth.about_1_title') }}</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">{{ __('ui.auth.about_1_text') }}</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
                     <span class="text-2xl">💌</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Find Your People</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">Browse people who match your personality, values, and interests — plus optional astrology insights</p>
+                        <h3 class="font-subheader text-y2k mb-1">{{ __('ui.auth.about_2_title') }}</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">{{ __('ui.auth.about_2_text') }}</p>
                     </div>
                 </div>
                 <div class="flex items-start gap-3">
                     <span class="text-2xl">💬</span>
                     <div>
-                        <h3 class="font-subheader text-y2k mb-1">Start Connecting</h3>
-                        <p class="font-sans text-y2k-violet/80 text-sm">Send a match request and start a real conversation with the people you click with</p>
+                        <h3 class="font-subheader text-y2k mb-1">{{ __('ui.auth.about_3_title') }}</h3>
+                        <p class="font-sans text-y2k-violet/80 text-sm">{{ __('ui.auth.about_3_text') }}</p>
                     </div>
                 </div>
             </div>
@@ -190,7 +190,7 @@
 
     <!-- Footer -->
     <div id="landing-footer" class="mt-8 text-center text-xs text-y2k-violet font-sans" style="position:relative;z-index:2">
-        <p>🔒 Private • Secure • Free</p>
+        <p>{{ __('ui.auth.footer') }}</p>
     </div>
 @endsection
 

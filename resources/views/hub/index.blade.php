@@ -121,9 +121,9 @@
     <a href="{{ route('hub.profile.index') }}" class="hub-node">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">👤</div>
-            <div class="font-subheader text-y2k-pink" style="font-size: 0.85rem;">Profile</div>
+            <div class="font-subheader text-y2k-pink" style="font-size: 0.85rem;">{{ __('ui.hub.profile_label') }}</div>
             <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
-                Manage your account
+                {{ __('ui.hub.profile_desc') }}
             </p>
         </div>
     </a>
@@ -131,9 +131,9 @@
     <a href="{{ route('connectify.index') }}" class="hub-node">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💫</div>
-            <div class="font-subheader text-y2k" style="font-size: 0.85rem;">Connectify</div>
+            <div class="font-subheader text-y2k" style="font-size: 0.85rem;">{{ __('ui.hub.connectify_label') }}</div>
             <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
-                Connect with others
+                {{ __('ui.hub.connectify_desc') }}
             </p>
         </div>
     </a>
@@ -141,9 +141,9 @@
     <a href="{{ route('hub.chat.index') }}" class="hub-node">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">💬</div>
-            <div class="font-subheader text-y2k-violet" style="font-size: 0.85rem;">Chat</div>
+            <div class="font-subheader text-y2k-violet" style="font-size: 0.85rem;">{{ __('ui.hub.chat_label') }}</div>
             <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
-                Message your matches
+                {{ __('ui.hub.chat_desc') }}
             </p>
         </div>
     </a>
@@ -152,9 +152,9 @@
     <a href="{{ route('hub.admin.index') }}" class="hub-node">
         <div class="hub-node-inner">
             <div style="font-size: 2rem; line-height: 1; margin-bottom: 0.5rem;">🛡️</div>
-            <div class="font-subheader text-y2k-magenta" style="font-size: 0.85rem;">Admin</div>
+            <div class="font-subheader text-y2k-magenta" style="font-size: 0.85rem;">{{ __('ui.hub.admin_label') }}</div>
             <p class="font-sans hub-node-description" style="font-size: 0.7rem; margin-top: 0.3rem; line-height: 1.3;">
-                Site management
+                {{ __('ui.hub.admin_desc') }}
             </p>
         </div>
     </a>
@@ -168,7 +168,7 @@
     <button type="submit"
             class="font-subheader text-y2k-pink border border-y2k-pink/40 rounded-y2k transition hover:bg-y2k-pink/20"
             style="font-size: 0.78rem; padding: 0.45rem 1.25rem; letter-spacing: 0.04em;">
-        🚪 Log Out
+        {{ __('ui.hub.logout') }}
     </button>
 </form>
 

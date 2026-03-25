@@ -17,8 +17,8 @@
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">PROFILE</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Someone who might be your person</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.connectify.profile_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.connectify.profile_subtitle') }}</p>
     </div>
 
     {{-- ── Main profile card ──────────────────────────────────────── --}}
@@ -45,7 +45,7 @@
         {{-- Biography --}}
         @if ($profile->biography)
         <div class="py-5 border-b border-white/10">
-            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-2">About</p>
+            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-2">{{ __('ui.profile.about_label') }}</p>
             <p class="font-sans text-y2k-violet/80 text-sm leading-relaxed">{{ $profile->biography }}</p>
         </div>
         @endif
@@ -53,11 +53,11 @@
         {{-- Prompts --}}
         @php
             $promptLabels = [
-                'win_me_over'  => 'The way to win me over is…',
-                'looking_for'  => "I'm looking for someone who…",
-                'unusual'      => 'Something unusual about me is…',
-                'love_talking' => 'I love talking about…',
-                'best_day'     => 'My ideal day looks like…',
+                'win_me_over'  => __('ui.profile.prompt_win_me_over'),
+                'looking_for'  => __('ui.profile.prompt_looking_for'),
+                'unusual'      => __('ui.profile.prompt_unusual'),
+                'love_talking' => __('ui.profile.prompt_love_talking'),
+                'best_day'     => __('ui.profile.prompt_best_day'),
             ];
             $filledPrompts = array_filter($profile->prompts ?? [], fn($v) => $v !== null && $v !== '');
         @endphp
@@ -74,7 +74,7 @@
 
         {{-- Personality badges --}}
         <div class="py-5 border-b border-white/10">
-            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Personality</p>
+            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.connectify.personality_label') }}</p>
             <div class="flex flex-wrap gap-3">
                 @if ($profile->mbti)
                 <div class="flex flex-col items-center px-5 py-3 bg-y2k/10 border border-y2k/25 rounded-y2k min-w-24">
@@ -96,14 +96,14 @@
                 @endif
 
                 @if (!$profile->mbti && !$profile->horoscope?->horoscope_sign)
-                <p class="font-sans text-y2k-violet/40 text-sm">No personality data set yet.</p>
+                <p class="font-sans text-y2k-violet/40 text-sm">{{ __('ui.connectify.no_personality_data') }}</p>
                 @endif
             </div>
         </div>
 
         {{-- Interests --}}
         <div class="py-5 border-b border-white/10">
-            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Interests</p>
+            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.profile.interests_label') }}</p>
             @if ($profile->interest_tags->count())
             <div class="flex flex-wrap gap-2">
                 @foreach ($profile->interest_tags as $tag)
@@ -113,7 +113,7 @@
                 @endforeach
             </div>
             @else
-            <p class="font-sans text-y2k-violet/40 text-sm">No interests added yet.</p>
+            <p class="font-sans text-y2k-violet/40 text-sm">{{ __('ui.profile.no_interests_yet') }}</p>
             @endif
         </div>
 
@@ -121,21 +121,21 @@
         @php
             $intention = $profile->connectify_intention;
             $intentionLabels = [
-                'relationship' => '💍 Relationship',
-                'friendship'   => '🤝 Friendship',
-                'both'         => '💍 Relationship & 🤝 Friendship',
+                'relationship' => __('ui.profile.intention_relationship'),
+                'friendship'   => __('ui.profile.intention_friendship'),
+                'both'         => __('ui.profile.intention_both'),
             ];
             $rsLabels = [
-                'long_term'        => 'Long-term',
-                'short_term'       => 'Short-term',
-                'based_on_vibes'   => 'Based on vibes',
-                'open_to_anything' => 'Open to anything',
+                'long_term'        => __('ui.profile.long_term'),
+                'short_term'       => __('ui.profile.short_term'),
+                'based_on_vibes'   => __('ui.profile.based_on_vibes'),
+                'open_to_anything' => __('ui.profile.open_to_anything'),
             ];
             $fsLabels = [
-                'long_friendship'   => 'Long-term friendship',
-                'activity_partners' => 'Activity partners',
-                'language_exchange' => 'Language exchange',
-                'online_friends'    => 'Online friends',
+                'long_friendship'   => __('ui.profile.long_friendship'),
+                'activity_partners' => __('ui.profile.activity_partners'),
+                'language_exchange' => __('ui.profile.language_exchange'),
+                'online_friends'    => __('ui.profile.online_friends'),
             ];
             $hasRelationship = in_array($intention, ['relationship', 'both']);
             $hasFriendship   = in_array($intention, ['friendship', 'both']);
@@ -145,18 +145,18 @@
         @endphp
         @if($showLookingFor)
         <div class="py-5">
-            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">Looking For</p>
+            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.profile.looking_for') }}</p>
             @if($intention && isset($intentionLabels[$intention]))
                 <p class="font-sans text-y2k-violet text-sm mb-3">{{ $intentionLabels[$intention] }}</p>
             @endif
             @if($hasRelationship && $profile->is_monogamous !== null)
-                <p class="font-sans text-y2k-violet/60 text-xs mb-1">Relationship structure</p>
+                <p class="font-sans text-y2k-violet/60 text-xs mb-1">{{ __('ui.profile.rel_structure') }}</p>
                 <p class="font-sans text-y2k-violet text-sm mb-3">
-                    {{ $profile->is_monogamous ? '💍 Monogamous' : '🌈 Non-monogamous / open' }}
+                    {{ $profile->is_monogamous ? __('ui.profile.monogamous') : __('ui.profile.non_monogamous') }}
                 </p>
             @endif
             @if($hasRelationship && !empty($profile->relationship_style))
-                <p class="font-sans text-y2k-violet/60 text-xs mb-1">Relationship style</p>
+                <p class="font-sans text-y2k-violet/60 text-xs mb-1">{{ __('ui.profile.rel_style') }}</p>
                 <div class="flex flex-wrap gap-2 mb-3">
                     @foreach($profile->relationship_style as $rs)
                         @if(isset($rsLabels[$rs]))
@@ -168,7 +168,7 @@
                 </div>
             @endif
             @if($hasFriendship && !empty($profile->friendship_style))
-                <p class="font-sans text-y2k-violet/60 text-xs mb-1">Friendship style</p>
+                <p class="font-sans text-y2k-violet/60 text-xs mb-1">{{ __('ui.profile.friendship_style') }}</p>
                 <div class="flex flex-wrap gap-2">
                     @foreach($profile->friendship_style as $fs)
                         @if(isset($fsLabels[$fs]))
@@ -188,24 +188,24 @@
     <div class="mt-6 animate-fade-in" style="animation-delay: 200ms">
         @if ($myHasChart && $profile->horoscope?->is_full_chart)
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k text-base mb-1">Explore your astrological connection</p>
-            <p class="font-sans text-y2k-violet/65 text-sm mb-5">Run a full synastry chart to see how your planetary placements align with theirs.</p>
+            <p class="font-subheader text-y2k text-base mb-1">{{ __('ui.connectify.synastry_cta_title') }}</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">{{ __('ui.connectify.synastry_cta_hint') }}</p>
             <form method="POST" action="{{ route('connectify.horoscope-matching.calculate') }}">
                 @csrf
                 <input type="hidden" name="profile_b_id" value="{{ $profile->id }}">
                 <button type="submit" class="btn-gradient px-8 py-2.5 text-sm">
-                    ✨ Calculate Synastry
+                    {{ __('ui.connectify.calc_synastry') }}
                 </button>
             </form>
         </div>
         @elseif (!$myHasChart)
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k-violet/70 text-sm mb-3">Save your birth chart to unlock synastry calculations.</p>
-            <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
+            <p class="font-subheader text-y2k-violet/70 text-sm mb-3">{{ __('ui.connectify.missing_chart') }}</p>
+            <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">{{ __('ui.connectify.go_birth_chart') }}</a>
         </div>
         @else
         <div class="card-y2k text-center">
-            <p class="font-sans text-y2k-violet/50 text-sm">This profile hasn't saved a full birth chart yet — synastry can't be calculated.</p>
+            <p class="font-sans text-y2k-violet/50 text-sm">{{ __('ui.connectify.other_missing_chart') }}</p>
         </div>
         @endif
     </div>
@@ -219,13 +219,13 @@
         @if (!$matchRecord)
         {{-- No relationship yet — offer to request --}}
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k text-base mb-1">Interested in connecting?</p>
-            <p class="font-sans text-y2k-violet/65 text-sm mb-5">Send {{ $profile->display_name }} a match request.</p>
+            <p class="font-subheader text-y2k text-base mb-1">{{ __('ui.connectify.connect_title') }}</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">{{ __('ui.connectify.connect_hint', ['name' => $profile->display_name]) }}</p>
             <form method="POST" action="{{ route('connectify.request.send') }}">
                 @csrf
                 <input type="hidden" name="profile_id" value="{{ $profile->id }}">
                 <button type="submit" class="btn-gradient px-8 py-2.5 text-sm">
-                    💌 Request Match
+                    {{ __('ui.connectify.send_request') }}
                 </button>
             </form>
         </div>
@@ -233,27 +233,27 @@
         @elseif ($matchRecord->user_id_1 == $myUserId && $matchRecord->status === \App\Models\Matching::STATUS_PENDING)
         {{-- Current user sent a request, still pending --}}
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k-violet/70 text-sm">Your match request is waiting for a response.</p>
-            <p class="font-sans text-y2k-violet/45 text-xs mt-1">Sent — pending acceptance</p>
+            <p class="font-subheader text-y2k-violet/70 text-sm">{{ __('ui.connectify.request_sent') }}</p>
+            <p class="font-sans text-y2k-violet/45 text-xs mt-1">{{ __('ui.connectify.pending_acceptance') }}</p>
         </div>
 
         @elseif ($matchRecord->user_id_2 == $myUserId && $matchRecord->status === \App\Models\Matching::STATUS_PENDING)
         {{-- This profile has sent a request to current user — show waiting area actions --}}
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k text-base mb-1">{{ $profile->display_name }} wants to connect!</p>
-            <p class="font-sans text-y2k-violet/65 text-sm mb-5">They are waiting in your Waiting Area.</p>
+            <p class="font-subheader text-y2k text-base mb-1">{{ __('ui.connectify.wants_to_connect', ['name' => $profile->display_name]) }}</p>
+            <p class="font-sans text-y2k-violet/65 text-sm mb-5">{{ __('ui.connectify.waiting_hint') }}</p>
             <div class="flex justify-center gap-3">
                 <form method="POST" action="{{ route('connectify.request.accept', $matchRecord->id) }}">
                     @csrf
-                    <button type="submit" class="btn-gradient px-6 py-2.5 text-sm">✓ Accept</button>
+                    <button type="submit" class="btn-gradient px-6 py-2.5 text-sm">✓ {{ __('ui.connectify.accept') }}</button>
                 </form>
                 <form method="POST" action="{{ route('connectify.request.deny', $matchRecord->id) }}">
                     @csrf
-                    <button type="submit" class="px-6 py-2.5 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">✕ Deny</button>
+                    <button type="submit" class="px-6 py-2.5 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/25 hover:border-y2k-violet/50 rounded-y2k transition">✕ {{ __('ui.connectify.deny') }}</button>
                 </form>
                 <form method="POST" action="{{ route('connectify.request.block', $matchRecord->id) }}">
                     @csrf
-                    <button type="submit" class="px-4 py-2.5 text-xs font-sans text-y2k-violet/35 hover:text-y2k-violet/60 border border-y2k-violet/10 hover:border-y2k-violet/25 rounded-y2k transition">Block</button>
+                    <button type="submit" class="px-4 py-2.5 text-xs font-sans text-y2k-violet/35 hover:text-y2k-violet/60 border border-y2k-violet/10 hover:border-y2k-violet/25 rounded-y2k transition">{{ __('ui.connectify.block') }}</button>
                 </form>
             </div>
         </div>
@@ -261,7 +261,7 @@
         @elseif ($matchRecord->status === \App\Models\Matching::STATUS_ACCEPTED)
         {{-- Matched --}}
         <div class="card-y2k text-center">
-            <p class="font-subheader text-y2k text-base">✨ You are matched with {{ $profile->display_name }}!</p>
+            <p class="font-subheader text-y2k text-base">{{ __('ui.connectify.already_matched', ['name' => $profile->display_name]) }}</p>
         </div>
         @endif
     </div>
@@ -282,7 +282,7 @@
     {{-- ── Back nav ─────────────────────────────────────────────────── --}}
     <div class="mt-6 text-center animate-fade-in" style="animation-delay: 260ms">
         <a href="{{ route('connectify.matching') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            ← Back to Matches
+            {{ __('ui.connectify.back_to_matches') }}
         </a>
     </div>
 

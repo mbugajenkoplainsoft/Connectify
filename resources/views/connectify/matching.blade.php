@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Matching • '.config('app.name'))
+@section('title', __('ui.connectify.matches_title') . ' • ' . config('app.name'))
 
 @push('head')
 <style>
@@ -33,8 +33,8 @@
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">YOUR MATCHES</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">People who resonate with you</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.connectify.matching_title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.connectify.matching_subtitle') }}</p>
     </div>
 
     {{-- ── Two-column layout ────────────────────────────────────────── --}}
@@ -46,9 +46,9 @@
             {{-- ── No birth chart warning ──────────────────────────── --}}
             @if(!($myHasChart ?? false))
             <div class="card-y2k animate-fade-in text-center">
-                <p class="font-subheader text-y2k-violet text-base mb-2">Your birth chart is not saved yet.</p>
+                <p class="font-subheader text-y2k-violet text-base mb-2">{{ __('ui.connectify.no_birth_chart') }}</p>
                 <p class="font-sans text-y2k-violet/70 text-sm mb-4">Matching still works with {{ ($myHasMbti ?? false) ? 'MBTI and interests' : 'interests' }}. Astrology filters unlock once you save a birth chart.</p>
-                <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">Go to Birth Chart →</a>
+                <a href="{{ route('birthchart.input') }}" class="btn-gradient px-6 py-2 text-sm">{{ __('ui.connectify.go_birth_chart') }}</a>
             </div>
             @endif
 
@@ -66,7 +66,7 @@
 @if(($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <div>
                         <a href="{{ route('connectify.matching') }}" class="inline-block px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
-                            Reset filters
+                            {{ __('ui.connectify.reset_filters') }}
                         </a>
                     </div>
                     @endif
@@ -76,7 +76,7 @@
                         <div class="mb-5">
                             <div class="flex justify-between items-center mb-2">
                                 <label for="min_match" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
-                                    Minimum Match
+                                    {{ __('ui.connectify.min_score') }}
                                 </label>
                                 <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="minMatch + '%'"></span>
                             </div>
@@ -205,7 +205,7 @@
 
             @if($ranked->isEmpty())
             <div class="card-y2k animate-fade-in text-center text-y2k-violet/60 font-sans text-sm" style="animation-delay: 100ms">
-                No matchable profiles found yet. Check back later!
+                {{ __('ui.connectify.no_matches') }}
             </div>
             @else
             <div class="space-y-3">
@@ -280,7 +280,7 @@
             {{-- ── Back nav ─────────────────────────────────────────── --}}
             <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">
                 <a href="{{ route('connectify.index') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-                    ← Back to Connectify
+                    {{ __('ui.connectify.back_connectify') }}
                 </a>
             </div>
 

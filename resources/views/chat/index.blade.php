@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Chat • '.config('app.name'))
+@section('title', __('ui.chat.title') . ' • ' . config('app.name'))
 
 @push('head')
     <meta name="description" content="Chat with your matches on Connectify.">
@@ -18,8 +18,8 @@
 
     {{-- Header --}}
     <div class="text-center mb-8 animate-fade-in">
-        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">CHAT</h1>
-        <p class="mt-2 font-subheader text-y2k-pink text-lg">Message your matches</p>
+        <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.chat.title') }}</h1>
+        <p class="mt-2 font-subheader text-y2k-pink text-lg">{{ __('ui.chat.subtitle') }}</p>
     </div>
 
     {{-- Flash messages --}}
@@ -37,20 +37,19 @@
     {{-- Back to Hub --}}
     <div class="mb-6 animate-fade-in">
         <a href="{{ route('hub') }}" class="font-sans text-sm text-y2k-violet/60 hover:text-y2k-violet transition">
-            ← Back to Hub
+            {{ __('ui.common.back_to_hub') }}
         </a>
     </div>
 
     {{-- Conversation list --}}
     @if($conversations->isEmpty())
         <div class="card-y2k animate-fade-in text-center" style="animation-delay: 80ms">
-            <p class="font-subheader text-y2k-violet text-lg mb-2">No chats yet ✨</p>
+            <p class="font-subheader text-y2k-violet text-lg mb-2">{{ __('ui.chat.no_chats') }}</p>
             <p class="font-sans text-y2k-violet/60 text-sm mb-4">
-                You can only chat with people you've matched with.<br>
-                Head to Connectify to find your matches!
+                {!! nl2br(e(__('ui.chat.no_chats_hint'))) !!}
             </p>
             <a href="{{ route('connectify.index') }}" class="btn-gradient px-6 py-2 text-sm">
-                Go to Connectify →
+                {{ __('ui.chat.go_connectify') }}
             </a>
         </div>
     @else
@@ -100,7 +99,7 @@
                                 @endif
                             </p>
                         @else
-                            <p class="font-sans text-y2k-violet/35 text-sm italic mt-0.5">No messages yet</p>
+                            <p class="font-sans text-y2k-violet/35 text-sm italic mt-0.5">{{ __('ui.chat.no_messages_yet') }}</p>
                         @endif
                     </div>
 
@@ -118,28 +117,28 @@
                 <div class="flex gap-2 mt-4 pt-3 border-t border-white/10">
                     <a href="{{ route('hub.chat.show', $matching->id) }}"
                        class="flex-1 text-center px-4 py-2 font-subheader text-sm btn-gradient rounded-y2k">
-                        💬 Open Chat
+                        {{ __('ui.chat.open_chat') }}
                     </a>
 
                     {{-- Delete chat --}}
                     <form method="POST" action="{{ route('hub.chat.delete', $matching->id) }}" class="inline"
-                          onsubmit="return confirm('Delete this chat? All messages will be permanently removed for both users.')">
+                          onsubmit="return confirm('{{ __('ui.chat.confirm_delete') }}')">
                         @csrf
                         @method('DELETE')
                         <button type="submit"
                                 class="px-3 py-2 font-subheader text-sm text-y2k-violet/50 border border-y2k-violet/20 rounded-y2k hover:bg-y2k-violet/10 hover:text-y2k-violet transition"
-                                title="Delete chat">
+                                title="{{ __('ui.chat.delete_chat') }}">
                             🗑
                         </button>
                     </form>
 
                     {{-- Block user --}}
                     <form method="POST" action="{{ route('hub.chat.block', $matching->id) }}" class="inline"
-                          onsubmit="return confirm('Block {{ addslashes($profile?->display_name ?? $other?->name ?? 'this user') }}? This will remove the match and all messages.')">
+                          onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($profile?->display_name ?? $other?->name ?? 'this user')]) }}')">
                         @csrf
                         <button type="submit"
                                 class="px-3 py-2 font-subheader text-sm text-red-400/70 border border-red-400/20 rounded-y2k hover:bg-red-400/10 hover:text-red-400 transition"
-                                title="Block user">
+                                title="{{ __('ui.chat.block_user') }}">
                             🚫
                         </button>
                     </form>
