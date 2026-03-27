@@ -20,9 +20,9 @@ function validOnboardingPayload(array $overrides = []): array
         'relationship_style' => ['long_term'],
         'friendship_style' => ['long_friendship'],
         'preferred_genders' => ['woman'],
-        'match_weight_zodiac' => 20,
-        'match_weight_mbti' => 30,
-        'match_weight_interests' => 50,
+        'match_weight_zodiac' => 15,
+        'match_weight_mbti' => 35,
+        'match_weight_interests' => 80,
     ], $overrides);
 }
 
@@ -39,6 +39,9 @@ test('completed onboarding creates the profile and settings record', function ()
         'display_name' => 'Stargazer',
         'connectify_intention' => 'both',
         'is_monogamous' => true,
+        'match_weight_zodiac' => 15,
+        'match_weight_mbti' => 35,
+        'match_weight_interests' => 80,
     ]);
 
     $settings = SettingsUser::where('user_id', $user->id)->first();

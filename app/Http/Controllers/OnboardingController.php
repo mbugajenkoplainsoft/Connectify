@@ -51,16 +51,6 @@ class OnboardingController extends Controller
             'match_weight_interests'=> ['required', 'integer', 'min:0', 'max:100'],
         ]);
 
-        $weightSum = $validated['match_weight_zodiac']
-                   + $validated['match_weight_mbti']
-                   + $validated['match_weight_interests'];
-
-        if ($weightSum !== 100) {
-            return back()
-                ->withErrors(['match_weights' => 'Your matching weights must add up to exactly 100%.'])
-                ->withInput();
-        }
-
         /** @var \App\Models\User $user */
         $user = $request->user();
 
