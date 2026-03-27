@@ -16,14 +16,26 @@
         <form method="POST" action="{{ route('register') }}" class="space-y-6">
             @csrf
 
-            <!-- Name -->
+            <!-- First Name -->
             <div>
-                <label for="name" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
-                    {{ __('Name') }}
+                <label for="fname" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                    {{ __('First Name') }}
                 </label>
-                <input id="name" class="input-y2k @error('name') border-red-400 @enderror" 
-                       type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-                @error('name')
+                <input id="fname" class="input-y2k @error('fname') border-red-400 @enderror"
+                       type="text" name="fname" value="{{ old('fname') }}" required autofocus autocomplete="given-name" />
+                @error('fname')
+                    <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+                @enderror
+            </div>
+
+            <!-- Last Name -->
+            <div>
+                <label for="lname" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
+                    {{ __('Last Name') }}
+                </label>
+                <input id="lname" class="input-y2k @error('lname') border-red-400 @enderror"
+                       type="text" name="lname" value="{{ old('lname') }}" required autocomplete="family-name" />
+                @error('lname')
                     <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                 @enderror
             </div>
@@ -33,8 +45,8 @@
                 <label for="email" class="block text-sm font-subheader text-y2k-violet-dark mb-2 font-semibold">
                     {{ __('Email') }}
                 </label>
-                <input id="email" class="input-y2k @error('email') border-red-400 @enderror" 
-                       type="email" name="email" :value="old('email')" required autocomplete="username" />
+                <input id="email" class="input-y2k @error('email') border-red-400 @enderror"
+                       type="email" name="email" value="{{ old('email') }}" required autocomplete="username" />
                 @error('email')
                     <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                 @enderror

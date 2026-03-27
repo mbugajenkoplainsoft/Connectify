@@ -8,14 +8,15 @@ test('registration screen can be rendered', function () {
 
 test('new users can register', function () {
     $response = $this->post('/register', [
-        'name' => 'Test User',
+        'fname' => 'Test',
+        'lname' => 'User',
         'email' => 'test@example.com',
         'password' => 'password',
         'password_confirmation' => 'password',
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('hub', absolute: false));
+    $response->assertRedirect(route('verification.notice', absolute: false));
 });
 
 test('register panel stays open when registration fails on landing page', function () {
