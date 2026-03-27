@@ -1,12 +1,24 @@
 @extends('layouts.app')
 
-@section('title', __('ui.onboarding.title') . ' • Set Up Your Profile')
+@section('title', __('ui.onboarding.title') . ' - Set Up Your Profile')
+@push('head')
+<style>
+    input[type=range].weight-slider { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 9999px; outline: none; cursor: pointer; }
+    input[type=range].weight-slider::-webkit-slider-runnable-track { height: 8px; border-radius: 9999px; }
+    input[type=range].weight-slider::-moz-range-track { height: 8px; border-radius: 9999px; background: rgba(255,255,255,.10); }
+    input[type=range].weight-slider::-moz-range-progress { height: 8px; border-radius: 9999px; background: linear-gradient(to right, #4421F5, #9333ea, #D625FA); box-shadow: 0 0 6px rgba(214,37,250,.5); }
+    input[type=range].weight-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: linear-gradient(135deg, #4421F5, #D625FA); border: 2px solid rgba(255,255,255,.40); cursor: pointer; box-shadow: 0 0 10px rgba(214,37,250,.65), 0 2px 4px rgba(0,0,0,.4); transition: transform .15s ease, box-shadow .15s ease; }
+    input[type=range].weight-slider::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 18px rgba(214,37,250,.85), 0 2px 6px rgba(0,0,0,.4); }
+    input[type=range].weight-slider::-webkit-slider-thumb:active { transform: scale(1.1); }
+    input[type=range].weight-slider::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: linear-gradient(135deg, #4421F5, #D625FA); border: 2px solid rgba(255,255,255,.40); cursor: pointer; box-shadow: 0 0 10px rgba(214,37,250,.65), 0 2px 4px rgba(0,0,0,.4); transition: transform .15s ease, box-shadow .15s ease; }
+</style>
+@endpush
 
 @php
     // If validation failed, resume on the step that has the first error
     $initialStep = 1;
     $step2Fields = ['connectify_intention', 'is_monogamous', 'relationship_style', 'friendship_style'];
-    $step3Fields = ['preferred_genders', 'match_weight_zodiac', 'match_weight_mbti', 'match_weight_interests', 'match_weights'];
+    $step3Fields = ['preferred_genders', 'match_weight_zodiac', 'match_weight_mbti', 'match_weight_interests'];
     if ($errors->hasAny($step3Fields)) {
         $initialStep = 3;
     } elseif ($errors->hasAny($step2Fields)) {
@@ -45,14 +57,28 @@
                 'relationshipStyle' => __('ui.onboarding.validation_relationship_style'),
                 'friendshipStyle' => __('ui.onboarding.validation_friendship_style'),
                 'preferredGenders' => __('ui.onboarding.validation_preferred_genders'),
-                'weights' => __('ui.onboarding.validation_weights'),
             ]),
 
-            get weightsSum() {
-                return parseInt(this.zodiac) + parseInt(this.mbti) + parseInt(this.interests);
+            normalizeWeight(value) {
+                const parsed = parseInt(value, 10);
+
+                if (Number.isNaN(parsed)) {
+                    return 0;
+                }
+
+                return Math.min(100, Math.max(0, parsed));
             },
-            get weightsOk() {
-                return this.weightsSum === 100;
+            label(value) {
+                if (value === 0) return @js(__('ui.onboarding.weight_level_off'));
+                if (value <= 25) return @js(__('ui.onboarding.weight_level_low'));
+                if (value <= 60) return @js(__('ui.onboarding.weight_level_medium'));
+                if (value <= 85) return @js(__('ui.onboarding.weight_level_high'));
+                return @js(__('ui.onboarding.weight_level_dominant'));
+            },
+            get activeWeightTotal() {
+                return this.normalizeWeight(this.interests)
+                    + this.normalizeWeight(this.mbti)
+                    + this.normalizeWeight(this.zodiac);
             },
 
             isRelationshipIntent() {
@@ -69,7 +95,7 @@
             resetStepErrors(step) {
                 const stepErrors = {
                     2: ['intention', 'monogamy', 'relationshipStyle', 'friendshipStyle'],
-                    3: ['preferredGenders', 'weights'],
+                    3: ['preferredGenders'],
                 };
 
                 (stepErrors[step] || []).forEach((key) => this.clearError(key));
@@ -159,11 +185,6 @@
                         isValid = false;
                     }
 
-                    if (!this.weightsOk) {
-                        this.errors.weights = this.messages.weights;
-                        isValid = false;
-                    }
-
                     return isValid;
                 }
 
@@ -180,22 +201,8 @@
                 return null;
             },
 
-            adjustWeight(changed, rawVal) {
-                this.clearError('weights');
-
-                const v = Math.min(100, Math.max(0, parseInt(rawVal) || 0));
-                this[changed] = v;
-                const others = ['zodiac', 'mbti', 'interests'].filter(k => k !== changed);
-                const remaining = 100 - v;
-                const currentSum = this[others[0]] + this[others[1]];
-                if (currentSum === 0) {
-                    this[others[0]] = Math.floor(remaining / 2);
-                    this[others[1]] = remaining - Math.floor(remaining / 2);
-                } else {
-                    const first = Math.round(this[others[0]] / currentSum * remaining);
-                    this[others[0]] = first;
-                    this[others[1]] = remaining - first;
-                }
+            setWeight(changed, rawVal) {
+                this[changed] = this.normalizeWeight(rawVal);
             },
 
             goToStep(target) {
@@ -248,9 +255,7 @@
         <form method="POST" action="{{ route('onboarding.store') }}" class="space-y-0" novalidate @submit="submitForm($event)">
             @csrf
 
-            {{-- ══════════════════════════════════════════ --}}
-            {{-- STEP 1 — Personal Info --}}
-            {{-- ══════════════════════════════════════════ --}}
+            {{-- STEP 1: Personal Info --}}
             <div x-show="step === 1" x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                  x-cloak class="card-y2k space-y-4">
@@ -365,9 +370,7 @@
                 </div>
             </div>
 
-            {{-- ══════════════════════════════════════════ --}}
-            {{-- STEP 2 — Intentions --}}
-            {{-- ══════════════════════════════════════════ --}}
+            {{-- STEP 2: Intentions --}}
             <div x-show="step === 2" x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                  x-cloak class="card-y2k space-y-5">
@@ -518,9 +521,7 @@
                 </div>
             </div>
 
-            {{-- ══════════════════════════════════════════ --}}
-            {{-- STEP 3 — Match Preferences --}}
-            {{-- ══════════════════════════════════════════ --}}
+            {{-- STEP 3: Match Preferences --}}
             <div x-show="step === 3" x-transition:enter="transition ease-out duration-200"
                  x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0"
                  x-cloak class="card-y2k space-y-5">
@@ -568,51 +569,67 @@
                         <p class="text-xs font-sans text-y2k-violet/70 mt-0.5">{{ __('ui.onboarding.weights_section_hint') }}</p>
                     </div>
 
-                    {{-- Live total indicator --}}
-                    <div class="flex items-center justify-between rounded-y2k p-2.5 border"
-                         :class="weightsOk ? 'border-emerald-400/60 bg-emerald-50/30' : 'border-red-400/60 bg-red-50/30'">
-                        <span class="text-xs font-subheader"
-                              :class="weightsOk ? 'text-emerald-700' : 'text-red-700'">
-                            Total: <span x-text="weightsSum"></span>%
-                        </span>
-                        <span class="text-xs font-sans"
-                              :class="weightsOk ? 'text-emerald-600' : 'text-red-600'"
-                              x-text="weightsOk ? '✓ Perfect!' : 'Must equal 100%'">
-                        </span>
+                    <p class="font-sans text-y2k-violet/65 text-sm leading-relaxed">
+                        {{ __('ui.onboarding.weights_scale_hint') }}
+                    </p>
+
+                    <div class="flex flex-col gap-5">
+                        @foreach([
+                            ['key' => 'interests', 'name' => 'match_weight_interests', 'label' => __('ui.onboarding.weight_interests_label')],
+                            ['key' => 'mbti', 'name' => 'match_weight_mbti', 'label' => __('ui.onboarding.weight_mbti_label')],
+                            ['key' => 'zodiac', 'name' => 'match_weight_zodiac', 'label' => __('ui.onboarding.weight_zodiac_label')],
+                        ] as $w)
+                        <div>
+                            <div class="flex justify-between items-center mb-2 gap-4">
+                                <label for="{{ $w['name'] }}" class="font-subheader text-y2k-violet text-sm sm:text-base">
+                                    {{ $w['label'] }}
+                                </label>
+                                <span class="font-header text-y2k-pink text-base sm:text-lg text-right"
+                                      x-text="label($data.{{ $w['key'] }})"></span>
+                            </div>
+                            <input
+                                id="{{ $w['name'] }}"
+                                name="{{ $w['name'] }}"
+                                type="range"
+                                min="0" max="100" step="5"
+                                x-model.number="{{ $w['key'] }}"
+                                @input="setWeight('{{ $w['key'] }}', $event.target.value)"
+                                class="weight-slider w-full"
+                                :style="`background: linear-gradient(to right, #4421F5 0%, #9333ea ${$data.{{ $w['key'] }}/2}%, #D625FA ${$data.{{ $w['key'] }}}%, rgba(255,255,255,.10) ${$data.{{ $w['key'] }}}%)`"
+                            >
+                            <div class="flex justify-between font-sans text-y2k-violet/40 text-xs mt-1">
+                                <span>{{ __('ui.onboarding.weight_level_off') }}</span>
+                                <span>{{ __('ui.onboarding.weight_level_low_short') }}</span>
+                                <span>{{ __('ui.onboarding.weight_level_medium_short') }}</span>
+                                <span>{{ __('ui.onboarding.weight_level_high_short') }}</span>
+                                <span>{{ __('ui.onboarding.weight_level_max') }}</span>
+                            </div>
+                        </div>
+                        @endforeach
                     </div>
 
-                    @foreach([
-                        ['key' => 'zodiac',    'label' => __('ui.onboarding.weight_zodiac_label'),    'color' => 'from-purple-400 to-pink-400'],
-                        ['key' => 'mbti',      'label' => __('ui.onboarding.weight_mbti_label'),       'color' => 'from-blue-400 to-cyan-400'],
-                        ['key' => 'interests', 'label' => __('ui.onboarding.weight_interests_label'),  'color' => 'from-emerald-400 to-teal-400'],
-                    ] as $w)
-                    <div>
-                        <div class="flex justify-between items-center mb-1.5">
-                            <label class="text-sm font-subheader text-y2k">{{ $w['label'] }}</label>
-                            <span class="text-sm font-subheader text-y2k-pink"
-                                  x-text="$data.{{ $w['key'] }} + '%'"></span>
-                        </div>
-                        {{-- Hidden actual input --}}
-                        <input type="hidden" name="match_weight_{{ $w['key'] }}"
-                               x-bind:value="{{ $w['key'] }}" />
-                        <div class="relative">
-                            <input type="range" min="0" max="100" step="1"
-                                   x-model="{{ $w['key'] }}"
-                                   @input="adjustWeight('{{ $w['key'] }}', $event.target.value)"
-                                   class="w-full h-2 rounded-full appearance-none cursor-pointer
-                                          bg-y2k-violet/20 accent-pink-500" />
-                        </div>
+                    <div class="mt-4 font-sans text-sm text-y2k-violet/55 leading-relaxed" x-show="activeWeightTotal > 0">
+                        {{ __('ui.onboarding.weights_effective_blend') }}
+                        <span class="font-semibold"
+                              x-text="[
+                                  interests > 0 ? Math.round(interests / activeWeightTotal * 100) + '% {{ __('ui.onboarding.weight_blend_interests') }}' : '',
+                                  mbti > 0 ? Math.round(mbti / activeWeightTotal * 100) + '% {{ __('ui.onboarding.weight_blend_mbti') }}' : '',
+                                  zodiac > 0 ? Math.round(zodiac / activeWeightTotal * 100) + '% {{ __('ui.onboarding.weight_blend_zodiac') }}' : ''
+                              ].filter(Boolean).join(' / ')"></span>
                     </div>
-                    @endforeach
+                    <div class="mt-2 font-sans text-sm text-y2k-violet/45 leading-relaxed" x-show="activeWeightTotal === 0">
+                        {{ __('ui.onboarding.weights_all_off') }}
+                    </div>
 
-                    @error('match_weights')
+                    @error('match_weight_interests')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
                     @error('match_weight_zodiac')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
-                    <p x-show="errors.weights" x-text="errors.weights"
-                       class="mt-1 text-sm text-red-700 font-subheader"></p>
+                    @error('match_weight_mbti')
+                        <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <div class="pt-2 flex justify-between items-center">
@@ -621,11 +638,7 @@
                         {{ __('ui.onboarding.back') }}
                     </button>
                     <button type="submit"
-                            :disabled="!weightsOk"
-                            :class="weightsOk
-                                ? 'btn-gradient cursor-pointer'
-                                : 'bg-y2k-violet/30 text-y2k-violet/50 cursor-not-allowed'"
-                            class="py-2.5! px-8! rounded-y2k-xl font-subheader transition-all duration-200">
+                            class="btn-gradient py-2.5! px-8! rounded-y2k-xl font-subheader transition-all duration-200">
                         {{ __('ui.onboarding.submit') }}
                     </button>
                 </div>
