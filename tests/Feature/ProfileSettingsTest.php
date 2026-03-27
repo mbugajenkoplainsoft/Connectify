@@ -65,6 +65,7 @@ test('settings can be updated from the profile settings page', function () {
             'reduce_motion' => '1',
             'font_size' => 'xl',
             'profile_visibility' => 'matches_only',
+            'locale' => 'en',
             'allow_data_export' => '1',
             'allow_profile_deactivation' => '1',
         ])
@@ -81,6 +82,86 @@ test('settings can be updated from the profile settings page', function () {
         'allow_profile_deactivation' => true,
         'allow_profile_deletion' => false,
     ]);
+});
+
+test('preferences page includes onboarding preference fields with saved values', function () {
+    $user = User::factory()->create();
+    createProfileForUser($user, [
+        'connectify_intention' => 'both',
+        'is_monogamous' => true,
+        'relationship_style' => ['long_term', 'based_on_vibes'],
+        'friendship_style' => ['online_friends'],
+        'match_weight_interests' => 80,
+        'match_weight_mbti' => 35,
+        'match_weight_zodiac' => 15,
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $user->id,
+        'preferred_genders' => ['woman', 'non_binary'],
+        'connection_filter' => 'exclusive',
+        'connection_type' => 'both',
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('hub.profile.preferences'))
+        ->assertOk()
+        ->assertSee('name="is_monogamous"', false)
+        ->assertSee('name="relationship_style[]"', false)
+        ->assertSee('name="friendship_style[]"', false)
+        ->assertSee('name="match_weight_interests"', false)
+        ->assertSee('name="match_weight_mbti"', false)
+        ->assertSee('name="match_weight_zodiac"', false)
+        ->assertSee('interests: 80', false)
+        ->assertSee('mbti: 35', false)
+        ->assertSee('zodiac: 15', false)
+        ->assertSee('value="exclusive"', false);
+});
+
+test('preferences page can update onboarding preference fields', function () {
+    $user = User::factory()->create();
+    createProfileForUser($user, [
+        'connectify_intention' => 'relationship',
+        'is_monogamous' => true,
+        'relationship_style' => ['long_term'],
+        'friendship_style' => null,
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $user->id,
+        'preferred_genders' => ['woman'],
+        'connection_filter' => null,
+        'connection_type' => 'romantic',
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('hub.profile.preferences.update'), [
+            'connectify_intention' => 'both',
+            'connection_filter' => 'exclusive',
+            'preferred_genders' => ['man', 'non_binary'],
+            'is_monogamous' => '0',
+            'relationship_style' => ['short_term', 'open_to_anything'],
+            'friendship_style' => ['activity_partners', 'online_friends'],
+            'match_weight_interests' => 65,
+            'match_weight_mbti' => 25,
+            'match_weight_zodiac' => 10,
+        ])
+        ->assertRedirect(route('hub.profile.preferences'));
+
+    $profile = Profile::where('user_id', $user->id)->firstOrFail();
+    $settings = SettingsUser::where('user_id', $user->id)->firstOrFail();
+
+    expect($profile->connectify_intention)->toBe('both');
+    expect($profile->is_monogamous)->toBeFalse();
+    expect($profile->relationship_style)->toBe(['short_term', 'open_to_anything']);
+    expect($profile->friendship_style)->toBe(['activity_partners', 'online_friends']);
+    expect($profile->match_weight_interests)->toBe(65);
+    expect($profile->match_weight_mbti)->toBe(25);
+    expect($profile->match_weight_zodiac)->toBe(10);
+
+    expect($settings->preferred_genders)->toBe(['man', 'non_binary']);
+    expect($settings->connection_filter)->toBe('exclusive');
+    expect($settings->connection_type)->toBe('both');
 });
 
 test('layout includes accessibility classes from settings', function () {
