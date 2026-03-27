@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -197,22 +198,60 @@ class HubProfileController extends Controller
 
     public function updatePreferences(Request $request): RedirectResponse
     {
+        $intention = $request->input('connectify_intention');
+
         $validated = $request->validate([
             'preferred_genders'    => ['required', 'array', 'min:1'],
-            'preferred_genders.*'  => ['in:woman,man,non_binary,any'],
+            'preferred_genders.*'  => [Rule::in(['woman', 'man', 'non_binary', 'any'])],
             'connection_filter'    => ['nullable', 'string', 'in:exclusive,relationship_only,friendship_only,both_only'],
-            'connectify_intention' => ['required', 'string', 'in:relationship,friendship,both'],
+            'connectify_intention' => ['required', Rule::in(['relationship', 'friendship', 'both'])],
+            'is_monogamous'        => [
+                Rule::when(in_array($intention, ['relationship', 'both']), ['required', 'boolean']),
+                Rule::when(! in_array($intention, ['relationship', 'both']), ['nullable', 'boolean']),
+            ],
+            'relationship_style'   => [
+                Rule::when(in_array($intention, ['relationship', 'both']), ['required', 'array', 'min:1']),
+                Rule::when(! in_array($intention, ['relationship', 'both']), ['nullable', 'array']),
+            ],
+            'relationship_style.*' => [Rule::in(['long_term', 'short_term', 'based_on_vibes', 'open_to_anything'])],
+            'friendship_style'     => [
+                Rule::when(in_array($intention, ['friendship', 'both']), ['required', 'array', 'min:1']),
+                Rule::when(! in_array($intention, ['friendship', 'both']), ['nullable', 'array']),
+            ],
+            'friendship_style.*'   => [Rule::in(['long_friendship', 'activity_partners', 'language_exchange', 'online_friends'])],
+            'match_weight_zodiac'  => ['required', 'integer', 'min:0', 'max:100'],
+            'match_weight_mbti'    => ['required', 'integer', 'min:0', 'max:100'],
+            'match_weight_interests' => ['required', 'integer', 'min:0', 'max:100'],
         ]);
+
+        $connectionType = match ($validated['connectify_intention']) {
+            'relationship' => 'romantic',
+            'friendship' => 'platonic',
+            default => 'both',
+        };
 
         $settings = $this->getOrCreateSettings();
         $settings->update([
             'preferred_genders' => $validated['preferred_genders'],
             'connection_filter' => $validated['connection_filter'] ?? null,
+            'connection_type' => $connectionType,
         ]);
 
         $profile = $this->getOrCreateProfile();
         $profile->update([
             'connectify_intention' => $validated['connectify_intention'],
+            'is_monogamous' => in_array($validated['connectify_intention'], ['relationship', 'both'])
+                ? $validated['is_monogamous']
+                : null,
+            'relationship_style' => in_array($validated['connectify_intention'], ['relationship', 'both'])
+                ? array_values($validated['relationship_style'] ?? [])
+                : null,
+            'friendship_style' => in_array($validated['connectify_intention'], ['friendship', 'both'])
+                ? array_values($validated['friendship_style'] ?? [])
+                : null,
+            'match_weight_zodiac' => $validated['match_weight_zodiac'],
+            'match_weight_mbti' => $validated['match_weight_mbti'],
+            'match_weight_interests' => $validated['match_weight_interests'],
         ]);
 
         return redirect()->route('hub.profile.preferences')->with('status', 'preferences-updated');
