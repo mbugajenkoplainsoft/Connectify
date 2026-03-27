@@ -338,6 +338,13 @@ return [
         'weight_zodiac_label'    => "\u{2648} Horoscope / Astrology",
         'weight_mbti_label'      => "\u{1F9E0} MBTI Personality",
         'weight_interests_label' => "\u{1F3AF} Shared Interests",
+        'validation_required'    => 'Please fill in this required field.',
+        'validation_intention'   => 'Please choose what you are looking for.',
+        'validation_monogamy'    => 'Please choose your relationship structure.',
+        'validation_relationship_style' => 'Please choose at least one relationship style.',
+        'validation_friendship_style' => 'Please choose at least one friendship style.',
+        'validation_preferred_genders' => 'Please choose at least one preferred gender.',
+        'validation_weights'     => 'The weights must add up to exactly 100%.',
     ],
 
     // ── Chat ─────────────────────────────────────────────────────────

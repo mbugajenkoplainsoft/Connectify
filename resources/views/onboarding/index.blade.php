@@ -27,13 +27,26 @@
             totalSteps: 3,
 
             /* Step 2 reactive state */
-            intention: '{{ old('connectify_intention', '') }}',
-            isMonogamous: '{{ old('is_monogamous', '') }}',
+            intention: @js(old('connectify_intention', '')),
+            isMonogamous: @js(old('is_monogamous', '')),
+            relationshipStyles: @js(array_values((array) old('relationship_style', []))),
+            friendshipStyles: @js(array_values((array) old('friendship_style', []))),
+            preferredGenders: @js(array_values((array) old('preferred_genders', []))),
 
             /* Step 3 reactive state */
             zodiac: {{ old('match_weight_zodiac', 20) }},
             mbti: {{ old('match_weight_mbti', 30) }},
             interests: {{ old('match_weight_interests', 50) }},
+            errors: {},
+            messages: @js([
+                'required' => __('ui.onboarding.validation_required'),
+                'intention' => __('ui.onboarding.validation_intention'),
+                'monogamy' => __('ui.onboarding.validation_monogamy'),
+                'relationshipStyle' => __('ui.onboarding.validation_relationship_style'),
+                'friendshipStyle' => __('ui.onboarding.validation_friendship_style'),
+                'preferredGenders' => __('ui.onboarding.validation_preferred_genders'),
+                'weights' => __('ui.onboarding.validation_weights'),
+            ]),
 
             get weightsSum() {
                 return parseInt(this.zodiac) + parseInt(this.mbti) + parseInt(this.interests);
@@ -42,7 +55,134 @@
                 return this.weightsSum === 100;
             },
 
+            isRelationshipIntent() {
+                return this.intention === 'relationship' || this.intention === 'both';
+            },
+            isFriendshipIntent() {
+                return this.intention === 'friendship' || this.intention === 'both';
+            },
+
+            clearError(key) {
+                delete this.errors[key];
+            },
+
+            resetStepErrors(step) {
+                const stepErrors = {
+                    2: ['intention', 'monogamy', 'relationshipStyle', 'friendshipStyle'],
+                    3: ['preferredGenders', 'weights'],
+                };
+
+                (stepErrors[step] || []).forEach((key) => this.clearError(key));
+            },
+
+            syncIntentionErrors() {
+                this.clearError('intention');
+
+                if (!this.isRelationshipIntent()) {
+                    this.clearError('monogamy');
+                    this.clearError('relationshipStyle');
+                }
+
+                if (!this.isFriendshipIntent()) {
+                    this.clearError('friendshipStyle');
+                }
+            },
+
+            validateField(selector, report = true) {
+                const field = this.$root.querySelector(selector);
+
+                if (!field) {
+                    return true;
+                }
+
+                const value = typeof field.value === 'string'
+                    ? field.value.trim()
+                    : field.value;
+
+                field.setCustomValidity(value === '' ? this.messages.required : '');
+
+                if (field.checkValidity()) {
+                    field.setCustomValidity('');
+                    return true;
+                }
+
+                if (report) {
+                    field.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    field.reportValidity();
+                    field.focus();
+                }
+
+                return false;
+            },
+
+            validateStep(step, report = true) {
+                if (step === 1) {
+                    return ['#username', '#display_name', '#gender', '#birthdate']
+                        .every((selector) => this.validateField(selector, report));
+                }
+
+                if (step === 2) {
+                    this.resetStepErrors(2);
+
+                    let isValid = true;
+
+                    if (!this.intention) {
+                        this.errors.intention = this.messages.intention;
+                        isValid = false;
+                    }
+
+                    if (this.isRelationshipIntent() && this.isMonogamous === '') {
+                        this.errors.monogamy = this.messages.monogamy;
+                        isValid = false;
+                    }
+
+                    if (this.isRelationshipIntent() && this.relationshipStyles.length === 0) {
+                        this.errors.relationshipStyle = this.messages.relationshipStyle;
+                        isValid = false;
+                    }
+
+                    if (this.isFriendshipIntent() && this.friendshipStyles.length === 0) {
+                        this.errors.friendshipStyle = this.messages.friendshipStyle;
+                        isValid = false;
+                    }
+
+                    return isValid;
+                }
+
+                if (step === 3) {
+                    this.resetStepErrors(3);
+
+                    let isValid = true;
+
+                    if (this.preferredGenders.length === 0) {
+                        this.errors.preferredGenders = this.messages.preferredGenders;
+                        isValid = false;
+                    }
+
+                    if (!this.weightsOk) {
+                        this.errors.weights = this.messages.weights;
+                        isValid = false;
+                    }
+
+                    return isValid;
+                }
+
+                return true;
+            },
+
+            firstInvalidStep() {
+                for (let current = 1; current <= this.totalSteps; current++) {
+                    if (!this.validateStep(current, false)) {
+                        return current;
+                    }
+                }
+
+                return null;
+            },
+
             adjustWeight(changed, rawVal) {
+                this.clearError('weights');
+
                 const v = Math.min(100, Math.max(0, parseInt(rawVal) || 0));
                 this[changed] = v;
                 const others = ['zodiac', 'mbti', 'interests'].filter(k => k !== changed);
@@ -58,8 +198,38 @@
                 }
             },
 
-            next() { if (this.step < this.totalSteps) this.step++; },
+            goToStep(target) {
+                if (target <= this.step) {
+                    this.step = target;
+                    return;
+                }
+
+                for (let current = this.step; current < target; current++) {
+                    if (!this.validateStep(current)) {
+                        this.step = current;
+                        return;
+                    }
+
+                    this.step = current + 1;
+                }
+            },
+            next() {
+                if (this.step < this.totalSteps && this.validateStep(this.step)) {
+                    this.step++;
+                }
+            },
             back() { if (this.step > 1) this.step--; },
+            submitForm(event) {
+                const invalidStep = this.firstInvalidStep();
+
+                if (invalidStep === null) {
+                    return;
+                }
+
+                event.preventDefault();
+                this.step = invalidStep;
+                this.$nextTick(() => this.validateStep(invalidStep));
+            },
         }"
     >
         {{-- Step progress dots --}}
@@ -67,7 +237,7 @@
             <template x-for="s in totalSteps" :key="s">
                 <button
                     type="button"
-                    @click="step = s"
+                    @click="goToStep(s)"
                     :class="step === s
                         ? 'w-8 h-3 rounded-full bg-linear-to-r from-y2k-pink to-y2k-violet shadow-glow-sm transition-all duration-300'
                         : 'w-3 h-3 rounded-full bg-y2k-violet/30 hover:bg-y2k-violet/50 transition-all duration-300'"
@@ -75,7 +245,7 @@
             </template>
         </div>
 
-        <form method="POST" action="{{ route('onboarding.store') }}" class="space-y-0">
+        <form method="POST" action="{{ route('onboarding.store') }}" class="space-y-0" novalidate @submit="submitForm($event)">
             @csrf
 
             {{-- ══════════════════════════════════════════ --}}
@@ -221,6 +391,7 @@
                         <label class="cursor-pointer">
                             <input type="radio" name="connectify_intention" value="{{ $opt['value'] }}"
                                    x-model="intention"
+                                   @change="syncIntentionErrors()"
                                    {{ old('connectify_intention') === $opt['value'] ? 'checked' : '' }}
                                    class="sr-only peer" />
                             <div class="rounded-y2k border-2 border-y2k-violet/30 p-3 text-center
@@ -235,6 +406,8 @@
                     @error('connectify_intention')
                         <p class="mt-2 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
+                    <p x-show="errors.intention" x-text="errors.intention"
+                       class="mt-2 text-sm text-red-700 font-subheader"></p>
                 </div>
 
                 {{-- Relationship options (shown when relationship or both) --}}
@@ -251,6 +424,7 @@
                             <label class="flex-1 cursor-pointer">
                                 <input type="radio" name="is_monogamous" value="{{ $m['val'] }}"
                                        x-model="isMonogamous"
+                                       @change="clearError('monogamy')"
                                        {{ old('is_monogamous') === $m['val'] ? 'checked' : '' }}
                                        class="sr-only peer" />
                                 <div class="rounded-y2k border-2 border-y2k-violet/30 p-2.5 text-center
@@ -264,6 +438,8 @@
                         @error('is_monogamous')
                             <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                         @enderror
+                        <p x-show="errors.monogamy" x-text="errors.monogamy"
+                           class="mt-1 text-sm text-red-700 font-subheader"></p>
                     </div>
 
                     {{-- Relationship style checkboxes --}}
@@ -280,6 +456,8 @@
                                           has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                           hover:border-y2k-violet/60 transition-all duration-200 select-none">
                                 <input type="checkbox" name="relationship_style[]" value="{{ $rs['value'] }}"
+                                       x-model="relationshipStyles"
+                                       @change="clearError('relationshipStyle')"
                                        {{ in_array($rs['value'], (array) old('relationship_style', [])) ? 'checked' : '' }}
                                        class="w-3.5 h-3.5 rounded text-y2k-pink border-y2k-violet/40 focus:ring-y2k-pink/50" />
                                 <span class="text-sm font-subheader text-y2k">{{ $rs['label'] }}</span>
@@ -289,6 +467,8 @@
                         @error('relationship_style')
                             <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                         @enderror
+                        <p x-show="errors.relationshipStyle" x-text="errors.relationshipStyle"
+                           class="mt-1 text-sm text-red-700 font-subheader"></p>
                     </div>
                 </div>
 
@@ -310,6 +490,8 @@
                                           has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                           hover:border-y2k-violet/60 transition-all duration-200 select-none">
                                 <input type="checkbox" name="friendship_style[]" value="{{ $fs['value'] }}"
+                                       x-model="friendshipStyles"
+                                       @change="clearError('friendshipStyle')"
                                        {{ in_array($fs['value'], (array) old('friendship_style', [])) ? 'checked' : '' }}
                                        class="w-3.5 h-3.5 rounded text-y2k-pink border-y2k-violet/40 focus:ring-y2k-pink/50" />
                                 <span class="text-sm font-subheader text-y2k">{{ $fs['label'] }}</span>
@@ -319,6 +501,8 @@
                         @error('friendship_style')
                             <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                         @enderror
+                        <p x-show="errors.friendshipStyle" x-text="errors.friendshipStyle"
+                           class="mt-1 text-sm text-red-700 font-subheader"></p>
                     </div>
                 </div>
 
@@ -362,6 +546,8 @@
                                       has-checked:border-y2k-pink has-checked:bg-y2k-pink/10
                                       hover:border-y2k-violet/60 transition-all duration-200 select-none">
                             <input type="checkbox" name="preferred_genders[]" value="{{ $pg['value'] }}"
+                                   x-model="preferredGenders"
+                                   @change="clearError('preferredGenders')"
                                    {{ in_array($pg['value'], (array) old('preferred_genders', [])) ? 'checked' : '' }}
                                    class="w-3.5 h-3.5 rounded text-y2k-pink border-y2k-violet/40 focus:ring-y2k-pink/50" />
                             <span class="text-sm font-subheader text-y2k">{{ $pg['label'] }}</span>
@@ -371,6 +557,8 @@
                     @error('preferred_genders')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
+                    <p x-show="errors.preferredGenders" x-text="errors.preferredGenders"
+                       class="mt-1 text-sm text-red-700 font-subheader"></p>
                 </div>
 
                 {{-- Match score weights --}}
@@ -423,6 +611,8 @@
                     @error('match_weight_zodiac')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
+                    <p x-show="errors.weights" x-text="errors.weights"
+                       class="mt-1 text-sm text-red-700 font-subheader"></p>
                 </div>
 
                 <div class="pt-2 flex justify-between items-center">

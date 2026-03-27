@@ -336,6 +336,13 @@ return [
         'weight_zodiac_label'    => "\u{2648} Horoskop / Astrologie",
         'weight_mbti_label'      => "\u{1F9E0} MBTI-Pers\u{00F6}nlichkeit",
         'weight_interests_label' => "\u{1F3AF} Gemeinsame Interessen",
+        'validation_required'    => 'Bitte f\u00fclle dieses Pflichtfeld aus.',
+        'validation_intention'   => 'Bitte w\u00e4hle aus, wonach du suchst.',
+        'validation_monogamy'    => 'Bitte w\u00e4hle deinen Beziehungsstil aus.',
+        'validation_relationship_style' => 'Bitte w\u00e4hle mindestens einen Beziehungsstil aus.',
+        'validation_friendship_style' => 'Bitte w\u00e4hle mindestens einen Freundschaftsstil aus.',
+        'validation_preferred_genders' => 'Bitte w\u00e4hle mindestens ein bevorzugtes Geschlecht aus.',
+        'validation_weights'     => 'Die Gewichtungen m\u00fcssen zusammen genau 100 % ergeben.',
     ],
 
     // ── Chat ─────────────────────────────────────────────────────────
