@@ -17,3 +17,20 @@ test('new users can register', function () {
     $this->assertAuthenticated();
     $response->assertRedirect(route('hub', absolute: false));
 });
+
+test('register panel stays open when registration fails on landing page', function () {
+    $response = $this->followingRedirects()->from(route('landing'))->post('/register', [
+        'auth_panel' => 'register',
+        'fname' => '',
+        'lname' => '',
+        'email' => 'invalid-email',
+        'password' => 'short',
+        'password_confirmation' => 'mismatch',
+    ]);
+
+    $this->assertGuest();
+    $response
+        ->assertOk()
+        ->assertSee("x-data=\"{ panel: 'register' }\"", false)
+        ->assertSee('The fname field is required.');
+});

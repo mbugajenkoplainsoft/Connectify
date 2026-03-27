@@ -18,6 +18,19 @@
 @endpush
 
 @section('content')
+    @php
+        $oldPanel = old('auth_panel');
+        $requestedPanel = request()->query('panel');
+        $hasRegisterInput = old('fname') !== null || old('lname') !== null;
+        $hasRegisterErrors = $errors->hasAny(['fname', 'lname', 'password_confirmation']) || ($hasRegisterInput && $errors->any());
+        $hasLoginErrors = ! $hasRegisterInput && $errors->hasAny(['email', 'password']);
+
+        $initialPanel = in_array($oldPanel, ['login', 'register', 'about'], true)
+            ? $oldPanel
+            : (in_array($requestedPanel, ['login', 'register', 'about'], true)
+                ? $requestedPanel
+                : ($hasRegisterErrors ? 'register' : ($hasLoginErrors ? 'login' : null)));
+    @endphp
 
     {{-- Floating decorative stars (positioned fixed so they span the viewport) --}}
     <div class="fixed inset-0 overflow-hidden pointer-events-none" style="z-index:1" aria-hidden="true">
@@ -39,7 +52,7 @@
     </p>
 
     <!-- Options + Panels -->
-    <div class="mt-6 w-full max-w-md" style="position:relative;z-index:2" x-data="{ panel: null }">
+    <div class="mt-6 w-full max-w-md" style="position:relative;z-index:2" x-data="{ panel: @js($initialPanel) }">
 
         <!-- Buttons -->
         <div class="flex flex-row gap-3 justify-center">
@@ -63,6 +76,7 @@
             <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">{{ __('ui.auth.login_subtitle') }}</p>
             <form method="POST" action="{{ route('login') }}" class="space-y-4">
                 @csrf
+                <input type="hidden" name="auth_panel" value="login" />
                 <div>
                     <label for="login_email" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.email') }}</label>
                     <input id="login_email" class="input-y2k @error('email') border-red-400 @enderror"
@@ -106,6 +120,7 @@
             <p class="font-sans text-y2k-violet/80 text-sm text-center mb-4">{{ __('ui.auth.register_subtitle') }}</p>
             <form method="POST" action="{{ route('register') }}" class="space-y-4">
                 @csrf
+                <input type="hidden" name="auth_panel" value="register" />
                 <div>
                     <label for="reg_fname" class="block text-sm font-subheader text-y2k-violet-dark mb-1 font-semibold">{{ __('ui.auth.first_name') }}</label>
                     <input id="reg_fname" class="input-y2k @error('fname') border-red-400 @enderror"

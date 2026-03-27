@@ -23,12 +23,29 @@ test('users can authenticate using the login screen', function () {
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
-    $this->post('/login', [
+    $response = $this->from('/login')->post('/login', [
         'email' => $user->email,
         'password' => 'wrong-password',
     ]);
 
     $this->assertGuest();
+    $response->assertRedirect('/login');
+});
+
+test('login panel stays open when login fails on landing page', function () {
+    $user = User::factory()->create();
+
+    $response = $this->followingRedirects()->from(route('landing'))->post('/login', [
+        'auth_panel' => 'login',
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ]);
+
+    $this->assertGuest();
+    $response
+        ->assertOk()
+        ->assertSee("x-data=\"{ panel: 'login' }\"", false)
+        ->assertSee(trans('auth.failed'));
 });
 
 test('users can logout', function () {
