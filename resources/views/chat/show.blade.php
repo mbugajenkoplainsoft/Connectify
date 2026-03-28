@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($otherUser?->profile?->display_name ?? 'Chat') . ' • ' . config('app.name'))
+@section('title', ($otherUser?->profile?->display_name ?? $otherUser?->fname ?? 'Chat') . ' • ' . config('app.name'))
 
 @push('head')
 <style>
@@ -114,6 +114,8 @@
 @section('content')
 @php
     $currentUserInitial = strtoupper(substr(Auth::user()?->profile?->display_name ?? Auth::user()?->fname ?? '?', 0, 1));
+    $otherUserName = $otherUser?->profile?->display_name ?? $otherUser?->fname ?? 'User';
+    $otherUserBlockName = $otherUser?->profile?->display_name ?? $otherUser?->fname ?? 'this user';
 @endphp
 <div class="max-w-2xl mx-auto w-full relative z-10 flex flex-col flex-1">
 
@@ -125,12 +127,12 @@
 
         {{-- Avatar --}}
         <div class="w-10 h-10 rounded-full bg-linear-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-base shadow-lg shrink-0">
-            {{ strtoupper(substr($otherUser?->profile?->display_name ?? '?', 0, 1)) }}
+            {{ strtoupper(substr($otherUserName, 0, 1)) }}
         </div>
 
         <div class="flex-1 min-w-0">
             <h2 class="font-subheader text-y2k-violet text-lg leading-tight truncate">
-                {{ $otherUser?->profile?->display_name ?? 'User' }}
+                {{ $otherUserName }}
             </h2>
             @if($otherUser?->profile?->username)
                 <p class="font-sans text-y2k-violet/40 text-xs">{{ $otherUser->profile->username }}</p>
@@ -155,7 +157,7 @@
                     </button>
                 </form>
                 <form method="POST" action="{{ route('hub.chat.block', $matching->id) }}"
-                      onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($otherUser?->profile?->display_name ?? 'this user')]) }}')">
+                      onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($otherUserBlockName)]) }}')">
                     @csrf
                     <button type="submit"
                             class="w-full text-left px-4 py-2.5 font-sans text-sm text-red-400/70 hover:bg-red-400/10 hover:text-red-400 transition">

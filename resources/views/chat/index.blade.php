@@ -61,7 +61,9 @@
                 $last     = $item['last_message'];
                 $unread   = $item['unread'];
                 $matching = $item['matching'];
-                $initial  = strtoupper(substr($profile?->display_name ?? '?', 0, 1));
+                $otherName = $profile?->display_name ?? $other?->fname ?? 'User';
+                $blockName = $profile?->display_name ?? $other?->fname ?? 'this user';
+                $initial  = strtoupper(substr($otherName, 0, 1));
             @endphp
 
             <div class="card-y2k animate-fade-in group" style="animation-delay: {{ $i * 50 }}ms">
@@ -83,7 +85,7 @@
                     <div class="flex-1 min-w-0">
                         <div class="flex items-center gap-2">
                             <span class="font-subheader text-y2k-violet text-base truncate">
-                                {{ $profile?->display_name ?? 'User' }}
+                                {{ $otherName }}
                             </span>
                             @if($profile?->username)
                                 <span class="font-sans text-y2k-violet/40 text-xs truncate">{{ $profile->username }}</span>
@@ -134,7 +136,7 @@
 
                     {{-- Block user --}}
                     <form method="POST" action="{{ route('hub.chat.block', $matching->id) }}" class="inline"
-                          onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($profile?->display_name ?? $other?->name ?? 'this user')]) }}')">
+                          onsubmit="return confirm('{{ __('ui.chat.confirm_block', ['name' => addslashes($blockName)]) }}')">
                         @csrf
                         <button type="submit"
                                 class="px-3 py-2 font-subheader text-sm text-red-400/70 border border-red-400/20 rounded-y2k hover:bg-red-400/10 hover:text-red-400 transition"
