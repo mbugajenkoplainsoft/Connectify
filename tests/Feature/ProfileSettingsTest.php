@@ -549,6 +549,44 @@ test('matches only profiles stay hidden for incoming denied or blocked relations
 });
 
 test('data export returns a json download for the authenticated user', function () {
+test('matches only synastry blocks incoming denied or blocked relationships', function () {
+    bindFakeSynastryService();
+
+    foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
+        $viewer = User::factory()->create();
+        $target = User::factory()->create();
+
+        createProfileForUser($viewer, [
+            'display_name' => 'Viewer Person',
+            'username' => 'viewer_synastry_hidden_' . $status,
+            'horoscope_id' => createFullChartHoroscope('Aries')->id,
+        ]);
+        $targetProfile = createProfileForUser($target, [
+            'display_name' => 'Blocked Incoming Person',
+            'username' => 'blocked_incoming_' . $status,
+            'horoscope_id' => createFullChartHoroscope('Leo')->id,
+        ]);
+
+        SettingsUser::factory()->create([
+            'user_id' => $viewer->id,
+            'profile_visibility' => 'public',
+        ]);
+        SettingsUser::factory()->create([
+            'user_id' => $target->id,
+            'profile_visibility' => 'matches_only',
+        ]);
+
+        Matching::create([
+            'user_id_1' => $target->id,
+            'user_id_2' => $viewer->id,
+            'status' => $status,
+            'initiated_at' => now(),
+            'match_points' => 29,
+        ]);
+
+        $this->actingAs($viewer)
+            ->post(route('connectify.horoscope-matching.calculate'), [
+                'profile_b_id' => $targetProfile->id,
     $user = User::factory()->create();
     $other = User::factory()->create();
 
