@@ -91,7 +91,7 @@
                                 @endif
                                 @if($tag->creator)
                                     <span class="px-2 py-0.5 bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full text-xs font-sans text-y2k-violet/70">
-                                        by {{ $tag->creator->name }}
+                                        by {{ trim($tag->creator->fname . ' ' . ($tag->creator->lname ?? '')) }}
                                     </span>
                                 @endif
                                 <span class="px-2 py-0.5 bg-amber-50 border border-amber-200 rounded-y2k-full text-xs font-sans text-amber-600">
