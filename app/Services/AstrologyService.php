@@ -420,22 +420,12 @@ class AstrologyService
      */
     private function buildSynastryChartPayload(array $chartData): array
     {
-        $planets = [];
-
-        foreach (array_merge($chartData['planets'] ?? [], $chartData['extended_points'] ?? []) as $p) {
-            if (empty($p['name']) || !isset($p['longitude'])) {
-                continue;
-            }
-            $planets[$p['name']] = [
-                'lon'   => (float) $p['longitude'],
-                'sign'  => $p['sign']       ?? '',
-                'deg'   => (float) ($p['degree']    ?? 0),
-                'house' => (int)   ($p['house']     ?? 1),
-                'retro' => (bool)  ($p['retrograde'] ?? false),
-            ];
-        }
-
-        return ['planets' => $planets];
+        return [
+            'planets' => $this->buildPointPayload(array_merge(
+                $chartData['planets'] ?? [],
+                $chartData['extended_points'] ?? []
+            )),
+        ];
     }
 
     /**
@@ -466,7 +456,7 @@ class AstrologyService
             }
 
             $payload = [
-                'chart_data' => $chartData['_raw'] ?? $chartData,
+                'chart_data' => $this->buildSvgChartPayload($chartData),
                 'size' => 900,
                 'show_aspects' => true,
             ];
@@ -490,6 +480,133 @@ class AstrologyService
             Log::warning('Failed to fetch SVG chart wheel', ['error' => $e->getMessage()]);
         }
         return null;
+    }
+
+    private function buildSvgChartPayload(array $chartData): array
+    {
+        $rawChartData = is_array($chartData['_raw'] ?? null) ? $chartData['_raw'] : [];
+        $chartInfo = is_array($chartData['chart_info'] ?? null) ? $chartData['chart_info'] : [];
+        $coordinates = is_array($chartInfo['coordinates'] ?? null) ? $chartInfo['coordinates'] : [];
+        $rawAngles = is_array($rawChartData['angles'] ?? null) ? $rawChartData['angles'] : [];
+        $asc = isset($rawAngles['ASC']) && is_numeric($rawAngles['ASC'])
+            ? $this->normalizeEclipticDegrees((float) $rawAngles['ASC'])
+            : null;
+        $mc = isset($rawAngles['MC']) && is_numeric($rawAngles['MC'])
+            ? $this->normalizeEclipticDegrees((float) $rawAngles['MC'])
+            : null;
+
+        $normalizedChartData = [
+            'datetime_utc' => $chartInfo['datetime_utc'] ?? null,
+            'location' => array_filter([
+                'lat' => isset($coordinates['lat']) && is_numeric($coordinates['lat']) ? (float) $coordinates['lat'] : null,
+                'lon' => isset($coordinates['lon']) && is_numeric($coordinates['lon']) ? (float) $coordinates['lon'] : null,
+                'tz' => $chartInfo['timezone'] ?? ($rawChartData['location']['tz'] ?? null),
+            ], static fn ($value) => $value !== null),
+            'angles' => array_filter([
+                'ASC' => $asc,
+                'DS' => $asc !== null ? $this->normalizeEclipticDegrees($asc + 180.0) : null,
+                'MC' => $mc,
+                'IC' => $mc !== null ? $this->normalizeEclipticDegrees($mc + 180.0) : null,
+            ], static fn ($value) => $value !== null),
+            'houses' => $this->buildSvgHousePayload($chartData['houses'] ?? []),
+            'house_system' => $rawChartData['house_system'] ?? 'PLACIDUS',
+            'planets' => $this->buildPointPayload($chartData['planets'] ?? []),
+            'extended_points' => $this->buildPointPayload($chartData['extended_points'] ?? []),
+            'aspects' => $this->buildSvgAspectPayload($chartData['aspects'] ?? [], $rawChartData['aspects'] ?? null),
+            'moon_phase' => array_filter([
+                'name' => $rawChartData['moon_phase']['name'] ?? null,
+                'angle' => isset($rawChartData['moon_phase']['angle']) && is_numeric($rawChartData['moon_phase']['angle'])
+                    ? (float) $rawChartData['moon_phase']['angle']
+                    : null,
+            ], static fn ($value) => $value !== null),
+            'sect' => $rawChartData['sect'] ?? 'DAY',
+        ];
+
+        return array_replace_recursive($normalizedChartData, $rawChartData);
+    }
+
+    private function buildPointPayload(array $points): array
+    {
+        $payload = [];
+
+        foreach ($points as $point) {
+            if (empty($point['name']) || !isset($point['longitude']) || !is_numeric($point['longitude'])) {
+                continue;
+            }
+
+            $payload[$point['name']] = [
+                'lon' => (float) $point['longitude'],
+                'sign' => $point['sign'] ?? '',
+                'deg' => (float) ($point['degree'] ?? 0),
+                'house' => (int) ($point['house'] ?? 1),
+                'retro' => (bool) ($point['retrograde'] ?? false),
+            ];
+        }
+
+        return $payload;
+    }
+
+    private function buildSvgHousePayload(array $houses): array
+    {
+        if ($houses === []) {
+            return [];
+        }
+
+        ksort($houses);
+
+        $payload = [];
+        foreach ($houses as $house) {
+            $cusp = is_array($house) ? ($house['cusp'] ?? $house['longitude'] ?? null) : $house;
+
+            if (is_numeric($cusp)) {
+                $payload[] = round((float) $cusp, 2);
+            }
+        }
+
+        return $payload;
+    }
+
+    private function buildSvgAspectPayload(array $aspects, mixed $rawAspects): array
+    {
+        if (is_array($rawAspects) && $rawAspects !== []) {
+            return $rawAspects;
+        }
+
+        return array_values(array_filter(array_map(function ($aspect) {
+            if (!is_array($aspect)) {
+                return null;
+            }
+
+            $planetA = $aspect['p1'] ?? $aspect['planet1'] ?? null;
+            $planetB = $aspect['p2'] ?? $aspect['planet2'] ?? null;
+            $type = $aspect['aspect'] ?? $aspect['type'] ?? null;
+
+            if (!$planetA || !$planetB || !$type) {
+                return null;
+            }
+
+            return [
+                'p1' => $planetA,
+                'p2' => $planetB,
+                'aspect' => $type,
+                'glyph' => $aspect['glyph'] ?? '',
+                'orb' => isset($aspect['orb']) && is_numeric($aspect['orb']) ? (float) $aspect['orb'] : 0.0,
+                'off' => isset($aspect['off']) && is_numeric($aspect['off'])
+                    ? (float) $aspect['off']
+                    : (isset($aspect['applying']) && is_numeric($aspect['applying']) ? (float) $aspect['applying'] : 0.0),
+            ];
+        }, $aspects)));
+    }
+
+    private function normalizeEclipticDegrees(float $degrees): float
+    {
+        $normalized = fmod($degrees, 360.0);
+
+        if ($normalized < 0) {
+            $normalized += 360.0;
+        }
+
+        return round($normalized, 6);
     }
 
     private function sanitizeSvg(string $svg): ?string
