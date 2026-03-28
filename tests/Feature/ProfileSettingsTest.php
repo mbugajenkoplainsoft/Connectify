@@ -707,10 +707,13 @@ test('data export returns a json download for the authenticated user', function 
     $response->assertOk();
     expect($response->headers->get('content-type'))->toContain('application/json');
     expect($response->headers->get('content-disposition'))->toContain('.json');
-    $payload = $response->streamedContent();
+    $payload = json_decode($response->streamedContent(), true, 512, JSON_THROW_ON_ERROR);
 
-    expect($payload)->toContain('"display_name": "Export Owner"');
-    expect($payload)->toContain('"body": "Hello export"');
+    expect($payload['user']['fname'] ?? null)->toBe($user->fname);
+    expect($payload['user']['lname'] ?? null)->toBe($user->lname);
+    expect($payload['user'])->not->toHaveKey('name');
+    expect($payload['profile']['display_name'] ?? null)->toBe('Export Owner');
+    expect($payload['messages'][0]['body'] ?? null)->toBe('Hello export');
 });
 
 test('account can be deactivated and deactivated users are logged out', function () {
