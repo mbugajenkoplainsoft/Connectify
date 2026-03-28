@@ -84,6 +84,7 @@ class AstrologyService
     {
         $endpoint = config('services.api.endpoint') ?? $this->baseUrl;
         $token = config('services.api.token');
+        $requestFingerprint = $this->fingerprintContext($data);
 
         if (empty($endpoint)) {
             Log::error('AstrologyService: API endpoint is not configured');
@@ -107,15 +108,28 @@ class AstrologyService
             $request = $request->withHeaders(['Authorization' => 'Bearer ' . $token]);
         }
 
-        Log::info('AstrologyService: POSTing to endpoint', ['endpoint' => $endpoint, 'data' => $data]);
-        $response = $request->post($endpoint, $data);
+        Log::info('AstrologyService: POSTing to endpoint', [
+            'endpoint' => $endpoint,
+            'request_fingerprint' => $requestFingerprint,
+        ]);
+
+        try {
+            $response = $request->post($endpoint, $data);
+        } catch (\Throwable $e) {
+            Log::error('API request threw an exception', [
+                'endpoint' => $endpoint,
+                'request_fingerprint' => $requestFingerprint,
+                'exception' => $e::class,
+            ]);
+
+            throw new RuntimeException('Failed to fetch data from external API', 0, $e);
+        }
 
         if ($response->failed()) {
             Log::error('API request failed', [
                 'status' => $response->status(),
-                'body' => $response->body(),
                 'endpoint' => $endpoint,
-                'data' => $data,
+                'request_fingerprint' => $requestFingerprint,
             ]);
             
             throw new \RuntimeException('Failed to fetch data from external API');
@@ -365,15 +379,30 @@ class AstrologyService
             'chart_a' => $this->buildSynastryChartPayload($chartDataA),
             'chart_b' => $this->buildSynastryChartPayload($chartDataB),
         ];
+        $requestFingerprint = $this->fingerprintContext($payload);
 
-        Log::info('AstrologyService: POST /synastry', ['endpoint' => $endpoint]);
-        $response = $request->post($endpoint, $payload);
+        Log::info('AstrologyService: POST /synastry', [
+            'endpoint' => $endpoint,
+            'request_fingerprint' => $requestFingerprint,
+        ]);
+
+        try {
+            $response = $request->post($endpoint, $payload);
+        } catch (\Throwable $e) {
+            Log::error('AstrologyService: synastry request threw an exception', [
+                'endpoint' => $endpoint,
+                'request_fingerprint' => $requestFingerprint,
+                'exception' => $e::class,
+            ]);
+
+            throw new RuntimeException('Synastry API call failed', 0, $e);
+        }
 
         if ($response->failed()) {
             Log::error('AstrologyService: synastry request failed', [
                 'status'   => $response->status(),
-                'body'     => $response->body(),
                 'endpoint' => $endpoint,
+                'request_fingerprint' => $requestFingerprint,
             ]);
             throw new RuntimeException('Synastry API call failed (HTTP ' . $response->status() . ')');
         }
@@ -508,6 +537,30 @@ class AstrologyService
         return false;
     }
 
+    private function fingerprintContext(array|string|null $context): string
+    {
+        $serialized = match (true) {
+            is_array($context) => json_encode($this->sortContextKeys($context), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            $context === null => 'null',
+            default => (string) $context,
+        };
+
+        return substr(hash('sha256', $serialized ?: 'empty'), 0, 16);
+    }
+
+    private function sortContextKeys(array $context): array
+    {
+        foreach ($context as $key => $value) {
+            if (is_array($value)) {
+                $context[$key] = $this->sortContextKeys($value);
+            }
+        }
+
+        ksort($context);
+
+        return $context;
+    }
+
     /**
      * Calculate element distribution (Fire, Earth, Air, Water)
      * Can include both planets and extended points
@@ -618,7 +671,10 @@ class AstrologyService
                 }
                 return null;
             } catch (\Exception $e) {
-                Log::warning('Geocoding failed', ['location' => $location, 'error' => $e->getMessage()]);
+                Log::warning('Geocoding failed', [
+                    'location_hash' => $this->fingerprintContext($location),
+                    'exception' => $e::class,
+                ]);
                 return null;
             }
         });
