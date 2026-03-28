@@ -14,8 +14,21 @@
     .bubble-them  { background: rgba(155,66,245,0.12); border: 1px solid rgba(155,66,245,0.25); color: #d4bbff; border-radius: 18px 18px 18px 4px; }
 
     /* Markdown rendered output */
-    .md-content strong { font-weight: 700; }
-    .md-content em     { font-style: italic; }
+    .md-content strong {
+        font-family: ui-sans-serif, system-ui, sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+    }
+    .md-content em {
+        font-family: Georgia, serif;
+        font-style: italic;
+    }
+    .md-content strong em,
+    .md-content em strong {
+        font-family: Georgia, serif;
+        font-weight: 700;
+        font-style: italic;
+    }
     .md-content s, .md-content del { text-decoration: line-through; }
     .md-content code   { background: rgba(255,255,255,0.15); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; font-family: monospace; }
     .md-content pre    { background: rgba(0,0,0,0.3); padding: 8px; border-radius: 8px; overflow-x: auto; margin: 4px 0; }
@@ -69,6 +82,12 @@
     .fmt-gif.gif-open {
         box-shadow: 0 0 18px rgba(214,37,250,0.6), 0 4px 14px rgba(68,33,245,0.4) !important;
     }
+    .fmt-btn:disabled {
+        opacity: 0.55;
+        cursor: wait;
+        animation: none !important;
+        box-shadow: 0 4px 14px rgba(68,33,245,0.18), 0 0 12px rgba(214,37,250,0.08);
+    }
 
     /* GIF Panel — smooth slide-down via CSS grid trick */
     #giphy-panel-wrap {
@@ -93,6 +112,9 @@
 @section('wrapper-classes', 'min-h-screen flex flex-col py-6 px-4 sm:px-6 lg:px-8 relative overflow-hidden')
 
 @section('content')
+@php
+    $currentUserInitial = strtoupper(substr(Auth::user()?->profile?->display_name ?? Auth::user()?->fname ?? '?', 0, 1));
+@endphp
 <div class="max-w-2xl mx-auto w-full relative z-10 flex flex-col flex-1">
 
     {{-- ── Header ───────────────────────────────────────────────── --}}
@@ -146,10 +168,12 @@
 
     {{-- ── Messages ──────────────────────────────────────────────── --}}
     <div class="card-y2k flex-1 overflow-hidden flex flex-col animate-fade-in" style="min-height: 400px; max-height: 60vh; transform: none !important; transition: box-shadow 0.3s ease !important;">
-        <div id="messages-area" class="flex-1 overflow-y-auto p-4 space-y-3">
+        <div id="messages-area"
+             class="flex-1 overflow-y-auto p-4 space-y-3"
+             data-current-user-initial="{{ $currentUserInitial }}">
 
             @if($messages->isEmpty())
-                <div class="flex items-center justify-center h-full">
+                <div id="empty-chat-state" class="flex items-center justify-center h-full">
                     <p class="font-sans text-y2k-violet/40 text-sm text-center">
                         {!! nl2br(e(__('ui.chat.no_messages_say_hello'))) !!}
                     </p>
@@ -180,7 +204,7 @@
 
                         @if($msg->body)
                             <div class="md-content font-sans text-sm leading-relaxed rendered-msg"
-                                 data-raw="{{ e($msg->body) }}"></div>
+                                 data-raw="{{ $msg->body }}"></div>
                         @endif
 
                         <div class="text-[10px] mt-1 {{ $isMe ? 'text-white/50 text-right' : 'text-y2k-violet/35' }}">
@@ -213,11 +237,10 @@
         </div>
 
         {{-- Errors --}}
-        @if($errors->any())
-            <div class="mb-2 p-2 rounded-y2k bg-red-500/20 border border-red-400/30 font-sans text-xs text-red-300">
-                {{ $errors->first() }}
-            </div>
-        @endif
+        <div id="chat-error"
+             class="mb-2 p-2 rounded-y2k bg-red-500/20 border border-red-400/30 font-sans text-xs text-red-300 {{ $errors->any() ? '' : 'hidden' }}">
+            {{ $errors->first() }}
+        </div>
 
         <form id="chat-form" method="POST" action="{{ route('hub.chat.store', $matching->id) }}">
             @csrf
@@ -279,7 +302,7 @@
                     onkeydown="handleEnter(event)"
                 >{{ old('body') }}</textarea>
 
-                <button type="submit"
+                <button id="chat-submit-btn" type="submit"
                         class="shrink-0 px-5 py-2 btn-gradient font-subheader text-sm rounded-y2k self-end">
                     {{ __('ui.chat.send_btn') }}
                 </button>
@@ -290,37 +313,10 @@
 @endsection
 
 @push('scripts')
-{{-- marked.js for Markdown rendering --}}
-<script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
-{{-- DOMPurify for XSS sanitization --}}
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-
 <script>
-    // ────────────── MARKDOWN RENDERING ──────────────────────────
     document.addEventListener('DOMContentLoaded', function () {
-        marked.setOptions({
-            breaks: true,
-            gfm: true,
-            mangle: false,
-            headerIds: false,
-        });
-
-        // Render all messages
-        document.querySelectorAll('.rendered-msg').forEach(function (el) {
-            const raw  = el.getAttribute('data-raw') || '';
-            const html = DOMPurify.sanitize(marked.parse(raw), {
-                ALLOWED_TAGS: ['strong','em','s','del','code','pre','ul','ol','li','a','blockquote','p','br','span'],
-                ALLOWED_ATTR: ['href','target','rel'],
-            });
-            el.innerHTML = html;
-            // Open links in new tab safely
-            el.querySelectorAll('a').forEach(a => {
-                a.setAttribute('target', '_blank');
-                a.setAttribute('rel', 'noopener noreferrer');
-            });
-        });
-
         scrollToBottom();
+        bindAsyncChatSubmit();
 
         // Live markdown preview label
         const ta = document.getElementById('message-body');
@@ -338,7 +334,7 @@
     function handleEnter(e) {
         if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
-            document.getElementById('chat-form').submit();
+            document.getElementById('chat-form').requestSubmit();
             return;
         }
         if ((e.ctrlKey || e.metaKey) && !e.shiftKey) {
@@ -508,6 +504,119 @@
     }
 
     // ────────────── AUTO-SCROLL ──────────────────────────────────
+    function bindAsyncChatSubmit() {
+        const form = document.getElementById('chat-form');
+        if (!form) return;
+
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+
+            const textarea = document.getElementById('message-body');
+            const formData = new FormData(form);
+
+            setSubmittingState(true);
+            hideComposerError();
+
+            try {
+                const response = await window.axios.post(form.action, formData, {
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                });
+
+                appendOwnMessage(response.data.message);
+                textarea.value = '';
+                clearGif();
+                updateToolbarState();
+                scrollToBottom();
+            } catch (error) {
+                const message = error.response?.data?.errors?.body?.[0]
+                    || error.response?.data?.message
+                    || 'Message could not be sent. Please try again.';
+
+                showComposerError(message);
+            } finally {
+                setSubmittingState(false);
+                textarea.focus();
+            }
+        });
+    }
+
+    function setSubmittingState(isSubmitting) {
+        const submitBtn = document.getElementById('chat-submit-btn');
+        const textarea = document.getElementById('message-body');
+        const gifButton = document.getElementById('giphy-toggle-btn');
+
+        if (submitBtn) {
+            submitBtn.disabled = isSubmitting;
+            submitBtn.textContent = isSubmitting ? 'Sending...' : @json(__('ui.chat.send_btn'));
+        }
+
+        if (textarea) textarea.disabled = isSubmitting;
+        if (gifButton) gifButton.disabled = isSubmitting;
+    }
+
+    function hideComposerError() {
+        const errorBox = document.getElementById('chat-error');
+        if (!errorBox) return;
+
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+    }
+
+    function showComposerError(message) {
+        const errorBox = document.getElementById('chat-error');
+        if (!errorBox) return;
+
+        errorBox.textContent = message;
+        errorBox.classList.remove('hidden');
+    }
+
+    function appendOwnMessage(message) {
+        if (!message) return;
+
+        const messagesArea = document.getElementById('messages-area');
+        if (!messagesArea) return;
+
+        document.getElementById('empty-chat-state')?.remove();
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-end gap-2 msg-bubble flex-row-reverse';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'w-7 h-7 rounded-full bg-linear-to-br from-y2k-pink to-y2k-violet flex items-center justify-center font-header text-white text-xs shrink-0 shadow';
+        avatar.textContent = message.sender_initial || messagesArea.dataset.currentUserInitial || '?';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble-me px-4 py-2.5 max-w-[75%] shadow-md';
+
+        if (message.gif_url) {
+            const image = document.createElement('img');
+            image.src = message.gif_url;
+            image.alt = 'GIF';
+            image.loading = 'lazy';
+            image.className = 'max-w-55 rounded-lg block';
+            bubble.appendChild(image);
+        }
+
+        if (message.body) {
+            const body = document.createElement('div');
+            body.className = 'md-content font-sans text-sm leading-relaxed rendered-msg';
+            body.setAttribute('data-raw', message.body);
+            bubble.appendChild(body);
+            window.ChatMarkdown?.renderElement(body);
+        }
+
+        const meta = document.createElement('div');
+        meta.className = 'text-[10px] mt-1 text-white/50 text-right';
+        meta.textContent = message.created_time || '';
+        bubble.appendChild(meta);
+
+        wrapper.appendChild(avatar);
+        wrapper.appendChild(bubble);
+        messagesArea.appendChild(wrapper);
+    }
+
     @if(session('scrollToBottom'))
     window.addEventListener('load', scrollToBottom);
     @endif

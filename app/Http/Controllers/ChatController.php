@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Conversation;
 use App\Models\Matching;
 use App\Models\Message;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -105,7 +106,7 @@ class ChatController extends Controller
     /**
      * Send a message in a conversation.
      */
-    public function store(Request $request, Matching $matching): RedirectResponse
+    public function store(Request $request, Matching $matching): RedirectResponse|JsonResponse
     {
         $userId = Auth::id();
 
@@ -123,17 +124,41 @@ class ChatController extends Controller
         ]);
 
         if (empty(trim($request->body ?? '')) && empty($request->gif_url)) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Message cannot be empty.',
+                    'errors' => ['body' => ['Message cannot be empty.']],
+                ], 422);
+            }
+
             return back()->withErrors(['body' => 'Message cannot be empty.']);
         }
 
         $conversation = Conversation::firstOrCreate(['matching_id' => $matching->id]);
 
-        Message::create([
+        $message = Message::create([
             'conversation_id' => $conversation->id,
             'sender_id'       => $userId,
             'body'            => $request->filled('body') ? $request->body : null,
             'gif_url'         => $request->filled('gif_url') ? $request->gif_url : null,
         ]);
+
+        if ($request->expectsJson()) {
+            $message->load('sender.profile');
+            $profile = $message->sender?->profile;
+            $initial = strtoupper(substr($profile?->display_name ?? Auth::user()?->fname ?? '?', 0, 1));
+
+            return response()->json([
+                'message' => [
+                    'id' => $message->id,
+                    'body' => $message->body,
+                    'gif_url' => $message->gif_url,
+                    'created_time' => $message->created_at->format('g:i A'),
+                    'sender_initial' => $initial,
+                    'is_me' => true,
+                ],
+            ]);
+        }
 
         return redirect()->route('hub.chat.show', $matching->id)
             ->with('scrollToBottom', true);
