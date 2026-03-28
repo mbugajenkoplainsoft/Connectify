@@ -282,9 +282,17 @@ class HubProfileController extends Controller
 
         $payload = [
             'exported_at' => now()->toIso8601String(),
-            'user' => $user->only([
-                'id', 'name', 'email', 'email_verified_at', 'last_active_at', 'deactivated_at', 'created_at', 'updated_at',
-            ]),
+            'user' => [
+                'id' => $user->id,
+                'fname' => $user->fname,
+                'lname' => $user->lname,
+                'email' => $user->email,
+                'email_verified_at' => $user->email_verified_at,
+                'last_active_at' => $user->last_active_at,
+                'deactivated_at' => $user->deactivated_at,
+                'created_at' => $user->created_at,
+                'updated_at' => $user->updated_at,
+            ],
             'profile' => $profile->toArray(),
             'settings' => $settings->toArray(),
             'matchings' => $matchings->toArray(),
