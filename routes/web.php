@@ -119,9 +119,11 @@ Route::get('/birthchart/saved', [\App\Http\Controllers\BirthChartController::cla
     ->name('birthchart.saved')
     ->middleware('auth');
 Route::post('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'store'])
+    ->middleware('throttle:birthchart')
     ->name('birthchart.generate');
 
 Route::post('/birthchart/api', [\App\Http\Controllers\BirthChartController::class, 'apiGenerate'])
+    ->middleware('throttle:birthchart')
     ->name('birthchart.api');
 
 require __DIR__.'/auth.php';
