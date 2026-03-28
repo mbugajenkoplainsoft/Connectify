@@ -386,6 +386,45 @@ test('matches only profiles can be viewed while a request is pending', function 
 });
 
 test('matches only profiles are hidden again after denied or blocked relationships', function () {
+test('matches only profiles can be viewed with incoming pending or accepted relationships', function () {
+    foreach ([Matching::STATUS_PENDING, Matching::STATUS_ACCEPTED] as $status) {
+        $viewer = User::factory()->create();
+        $target = User::factory()->create();
+
+        createProfileForUser($viewer, [
+            'display_name' => 'Viewer Person',
+            'username' => 'viewer_incoming_' . $status,
+        ]);
+        $targetProfile = createProfileForUser($target, [
+            'display_name' => 'Incoming Person',
+            'username' => 'incoming_person_' . $status,
+        ]);
+
+        SettingsUser::factory()->create([
+            'user_id' => $viewer->id,
+            'profile_visibility' => 'public',
+        ]);
+        SettingsUser::factory()->create([
+            'user_id' => $target->id,
+            'profile_visibility' => 'matches_only',
+        ]);
+
+        Matching::create([
+            'user_id_1' => $target->id,
+            'user_id_2' => $viewer->id,
+            'status' => $status,
+            'initiated_at' => now(),
+            'matched_at' => $status === Matching::STATUS_ACCEPTED ? now() : null,
+            'match_points' => 48,
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('connectify.profile.view', $targetProfile->id))
+            ->assertOk()
+            ->assertSee('Incoming Person');
+    }
+});
+
     foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
         $viewer = User::factory()->create();
         $target = User::factory()->create();
@@ -423,6 +462,43 @@ test('matches only profiles are hidden again after denied or blocked relationshi
 });
 
 test('matches only synastry access allows pending requests and blocks blocked ones', function () {
+test('matches only profiles stay hidden for incoming denied or blocked relationships', function () {
+    foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
+        $viewer = User::factory()->create();
+        $target = User::factory()->create();
+
+        createProfileForUser($viewer, [
+            'display_name' => 'Viewer Person',
+            'username' => 'viewer_incoming_hidden_' . $status,
+        ]);
+        $targetProfile = createProfileForUser($target, [
+            'display_name' => 'Hidden Incoming Person',
+            'username' => 'hidden_incoming_' . $status,
+        ]);
+
+        SettingsUser::factory()->create([
+            'user_id' => $viewer->id,
+            'profile_visibility' => 'public',
+        ]);
+        SettingsUser::factory()->create([
+            'user_id' => $target->id,
+            'profile_visibility' => 'matches_only',
+        ]);
+
+        Matching::create([
+            'user_id_1' => $target->id,
+            'user_id_2' => $viewer->id,
+            'status' => $status,
+            'initiated_at' => now(),
+            'match_points' => 33,
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('connectify.profile.view', $targetProfile->id))
+            ->assertNotFound();
+    }
+});
+
     bindFakeSynastryService();
 
     $viewer = User::factory()->create();
