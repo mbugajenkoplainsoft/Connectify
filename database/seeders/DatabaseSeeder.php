@@ -60,21 +60,29 @@ class DatabaseSeeder extends Seeder
         // ---------- users and related records ----------
 
         // create a bunch of non‑admin users
+        $demoUsers = collect();
         foreach (range(1, 9) as $index) {
-            \Database\Factories\UserFactory::new()->create([
+            $demoUsers->push(\Database\Factories\UserFactory::new()->create([
                 'email' => "user{$index}@test.com",
                 'password' => bcrypt('Kennwort1'),
-            ]);
+            ]));
         }
 
         // one admin account; password in plain text is "Kennwort1"
-        $admin = \Database\Factories\UserFactory::new()->create([
+        \Database\Factories\UserFactory::new()->create([
             'fname' => 'Admin',
             'lname' => 'User',
             'email' => 'admin@example.com',
             'is_admin' => 1,
             'password' => bcrypt('Kennwort1'),
         ]);
+
+        $demoUserIds = $demoUsers->pluck('id')->all();
+        $demoInterestTagIds = \App\Models\InterestTag::query()
+            ->orderBy('id')
+            ->limit(5)
+            ->pluck('id')
+            ->all();
 
         // create profiles and attach interests, settings
         foreach (User::all() as $user) {
@@ -93,6 +101,10 @@ class DatabaseSeeder extends Seeder
                 'match_weight_interests' => 70,
                 'match_weight_mbti' => 20,
                 'match_weight_zodiac' => 10,
+                'connectify_intention' => 'both',
+                'is_monogamous' => false,
+                'relationship_style' => ['open_to_anything'],
+                'friendship_style' => ['activity_partners'],
             ]);
 
             $chartInput = $this->fakeBirthChartInput($user->id);
@@ -108,8 +120,11 @@ class DatabaseSeeder extends Seeder
                 'location' => $chartInput['birthplace'],
             ]);
 
-            $profile->interest_tags()
-                    ->attach(\App\Models\InterestTag::inRandomOrder()->limit(5)->pluck('id')->toArray());
+            $interestTagIds = in_array($user->id, $demoUserIds, true)
+                ? $demoInterestTagIds
+                : \App\Models\InterestTag::inRandomOrder()->limit(5)->pluck('id')->toArray();
+
+            $profile->interest_tags()->attach($interestTagIds);
 
             \App\Models\SettingsUser::create([
                 'user_id' => $user->id,
@@ -117,10 +132,12 @@ class DatabaseSeeder extends Seeder
                 'high_contrast' => false,
                 'reduce_motion' => false,
                 'font_size' => collect(['sm', 'md', 'lg', 'xl'])->random(),
-                'profile_visibility' => collect(['public', 'matches_only', 'private'])->random(),
+                'profile_visibility' => 'public',
                 'allow_data_export' => true,
                 'allow_profile_deactivation' => true,
                 'allow_profile_deletion' => true,
+                'connection_type' => 'both',
+                'connection_filter' => null,
             ]);
         }
 
