@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\BirthChartMapper;
 use App\Models\Horoscope;
 use App\Services\AstrologyService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -13,6 +14,10 @@ use Illuminate\View\View;
 
 class BirthChartController extends Controller
 {
+    private const USER_FACING_ERROR = 'We could not generate your birth chart right now. Please try again later.';
+
+    private const API_ERROR = 'Unable to generate chart right now.';
+
     public function __construct(
         protected AstrologyService $astrologyService
     ) {}
@@ -73,7 +78,7 @@ class BirthChartController extends Controller
     /**
      * Process birth data and return chart view
      */
-    public function store(Request $request)
+    public function store(Request $request): View|RedirectResponse
     {
         $validator = Validator::make($request->all(), [
             'birthdate' => 'required|date|before:today',
@@ -144,18 +149,12 @@ class BirthChartController extends Controller
             
         } catch (\Exception $e) {
             Log::error('Birth chart generation failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-                'input' => $request->only(['birthdate', 'birthtime', 'birthplace']),
+                'user_id' => auth()->id(),
+                'exception' => $e::class,
             ]);
-            
-            $errorMessage = $e->getMessage();
-            if (str_contains($errorMessage, 'API')) {
-                $errorMessage = 'The astrology service is temporarily unavailable. Please try again later.';
-            }
-            
+
             return back()
-                ->with('error', $errorMessage)
+                ->with('error', self::USER_FACING_ERROR)
                 ->withInput();
         }
     }
@@ -163,7 +162,7 @@ class BirthChartController extends Controller
     /**
      * API endpoint for AJAX requests
      */
-    public function apiGenerate(Request $request)
+    public function apiGenerate(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'birthdate' => 'required|date|before:today',
@@ -184,14 +183,13 @@ class BirthChartController extends Controller
             ]);
         } catch (\Exception $e) {
             Log::error('Birth chart API endpoint failed', [
-                'error' => $e->getMessage(),
-                'input' => $validated,
+                'user_id' => auth()->id(),
+                'exception' => $e::class,
             ]);
             
             return response()->json([
                 'success' => false, 
-                'error' => 'Failed to generate chart: ' . $e->getMessage(),
-                'code' => method_exists($e, 'getCode') ? $e->getCode() : 500,
+                'error' => self::API_ERROR,
             ], 500);
         }
     }
