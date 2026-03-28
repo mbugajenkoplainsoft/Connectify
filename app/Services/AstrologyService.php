@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use enshrined\svgSanitize\Sanitizer;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -14,6 +15,7 @@ class AstrologyService
     
     protected int $timeout = 30;
     protected int $cacheTtl = 3600; // 1 hour
+    protected int $svgUseThreshold = 500;
 
     /**
      * Get birth chart data from the astrology API
@@ -451,12 +453,59 @@ class AstrologyService
 
             if ($response->successful()) {
                 $data = $response->json();
-                return $data['svg_content'] ?? $data['svg'] ?? null;
+                $svg = $data['svg_content'] ?? $data['svg'] ?? null;
+
+                return is_string($svg) ? $this->sanitizeSvg($svg) : null;
             }
         } catch (\Exception $e) {
             Log::warning('Failed to fetch SVG chart wheel', ['error' => $e->getMessage()]);
         }
         return null;
+    }
+
+    private function sanitizeSvg(string $svg): ?string
+    {
+        $sanitizer = new Sanitizer();
+        $sanitizer->removeRemoteReferences(true);
+        $sanitizer->removeXMLTag(true);
+        $sanitizer->useThreshold($this->svgUseThreshold);
+
+        $cleanSvg = $sanitizer->sanitize($svg);
+
+        if (!is_string($cleanSvg) || trim($cleanSvg) === '' || !preg_match('/^\s*<svg\b/i', $cleanSvg)) {
+            Log::warning('SVG chart wheel rejected during sanitization', [
+                'issue_count' => count($sanitizer->getXmlIssues()),
+            ]);
+
+            return null;
+        }
+
+        if ($this->containsUnsafeSvgMarkup($cleanSvg)) {
+            Log::warning('SVG chart wheel rejected after sanitization due to unsafe markup');
+
+            return null;
+        }
+
+        return $cleanSvg;
+    }
+
+    private function containsUnsafeSvgMarkup(string $svg): bool
+    {
+        $unsafePatterns = [
+            '/<\s*script\b/i',
+            '/<\s*foreignObject\b/i',
+            '/<\s*(iframe|object|embed|audio|video)\b/i',
+            '/\son[a-z]+\s*=/i',
+            '/javascript\s*:/i',
+        ];
+
+        foreach ($unsafePatterns as $pattern) {
+            if (preg_match($pattern, $svg) === 1) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
