@@ -4,6 +4,7 @@ use App\Models\Conversation;
 use App\Models\Horoscope;
 use App\Models\HoroscopeSign;
 use App\Models\HoroscopeType;
+use App\Models\InterestTag;
 use App\Models\Matching;
 use App\Models\Message;
 use App\Models\Profile;
@@ -385,7 +386,6 @@ test('matches only profiles can be viewed while a request is pending', function 
         ->assertSee('Pending Person');
 });
 
-test('matches only profiles are hidden again after denied or blocked relationships', function () {
 test('matches only profiles can be viewed with incoming pending or accepted relationships', function () {
     foreach ([Matching::STATUS_PENDING, Matching::STATUS_ACCEPTED] as $status) {
         $viewer = User::factory()->create();
@@ -425,6 +425,7 @@ test('matches only profiles can be viewed with incoming pending or accepted rela
     }
 });
 
+test('matches only profiles are hidden again after denied or blocked relationships', function () {
     foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
         $viewer = User::factory()->create();
         $target = User::factory()->create();
@@ -461,7 +462,6 @@ test('matches only profiles can be viewed with incoming pending or accepted rela
     }
 });
 
-test('matches only synastry access allows pending requests and blocks blocked ones', function () {
 test('matches only profiles stay hidden for incoming denied or blocked relationships', function () {
     foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
         $viewer = User::factory()->create();
@@ -499,6 +499,7 @@ test('matches only profiles stay hidden for incoming denied or blocked relations
     }
 });
 
+test('matches only synastry access allows pending requests and blocks blocked ones', function () {
     bindFakeSynastryService();
 
     $viewer = User::factory()->create();
@@ -548,7 +549,6 @@ test('matches only profiles stay hidden for incoming denied or blocked relations
         ->assertNotFound();
 });
 
-test('data export returns a json download for the authenticated user', function () {
 test('matches only synastry blocks incoming denied or blocked relationships', function () {
     bindFakeSynastryService();
 
@@ -587,6 +587,91 @@ test('matches only synastry blocks incoming denied or blocked relationships', fu
         $this->actingAs($viewer)
             ->post(route('connectify.horoscope-matching.calculate'), [
                 'profile_b_id' => $targetProfile->id,
+            ])
+            ->assertNotFound();
+    }
+});
+
+test('interest selections reject unapproved tags', function () {
+    $user = User::factory()->create();
+    $profile = createProfileForUser($user);
+
+    $approvedTag = InterestTag::create([
+        'name' => 'Approved Tag',
+        'definition' => 'Approved',
+        'approval_status' => InterestTag::STATUS_APPROVED,
+        'category_id' => null,
+    ]);
+    $pendingTag = InterestTag::create([
+        'name' => 'Pending Tag',
+        'definition' => 'Pending',
+        'approval_status' => InterestTag::STATUS_PENDING,
+        'category_id' => null,
+    ]);
+
+    $this->actingAs($user)
+        ->from(route('hub.profile.interests'))
+        ->post(route('hub.profile.interests.save'), [
+            'interests' => [$approvedTag->id, $pendingTag->id],
+        ])
+        ->assertRedirect(route('hub.profile.interests'))
+        ->assertSessionHasErrors('interests.1');
+
+    $this->assertDatabaseMissing('interest_tag_profile', [
+        'profile_id' => $profile->id,
+        'interest_tag_id' => $approvedTag->id,
+    ]);
+    $this->assertDatabaseMissing('interest_tag_profile', [
+        'profile_id' => $profile->id,
+        'interest_tag_id' => $pendingTag->id,
+    ]);
+});
+
+test('public profiles only render approved interests', function () {
+    $viewer = User::factory()->create();
+    $target = User::factory()->create();
+
+    createProfileForUser($viewer, [
+        'display_name' => 'Viewer Person',
+        'username' => 'viewer_interest_filter',
+    ]);
+    $targetProfile = createProfileForUser($target, [
+        'display_name' => 'Interest Filter Person',
+        'username' => 'interest_filter_person',
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $viewer->id,
+        'profile_visibility' => 'public',
+    ]);
+    SettingsUser::factory()->create([
+        'user_id' => $target->id,
+        'profile_visibility' => 'public',
+    ]);
+
+    $approvedTag = InterestTag::create([
+        'name' => 'Approved Public Tag',
+        'definition' => 'Approved',
+        'approval_status' => InterestTag::STATUS_APPROVED,
+        'category_id' => null,
+    ]);
+    $pendingTag = InterestTag::create([
+        'name' => 'Hidden Pending Tag',
+        'definition' => 'Pending',
+        'approval_status' => InterestTag::STATUS_PENDING,
+        'category_id' => null,
+    ]);
+
+    $targetProfile->interest_tags()->attach([$approvedTag->id, $pendingTag->id]);
+
+    $this->actingAs($viewer)
+        ->get(route('connectify.profile.view', $targetProfile->id))
+        ->assertOk()
+        ->assertSee('Approved Public Tag')
+        ->assertDontSee('Hidden Pending Tag');
+});
+
+test('data export returns a json download for the authenticated user', function () {
     $user = User::factory()->create();
     $other = User::factory()->create();
 
