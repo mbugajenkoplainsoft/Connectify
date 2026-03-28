@@ -461,7 +461,7 @@ class HubProfileController extends Controller
         $profile    = $this->getOrCreateProfile();
         $profile->load('interest_tags');
         $categories = InterestCategory::with(['interest_tags' => function ($q) {
-            $q->where('approval_status', 1)->orderBy('name');
+            $q->approved()->orderBy('name');
         }])->get();
 
         return view('hub.profile.interests', compact('profile', 'categories'));
@@ -471,7 +471,11 @@ class HubProfileController extends Controller
     {
         $validated = $request->validate([
             'interests'   => 'nullable|array|max:15',
-            'interests.*' => 'exists:interest_tags,id',
+            'interests.*' => [
+                Rule::exists('interest_tags', 'id')->where(
+                    fn ($query) => $query->where('approval_status', InterestTag::STATUS_APPROVED)
+                ),
+            ],
         ]);
 
         $profile = $this->getOrCreateProfile();
