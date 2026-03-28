@@ -446,6 +446,8 @@ return [
         'back_to_matches'        => "\u{2190} Back to Matches",
         'profile_title'          => 'PROFILE',
         'profile_subtitle'       => 'Someone who might be your person',
+        'private_profile_title'  => 'Private Profile',
+        'private_profile_hint'   => 'This profile is set to private. No public profile details are available here.',
         'personality_label'      => 'Personality',
         'no_personality_data'    => 'No personality data set yet.',
         'synastry_cta_title'     => 'Explore your astrological connection',

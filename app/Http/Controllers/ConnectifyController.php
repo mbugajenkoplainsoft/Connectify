@@ -189,14 +189,14 @@ class ConnectifyController extends Controller
         $profile   = Profile::with([
             ...$this->publicProfileRelations(),
         ])->findOrFail($id);
+        $hasVisibilityRelationship = false;
+        $isPrivatePreview = false;
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $mbtiScore  = null;
 
         if ($myProfile) {
             $myProfile->loadMissing('mbti');
-            $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profile);
-            $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
         }
 
         $targetUserId = $profile->user_id;
@@ -206,9 +206,26 @@ class ConnectifyController extends Controller
             $q->where('user_id_1', $targetUserId)->where('user_id_2', $myUserId);
         })->first();
 
-        abort_unless($profile->isVisibleTo(Auth::user(), $this->qualifiesVisibilityRelationship($matchRecord)), 404);
+        $hasVisibilityRelationship = $this->qualifiesVisibilityRelationship($matchRecord);
+        $isPrivatePreview = $profile->visibility() === 'private'
+            && ! $profile->isVisibleTo(Auth::user(), $hasVisibilityRelationship);
 
-        return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore', 'matchRecord'));
+        if (! $isPrivatePreview) {
+            abort_unless($profile->isVisibleTo(Auth::user(), $hasVisibilityRelationship), 404);
+        }
+
+        if ($myProfile && ! $isPrivatePreview) {
+            $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profile);
+            $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
+        }
+
+        return view('connectify.profile', compact(
+            'profile',
+            'myHasChart',
+            'mbtiScore',
+            'matchRecord',
+            'isPrivatePreview'
+        ));
     }
 
     // ── Waiting Area ─────────────────────────────────────────────────────────

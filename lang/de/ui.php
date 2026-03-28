@@ -444,6 +444,8 @@ return [
         'back_to_matches'        => "\u{2190} Zur\u{00FC}ck zu Matches",
         'profile_title'          => 'PROFIL',
         'profile_subtitle'       => "Jemand, der zu dir passen k\u{00F6}nnte",
+        'private_profile_title'  => 'Privates Profil',
+        'private_profile_hint'   => 'Dieses Profil ist auf privat gestellt. Hier sind keine oeffentlichen Profildetails verfuegbar.',
         'personality_label'      => "Pers\u{00F6}nlichkeit",
         'no_personality_data'    => "Noch keine Pers\u{00F6}nlichkeitsdaten gesetzt.",
         'synastry_cta_title'     => 'Entdecke deine astrologische Verbindung',

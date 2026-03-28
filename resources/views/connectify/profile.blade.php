@@ -2,6 +2,10 @@
 
 @section('title', ($profile->display_name ?? 'Profile') . ' • ' . config('app.name'))
 
+@php
+    $isPrivatePreview = $isPrivatePreview ?? false;
+@endphp
+
 @push('head')
 <style>
     @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
@@ -22,6 +26,22 @@
     </div>
 
     {{-- ── Main profile card ──────────────────────────────────────── --}}
+    @if ($isPrivatePreview)
+    <div class="card-y2k animate-fade-in text-center" style="animation-delay: 80ms">
+        <div class="flex flex-col items-center gap-4 py-8">
+            <div class="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-header shadow-lg"
+                 style="background: linear-gradient(135deg, rgba(68, 33, 245, 0.85), rgba(214, 37, 250, 0.85))">
+                LOCK
+            </div>
+            <div class="max-w-md">
+                <h2 class="text-3xl font-header text-y2k">{{ __('ui.connectify.private_profile_title') }}</h2>
+                <p class="mt-3 font-sans text-y2k-violet/75 text-sm leading-relaxed">
+                    {{ __('ui.connectify.private_profile_hint') }}
+                </p>
+            </div>
+        </div>
+    </div>
+    @else
     <div class="card-y2k animate-fade-in" style="animation-delay: 80ms">
 
         {{-- Avatar + name --}}
@@ -265,6 +285,7 @@
         </div>
         @endif
     </div>
+    @endif
     @endif
 
     {{-- ── Flash messages ───────────────────────────────────────────────── --}}
