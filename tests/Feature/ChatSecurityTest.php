@@ -120,3 +120,28 @@ test('chat store returns json payload for async submits', function () {
 
     expect(Message::query()->where('sender_id', $viewer->id)->where('body', '**fast** message')->exists())->toBeTrue();
 });
+
+test('chat list falls back to the user first name when no profile exists', function () {
+    $viewer = User::factory()->create();
+    $other = User::factory()->create([
+        'fname' => 'Fallback',
+        'lname' => 'Friend',
+    ]);
+
+    createChatSecurityProfile($viewer);
+
+    $matching = Matching::create([
+        'user_id_1' => $viewer->id,
+        'user_id_2' => $other->id,
+        'status' => Matching::STATUS_ACCEPTED,
+        'initiated_at' => now(),
+        'matched_at' => now(),
+        'match_points' => 80,
+    ]);
+
+    $this->actingAs($viewer)
+        ->get(route('hub.chat.index'))
+        ->assertOk()
+        ->assertSee('Fallback')
+        ->assertSee(route('hub.chat.block', $matching->id), false);
+});
