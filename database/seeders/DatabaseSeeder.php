@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Helpers\BirthChartMapper;
+use App\Models\Matching;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Collection;
 
 class DatabaseSeeder extends Seeder
 {
@@ -142,17 +144,29 @@ class DatabaseSeeder extends Seeder
         }
 
         // ---------- matching records ----------
-        $users = User::all();
-        for ($i = 0; $i < 20; $i++) {
-            $u1 = $users->random();
-            $u2 = $users->where('id', '!=', $u1->id)->random();
-            \App\Models\Matching::create([
-                'user_id_1' => $u1->id,
-                'user_id_2' => $u2->id,
-                'status' => rand(0,2),
-                'matched_at' => now(),
-                'initiated_at' => now(),
-                'match_points' => rand(0,100)/100,
+        $this->createGuaranteedDemoMatches($demoUsers);
+    }
+
+    private function createGuaranteedDemoMatches(Collection $demoUsers): void
+    {
+        $count = $demoUsers->count();
+
+        if ($count < 3) {
+            return;
+        }
+
+        // A closed loop gives every demo account two accepted chat partners.
+        for ($index = 0; $index < $count; $index++) {
+            $requester = $demoUsers->get($index);
+            $recipient = $demoUsers->get(($index + 1) % $count);
+
+            Matching::create([
+                'user_id_1' => $requester->id,
+                'user_id_2' => $recipient->id,
+                'status' => Matching::STATUS_ACCEPTED,
+                'matched_at' => now()->subMinutes($count - $index),
+                'initiated_at' => now()->subMinutes($count - $index + 10),
+                'match_points' => 82 + ($index % 8),
             ]);
         }
     }
