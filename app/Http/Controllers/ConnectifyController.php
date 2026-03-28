@@ -693,9 +693,11 @@ class ConnectifyController extends Controller
         $relationships = $viewerId
             ? Matching::whereIn('status', $this->visibilityRelationshipStatuses())
             ->where(function ($query) use ($viewerId, $userIds) {
-                $query->where('user_id_1', $viewerId)->whereIn('user_id_2', $userIds);
-            })->orWhere(function ($query) use ($viewerId, $userIds) {
-                $query->whereIn('user_id_1', $userIds)->where('user_id_2', $viewerId);
+                $query->where(function ($relationshipQuery) use ($viewerId, $userIds) {
+                    $relationshipQuery->where('user_id_1', $viewerId)->whereIn('user_id_2', $userIds);
+                })->orWhere(function ($relationshipQuery) use ($viewerId, $userIds) {
+                    $relationshipQuery->whereIn('user_id_1', $userIds)->where('user_id_2', $viewerId);
+                });
             })->get()
             : collect();
 
@@ -715,11 +717,13 @@ class ConnectifyController extends Controller
         }
 
         return Matching::whereIn('status', $this->visibilityRelationshipStatuses())
-        ->where(function ($query) use ($viewerId, $profile) {
-            $query->where('user_id_1', $viewerId)->where('user_id_2', $profile->user_id);
-        })->orWhere(function ($query) use ($viewerId, $profile) {
-            $query->where('user_id_1', $profile->user_id)->where('user_id_2', $viewerId);
-        })->exists();
+            ->where(function ($query) use ($viewerId, $profile) {
+                $query->where(function ($relationshipQuery) use ($viewerId, $profile) {
+                    $relationshipQuery->where('user_id_1', $viewerId)->where('user_id_2', $profile->user_id);
+                })->orWhere(function ($relationshipQuery) use ($viewerId, $profile) {
+                    $relationshipQuery->where('user_id_1', $profile->user_id)->where('user_id_2', $viewerId);
+                });
+            })->exists();
     }
 
     private function visibilityRelationshipStatuses(): array
