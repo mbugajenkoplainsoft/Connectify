@@ -209,7 +209,7 @@ class ConnectifyController extends Controller
             $q->where('user_id_1', $targetUserId)->where('user_id_2', $myUserId);
         })->first();
 
-        abort_unless($profile->isVisibleTo(Auth::user(), $matchRecord !== null), 404);
+        abort_unless($profile->isVisibleTo(Auth::user(), $this->qualifiesVisibilityRelationship($matchRecord)), 404);
 
         return view('connectify.profile', compact('profile', 'myHasChart', 'mbtiScore', 'matchRecord'));
     }
@@ -532,7 +532,9 @@ class ConnectifyController extends Controller
 
         $myProfile = Auth::user()->profile;
         $profiles  = $this->profilesWithFullCharts(exclude: $myProfile?->id);
-        $profiles  = $this->filterProfilesVisibleToViewer($profiles, Auth::user());        $profiles  = $this->filterByConnectionIntent($profiles, Auth::user());        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
+        $profiles  = $this->filterProfilesVisibleToViewer($profiles, Auth::user());
+        $profiles  = $this->filterByConnectionIntent($profiles, Auth::user());
+        $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $selectedProfileId = (int) $request->profile_b_id;
 
         // Guard: logged-in user must have a full birth chart
@@ -571,7 +573,7 @@ class ConnectifyController extends Controller
             $result       = $this->astrologyService->getSynastry($chartA, $chartB);
             $interaspects = $result['interaspects'] ?? [];
         } catch (\Exception $e) {
-            $apiError = 'Could not reach the astrology service: ' . $e->getMessage();
+            $apiError = 'The astrology service is temporarily unavailable. Please try again later.';
         }
 
         $analysis = $this->analyzeSynastry($interaspects, $myProfile, $profileB);
@@ -657,7 +659,8 @@ class ConnectifyController extends Controller
         $viewerId = $viewer?->id;
         $userIds = $profiles->pluck('user_id')->filter()->unique()->values();
         $relationships = $viewerId
-            ? Matching::where(function ($query) use ($viewerId, $userIds) {
+            ? Matching::whereIn('status', $this->visibilityRelationshipStatuses())
+            ->where(function ($query) use ($viewerId, $userIds) {
                 $query->where('user_id_1', $viewerId)->whereIn('user_id_2', $userIds);
             })->orWhere(function ($query) use ($viewerId, $userIds) {
                 $query->whereIn('user_id_1', $userIds)->where('user_id_2', $viewerId);
@@ -679,11 +682,26 @@ class ConnectifyController extends Controller
             return false;
         }
 
-        return Matching::where(function ($query) use ($viewerId, $profile) {
+        return Matching::whereIn('status', $this->visibilityRelationshipStatuses())
+        ->where(function ($query) use ($viewerId, $profile) {
             $query->where('user_id_1', $viewerId)->where('user_id_2', $profile->user_id);
         })->orWhere(function ($query) use ($viewerId, $profile) {
             $query->where('user_id_1', $profile->user_id)->where('user_id_2', $viewerId);
         })->exists();
+    }
+
+    private function visibilityRelationshipStatuses(): array
+    {
+        return [
+            Matching::STATUS_PENDING,
+            Matching::STATUS_ACCEPTED,
+        ];
+    }
+
+    private function qualifiesVisibilityRelationship(?Matching $matching): bool
+    {
+        return $matching !== null
+            && in_array($matching->status, $this->visibilityRelationshipStatuses(), true);
     }
 
     /**

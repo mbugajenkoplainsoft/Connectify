@@ -1,11 +1,15 @@
 <?php
 
 use App\Models\Conversation;
+use App\Models\Horoscope;
+use App\Models\HoroscopeSign;
+use App\Models\HoroscopeType;
 use App\Models\Matching;
 use App\Models\Message;
 use App\Models\Profile;
 use App\Models\SettingsUser;
 use App\Models\User;
+use App\Services\AstrologyService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -29,6 +33,38 @@ function createProfileForUser(User $user, array $overrides = []): Profile
         'match_weight_mbti' => 20,
         'match_weight_zodiac' => 10,
     ], $overrides));
+}
+
+function createFullChartHoroscope(string $signName = 'Aries'): Horoscope
+{
+    $sign = HoroscopeSign::firstOrCreate(['name' => $signName]);
+    $type = HoroscopeType::firstOrCreate(['name' => 'Sun']);
+
+    return Horoscope::create([
+        'hs_id' => $sign->id,
+        'ht_id' => $type->id,
+        'degree' => 12.5,
+        'longitude' => 12.5,
+        'house_number' => 1,
+        'is_retrograde' => false,
+        'is_full_chart' => true,
+        'house_cusps' => [
+            1 => ['sign' => $signName, 'degree' => 0.0, 'cusp' => 0.0],
+        ],
+        'birth_location' => 'Vienna, Austria',
+        'birth_timezone' => 'Europe/Vienna',
+        'birth_datetime_utc' => now()->subYears(25),
+    ]);
+}
+
+function bindFakeSynastryService(): void
+{
+    app()->instance(AstrologyService::class, new class extends AstrologyService {
+        public function getSynastry(array $chartDataA, array $chartDataB): array
+        {
+            return ['interaspects' => []];
+        }
+    });
 }
 
 test('settings page creates a settings record when missing', function () {
@@ -271,6 +307,129 @@ test('matches only profiles can be viewed when a relationship exists', function 
         ->get(route('connectify.profile.view', $targetProfile->id))
         ->assertOk()
         ->assertSee('Matches Only Person');
+});
+
+test('matches only profiles can be viewed while a request is pending', function () {
+    $viewer = User::factory()->create();
+    $target = User::factory()->create();
+
+    createProfileForUser($viewer, [
+        'display_name' => 'Viewer Person',
+        'username' => 'viewer_person',
+    ]);
+    $targetProfile = createProfileForUser($target, [
+        'display_name' => 'Pending Person',
+        'username' => 'pending_person',
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $viewer->id,
+        'profile_visibility' => 'public',
+    ]);
+    SettingsUser::factory()->create([
+        'user_id' => $target->id,
+        'profile_visibility' => 'matches_only',
+    ]);
+
+    Matching::create([
+        'user_id_1' => $viewer->id,
+        'user_id_2' => $target->id,
+        'status' => Matching::STATUS_PENDING,
+        'initiated_at' => now(),
+        'match_points' => 55,
+    ]);
+
+    $this->actingAs($viewer)
+        ->get(route('connectify.profile.view', $targetProfile->id))
+        ->assertOk()
+        ->assertSee('Pending Person');
+});
+
+test('matches only profiles are hidden again after denied or blocked relationships', function () {
+    foreach ([Matching::STATUS_DENIED, Matching::STATUS_BLOCKED] as $status) {
+        $viewer = User::factory()->create();
+        $target = User::factory()->create();
+
+        createProfileForUser($viewer, [
+            'display_name' => 'Viewer Person',
+            'username' => 'viewer_person_' . $status,
+        ]);
+        $targetProfile = createProfileForUser($target, [
+            'display_name' => 'Hidden Person',
+            'username' => 'hidden_person_' . $status,
+        ]);
+
+        SettingsUser::factory()->create([
+            'user_id' => $viewer->id,
+            'profile_visibility' => 'public',
+        ]);
+        SettingsUser::factory()->create([
+            'user_id' => $target->id,
+            'profile_visibility' => 'matches_only',
+        ]);
+
+        Matching::create([
+            'user_id_1' => $viewer->id,
+            'user_id_2' => $target->id,
+            'status' => $status,
+            'initiated_at' => now(),
+            'match_points' => 33,
+        ]);
+
+        $this->actingAs($viewer)
+            ->get(route('connectify.profile.view', $targetProfile->id))
+            ->assertNotFound();
+    }
+});
+
+test('matches only synastry access allows pending requests and blocks blocked ones', function () {
+    bindFakeSynastryService();
+
+    $viewer = User::factory()->create();
+    $target = User::factory()->create();
+
+    createProfileForUser($viewer, [
+        'display_name' => 'Viewer Person',
+        'username' => 'viewer_person',
+        'horoscope_id' => createFullChartHoroscope('Aries')->id,
+    ]);
+    $targetProfile = createProfileForUser($target, [
+        'display_name' => 'Synastry Person',
+        'username' => 'synastry_person',
+        'horoscope_id' => createFullChartHoroscope('Leo')->id,
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $viewer->id,
+        'profile_visibility' => 'public',
+    ]);
+    SettingsUser::factory()->create([
+        'user_id' => $target->id,
+        'profile_visibility' => 'matches_only',
+    ]);
+
+    $matching = Matching::create([
+        'user_id_1' => $viewer->id,
+        'user_id_2' => $target->id,
+        'status' => Matching::STATUS_PENDING,
+        'initiated_at' => now(),
+        'match_points' => 61,
+    ]);
+
+    $this->actingAs($viewer)
+        ->post(route('connectify.horoscope-matching.calculate'), [
+            'profile_b_id' => $targetProfile->id,
+        ])
+        ->assertOk()
+        ->assertSee('Synastry Person');
+
+    $matching->update(['status' => Matching::STATUS_BLOCKED]);
+
+    $this->actingAs($viewer)
+        ->post(route('connectify.horoscope-matching.calculate'), [
+            'profile_b_id' => $targetProfile->id,
+        ])
+        ->assertNotFound();
 });
 
 test('data export returns a json download for the authenticated user', function () {
