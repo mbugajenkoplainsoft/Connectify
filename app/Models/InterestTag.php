@@ -28,6 +28,9 @@ use Illuminate\Database\Eloquent\Model;
  */
 class InterestTag extends Model
 {
+    public const STATUS_PENDING = 0;
+    public const STATUS_APPROVED = 1;
+
 	protected $table = 'interest_tags';
 
 	protected $casts = [
@@ -60,4 +63,9 @@ class InterestTag extends Model
 					->withPivot('id')
 					->withTimestamps();
 	}
+
+    public function scopeApproved($query)
+    {
+        return $query->where('approval_status', self::STATUS_APPROVED);
+    }
 }

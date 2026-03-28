@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Helpers\BirthChartMapper;
 use App\Models\Horoscope;
 use App\Models\HoroscopeSign;
+use App\Models\InterestTag;
 use App\Models\Matching;
 use App\Models\Profile;
 use App\Services\AstrologyService;
@@ -186,11 +187,7 @@ class ConnectifyController extends Controller
         $myProfile = Auth::user()->profile;
         $myUserId  = Auth::id();
         $profile   = Profile::with([
-            'mbti',
-            'horoscope.horoscope_sign',
-            'horoscope.horoscope_type',
-            'interest_tags',
-            'user.settings',
+            ...$this->publicProfileRelations(),
         ])->findOrFail($id);
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
@@ -263,8 +260,13 @@ class ConnectifyController extends Controller
         $sentProfiles = collect();
         if ($sentMatchings->isNotEmpty()) {
             $sentProfileMap = Profile::whereIn('user_id', $sentMatchings->pluck('user_id_2'))
-                ->with(['horoscope.horoscope_sign', 'mbti'])
+                ->with($this->publicProfileRelations())
                 ->get()
+                ->pipe(fn (Collection $profiles) => $this->filterProfilesVisibleToViewer(
+                    $profiles,
+                    Auth::user(),
+                    allowRelationshipVisibility: true
+                ))
                 ->keyBy('user_id');
 
             $sentProfiles = $sentMatchings->map(function ($matching) use ($sentProfileMap) {
@@ -298,7 +300,7 @@ class ConnectifyController extends Controller
         }
 
         $candidates = Profile::whereIn('user_id', $pendingMatches->keys())
-            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with($this->publicProfileRelations())
             ->get();
 
         $candidates = $this->filterProfilesVisibleToViewer($candidates, Auth::user(), allowRelationshipVisibility: true);
@@ -592,7 +594,7 @@ class ConnectifyController extends Controller
     {
         return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
             ->whereNotNull('horoscope_id')
-            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with($this->publicProfileRelations())
             ->get()
             ->filter(fn ($p) => $p->horoscope?->is_full_chart)
             ->values();
@@ -602,9 +604,22 @@ class ConnectifyController extends Controller
     private function profilesForMatching(?int $exclude): Collection
     {
         return Profile::when($exclude, fn ($q) => $q->where('id', '!=', $exclude))
-            ->with(['user.settings', 'horoscope.horoscope_sign', 'mbti', 'interest_tags'])
+            ->with($this->publicProfileRelations())
             ->get()
             ->values();
+    }
+
+    private function publicProfileRelations(): array
+    {
+        return [
+            'mbti',
+            'horoscope.horoscope_sign',
+            'horoscope.horoscope_type',
+            'user.settings',
+            'interest_tags' => fn ($query) => $query
+                ->approved()
+                ->orderBy('name'),
+        ];
     }
 
     /**
