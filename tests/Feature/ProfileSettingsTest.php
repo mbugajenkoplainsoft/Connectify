@@ -236,7 +236,7 @@ test('hub page includes reduced motion class when enabled', function () {
         ->assertSee('motion-reduce', false);
 });
 
-test('private profiles are hidden from matching and direct profile views', function () {
+test('private profiles stay hidden in matching but show a private notice on direct view', function () {
     $viewer = User::factory()->create();
     $target = User::factory()->create();
 
@@ -265,7 +265,47 @@ test('private profiles are hidden from matching and direct profile views', funct
 
     $this->actingAs($viewer)
         ->get(route('connectify.profile.view', $targetProfile->id))
-        ->assertNotFound();
+        ->assertOk()
+        ->assertSee('Private Profile')
+        ->assertSee('This profile is set to private.')
+        ->assertDontSee('Location:')
+        ->assertDontSee('Request Match');
+});
+
+test('private profiles stay hidden in the waiting area sent requests list', function () {
+    $viewer = User::factory()->create();
+    $target = User::factory()->create();
+
+    createProfileForUser($viewer, [
+        'display_name' => 'Viewer Person',
+        'username' => 'viewer_waiting_private',
+    ]);
+    createProfileForUser($target, [
+        'display_name' => 'Private Waiting Person',
+        'username' => 'private_waiting_person',
+    ]);
+
+    SettingsUser::factory()->create([
+        'user_id' => $viewer->id,
+        'profile_visibility' => 'public',
+    ]);
+    SettingsUser::factory()->create([
+        'user_id' => $target->id,
+        'profile_visibility' => 'private',
+    ]);
+
+    Matching::create([
+        'user_id_1' => $viewer->id,
+        'user_id_2' => $target->id,
+        'status' => Matching::STATUS_PENDING,
+        'initiated_at' => now(),
+        'match_points' => 21,
+    ]);
+
+    $this->actingAs($viewer)
+        ->get(route('connectify.waiting'))
+        ->assertOk()
+        ->assertDontSee('Private Waiting Person');
 });
 
 test('matches only profiles can be viewed when a relationship exists', function () {
