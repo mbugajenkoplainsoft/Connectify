@@ -47,6 +47,7 @@
     #giphy-panel::-webkit-scrollbar-thumb:hover { background: #D625FA; }
     .giphy-thumb { cursor: pointer; border-radius: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
     .giphy-thumb:hover { transform: scale(1.04); box-shadow: 0 0 12px rgba(214,37,250,0.6); }
+    .giphy-thumb.selected { outline: 2px solid #D625FA; box-shadow: 0 0 0 2px rgba(214,37,250,0.25); }
 
     /* Message scroll area */
     #messages-area { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: #9B42F5 rgba(155,66,245,0.1); }
@@ -84,7 +85,7 @@
     }
     .fmt-btn:disabled {
         opacity: 0.55;
-        cursor: wait;
+        cursor: not-allowed;
         animation: none !important;
         box-shadow: 0 4px 14px rgba(68,33,245,0.18), 0 0 12px rgba(214,37,250,0.08);
     }
@@ -200,6 +201,7 @@
                         @if($msg->gif_url)
                             <img src="{{ $msg->gif_url }}"
                                  alt="GIF"
+                                 referrerpolicy="no-referrer"
                                  loading="lazy"
                                  class="max-w-55 rounded-lg block">
                         @endif
@@ -229,7 +231,7 @@
         <div id="gif-preview-container" class="mb-2 hidden">
             <div class="flex items-start gap-2">
                 <div id="gif-preview-wrap">
-                    <img id="gif-preview-img" src="" alt="Selected GIF" class="max-h-28 rounded-lg block">
+                    <img id="gif-preview-img" src="" alt="Selected GIF" referrerpolicy="no-referrer" class="max-h-28 rounded-lg block">
                 </div>
                 <button type="button" onclick="clearGif()"
                         class="mt-1 text-y2k-violet/50 hover:text-y2k-violet transition font-sans text-xs">
@@ -266,7 +268,14 @@
                     <span style="font-size:16px;line-height:1">❝</span>
                 </button>
                 <div class="fmt-sep"></div>
-                <button type="button" id="giphy-toggle-btn" class="fmt-btn fmt-gif" onclick="toggleGiphyPanel()" title="Add GIF">GIF</button>
+                <button type="button"
+                        id="giphy-toggle-btn"
+                        class="fmt-btn fmt-gif {{ filled(config('services.giphy.key')) ? '' : 'opacity-60 cursor-not-allowed' }}"
+                        onclick="toggleGiphyPanel()"
+                        title="{{ filled(config('services.giphy.key')) ? 'Add GIF' : (app()->isLocal() ? 'GIF search unavailable - set GIPHY_API_KEY in .env' : 'GIF search unavailable') }}"
+                        aria-disabled="{{ filled(config('services.giphy.key')) ? 'false' : 'true' }}">
+                    GIF
+                </button>
             </div>
 
             {{-- Giphy search panel (animates open via CSS grid) --}}
@@ -419,13 +428,27 @@
 
     // ────────────── GIPHY INTEGRATION ───────────────────────────
     const GIPHY_KEY    = @json(config('services.giphy.key'));
-    const GIPHY_API    = 'https://api.giphy.com/v1/gifs/search';
+    const GIPHY_ENABLED = Boolean(GIPHY_KEY);
+    const GIPHY_DISABLED_MESSAGE = @json(app()->isLocal()
+        ? (app()->getLocale() === 'de'
+            ? 'GIF-Suche ist nicht eingerichtet. Setze GIPHY_API_KEY in deiner .env.'
+            : 'GIF search is not configured. Set GIPHY_API_KEY in your .env.')
+        : (app()->getLocale() === 'de'
+            ? 'GIF-Suche ist derzeit nicht verfuegbar.'
+            : 'GIF search is currently unavailable.'));
+    const GIPHY_TRENDING_URL = @json(route('hub.chat.giphy.trending'));
+    const GIPHY_SEARCH_URL = @json(route('hub.chat.giphy.search'));
     let selectedGifUrl = null;
 
     let gifPanelOpen       = false;
     let gifTrendingLoaded  = false;
 
     function toggleGiphyPanel() {
+        if (!GIPHY_ENABLED) {
+            showComposerError(GIPHY_DISABLED_MESSAGE);
+            return;
+        }
+
         gifPanelOpen = !gifPanelOpen;
         const wrap = document.getElementById('giphy-panel-wrap');
         const btn  = document.getElementById('giphy-toggle-btn');
@@ -438,48 +461,65 @@
     }
 
     async function loadTrendingGifs() {
+        if (!GIPHY_ENABLED) {
+            return;
+        }
+
         try {
-            const url  = `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(GIPHY_KEY)}&limit=12&rating=g`;
-            const res  = await fetch(url);
-            if (!res.ok) throw new Error();
-            const json = await res.json();
-            renderGifs(json.data);
-        } catch {
+            const data = await fetchGiphyResults(GIPHY_TRENDING_URL);
+            renderGifs(data);
+        } catch (err) {
             document.getElementById('giphy-panel').innerHTML =
                 '<p class="col-span-3 font-sans text-y2k-violet/35 text-xs text-center py-4">Type to search ✨</p>';
+            console.error(err);
         }
     }
 
     function renderGifs(data) {
         const panel = document.getElementById('giphy-panel');
-        if (!data || data.length === 0) {
+        const gifs = (data || [])
+            .map(gif => ({
+                title: gif.title || 'GIF',
+                thumb: gif.thumb_url || gif.images?.fixed_height_small?.url || gif.images?.preview_gif?.url,
+                full: gif.full_url || gif.images?.fixed_height?.url || gif.images?.original?.url,
+            }))
+            .filter(gif => gif.thumb && gif.full);
+
+        if (gifs.length === 0) {
             panel.innerHTML = '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">No GIFs found.</p>';
             return;
         }
+
         panel.innerHTML = '';
-        data.forEach(gif => {
-            const thumb = gif.images.fixed_height_small?.url || gif.images.preview_gif?.url;
-            const full  = gif.images.fixed_height?.url      || gif.images.original?.url;
+        gifs.forEach(gif => {
             const img   = document.createElement('img');
-            img.src     = thumb;
-            img.alt     = gif.title || 'GIF';
+            img.src     = gif.thumb;
+            img.alt     = gif.title;
+            img.referrerPolicy = 'no-referrer';
             img.className = 'giphy-thumb w-full h-20 object-cover';
-            img.onclick   = () => selectGif(full);
+            img.onclick   = () => selectGif(gif.full, img);
             panel.appendChild(img);
         });
     }
 
     async function searchGiphy() {
+        if (!GIPHY_ENABLED) {
+            showComposerError(GIPHY_DISABLED_MESSAGE);
+            return;
+        }
+
         const q = document.getElementById('giphy-search-input').value.trim();
-        if (!q) return;
+        if (!q) {
+            loadTrendingGifs();
+            return;
+        }
         document.getElementById('giphy-panel').innerHTML =
-            '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">Searching…</p>';
+            '<p class="col-span-3 font-sans text-y2k-violet/40 text-xs text-center py-4">Searching...</p>';
         try {
-            const url  = `${GIPHY_API}?api_key=${encodeURIComponent(GIPHY_KEY)}&q=${encodeURIComponent(q)}&limit=12&rating=g`;
-            const res  = await fetch(url);
-            if (!res.ok) throw new Error('Giphy request failed');
-            const json = await res.json();
-            renderGifs(json.data);
+            const url = new URL(GIPHY_SEARCH_URL, window.location.origin);
+            url.searchParams.set('q', q);
+            const data = await fetchGiphyResults(url.toString());
+            renderGifs(data);
         } catch (err) {
             document.getElementById('giphy-panel').innerHTML =
                 '<p class="col-span-3 font-sans text-red-400/60 text-xs text-center py-4">Failed to load GIFs. Please try again.</p>';
@@ -487,11 +527,28 @@
         }
     }
 
-    function selectGif(url) {
+    async function fetchGiphyResults(url) {
+        const response = await fetch(url, {
+            headers: {
+                Accept: 'application/json',
+            },
+        });
+        const payload = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(payload.message || 'Failed to load GIFs. Please try again.');
+        }
+
+        return payload.data || [];
+    }
+
+    function selectGif(url, selectedThumb = null) {
         selectedGifUrl = url;
         document.getElementById('gif_url_input').value = url;
         document.getElementById('gif-preview-img').src = url;
         document.getElementById('gif-preview-container').classList.remove('hidden');
+        document.querySelectorAll('.giphy-thumb.selected').forEach(el => el.classList.remove('selected'));
+        selectedThumb?.classList.add('selected');
         // Close panel with animation
         gifPanelOpen = false;
         document.getElementById('giphy-panel-wrap').classList.remove('gif-open');
@@ -503,6 +560,7 @@
         document.getElementById('gif_url_input').value = '';
         document.getElementById('gif-preview-img').src = '';
         document.getElementById('gif-preview-container').classList.add('hidden');
+        document.querySelectorAll('.giphy-thumb.selected').forEach(el => el.classList.remove('selected'));
     }
 
     // ────────────── AUTO-SCROLL ──────────────────────────────────
@@ -555,7 +613,7 @@
         }
 
         if (textarea) textarea.disabled = isSubmitting;
-        if (gifButton) gifButton.disabled = isSubmitting;
+        if (gifButton) gifButton.disabled = isSubmitting || !GIPHY_ENABLED;
     }
 
     function hideComposerError() {
@@ -596,6 +654,7 @@
             const image = document.createElement('img');
             image.src = message.gif_url;
             image.alt = 'GIF';
+            image.referrerPolicy = 'no-referrer';
             image.loading = 'lazy';
             image.className = 'max-w-55 rounded-lg block';
             bubble.appendChild(image);

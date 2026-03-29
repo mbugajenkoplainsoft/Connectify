@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChatController;
+use App\Http\Controllers\ChatGiphyController;
 use App\Http\Controllers\ConnectifyController;
 use App\Http\Controllers\HubProfileController;
 use App\Http\Controllers\LanguageController;
@@ -88,6 +89,10 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix('hub/chat')->name('hub.chat.')->group(function () {
+    Route::get('/giphy/trending',    [ChatGiphyController::class, 'trending'])->middleware('throttle:chat-giphy-api')->name('giphy.trending');
+    Route::get('/giphy/search',      [ChatGiphyController::class, 'search'])->middleware('throttle:chat-giphy-api')->name('giphy.search');
+    Route::get('/giphy/preview',     [ChatGiphyController::class, 'preview'])->middleware('throttle:chat-giphy-media')->name('giphy.preview');
+    Route::get('/giphy/messages/{message}', [ChatGiphyController::class, 'message'])->middleware('throttle:chat-giphy-media')->name('giphy.message');
     Route::get('/',                  [ChatController::class, 'index'])->name('index');
     Route::get('/{matching}',        [ChatController::class, 'show'])->name('show');
     Route::post('/{matching}',       [ChatController::class, 'store'])->name('store');

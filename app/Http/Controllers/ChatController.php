@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Conversation;
 use App\Models\Matching;
 use App\Models\Message;
+use App\Support\GiphyUrl;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -120,7 +121,18 @@ class ChatController extends Controller
 
         $request->validate([
             'body'    => 'nullable|string|max:5000',
-            'gif_url' => ['nullable', 'url', 'max:512', 'regex:/^https:\/\/media\d*\.giphy\.com\//'],
+            'gif_url' => [
+                'nullable',
+                'url',
+                'max:512',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (blank($value) || GiphyUrl::isAllowed($value)) {
+                        return;
+                    }
+
+                    $fail('The selected GIF must come from GIPHY.');
+                },
+            ],
         ]);
 
         if (empty(trim($request->body ?? '')) && empty($request->gif_url)) {
@@ -153,6 +165,7 @@ class ChatController extends Controller
                     'id' => $message->id,
                     'body' => $message->body,
                     'gif_url' => $message->gif_url,
+                    'gif_proxy_url' => $this->proxiedGifUrl($message),
                     'created_time' => $message->created_at->format('g:i A'),
                     'sender_initial' => $initial,
                     'is_me' => true,
@@ -207,5 +220,14 @@ class ChatController extends Controller
 
         return redirect()->route('hub.chat.index')
             ->with('success', 'User blocked.');
+    }
+
+    private function proxiedGifUrl(Message $message): ?string
+    {
+        if (! GiphyUrl::isAllowed($message->gif_url)) {
+            return null;
+        }
+
+        return route('hub.chat.giphy.message', $message);
     }
 }

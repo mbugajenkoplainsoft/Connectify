@@ -39,5 +39,25 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perHour(15)->by($key),
             ];
         });
+
+        RateLimiter::for('chat-giphy-api', function (Request $request) {
+            $userId = $request->user()?->getAuthIdentifier() ?? $request->ip();
+            $key = 'chat-giphy-api:' . $userId;
+
+            return [
+                Limit::perMinute(20)->by($key),
+                Limit::perHour(200)->by($key),
+            ];
+        });
+
+        RateLimiter::for('chat-giphy-media', function (Request $request) {
+            $userId = $request->user()?->getAuthIdentifier() ?? $request->ip();
+            $key = 'chat-giphy-media:' . $userId;
+
+            return [
+                Limit::perMinute(240)->by($key),
+                Limit::perHour(2000)->by($key),
+            ];
+        });
     }
 }
