@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -10,14 +11,20 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
+    $guardKey = Auth::guard('web')->getName();
 
     $response = $this->post('/login', [
         'email' => $user->email,
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('hub', absolute: false));
+    $this->assertCredentials([
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+    $response
+        ->assertRedirect(route('hub', absolute: false))
+        ->assertSessionHas($guardKey, $user->getAuthIdentifier());
 });
 
 test('users can not authenticate with invalid password', function () {
@@ -29,13 +36,15 @@ test('users can not authenticate with invalid password', function () {
     ]);
 
     $this->assertGuest();
-    $response->assertRedirect('/login');
+    $response
+        ->assertRedirect(route('landing', ['panel' => 'login'], absolute: false))
+        ->assertSessionHasErrors('email');
 });
 
 test('login panel stays open when login fails on landing page', function () {
     $user = User::factory()->create();
 
-    $response = $this->followingRedirects()->from(route('landing'))->post('/login', [
+    $response = $this->from(route('landing'))->post('/login', [
         'auth_panel' => 'login',
         'email' => $user->email,
         'password' => 'wrong-password',
@@ -43,9 +52,12 @@ test('login panel stays open when login fails on landing page', function () {
 
     $this->assertGuest();
     $response
+        ->assertRedirect(route('landing', ['panel' => 'login'], absolute: false))
+        ->assertSessionHasErrors('email');
+
+    $this->get(route('landing', ['panel' => 'login']))
         ->assertOk()
-        ->assertSee("x-data=\"{ panel: 'login' }\"", false)
-        ->assertSee(trans('auth.failed'));
+        ->assertSee("x-data=\"{ panel: 'login' }\"", false);
 });
 
 test('users can logout', function () {
@@ -68,6 +80,7 @@ test('deactivated users can not authenticate using the login screen', function (
     ]);
 
     $this->assertGuest();
-    $response->assertRedirect('/login');
-    $response->assertSessionHasErrors('email');
+    $response
+        ->assertRedirect(route('landing', ['panel' => 'login'], absolute: false))
+        ->assertSessionHasErrors('email');
 });

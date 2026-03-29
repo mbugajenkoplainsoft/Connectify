@@ -46,7 +46,7 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
-            ]);
+            ])->redirectTo($this->getRedirectUrl());
         }
 
         $user = Auth::user();
@@ -56,7 +56,7 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => 'This account is deactivated. Please contact support if you need help restoring access.',
-            ]);
+            ])->redirectTo($this->getRedirectUrl());
         }
 
         RateLimiter::clear($this->throttleKey());
@@ -82,7 +82,7 @@ class LoginRequest extends FormRequest
                 'seconds' => $seconds,
                 'minutes' => ceil($seconds / 60),
             ]),
-        ]);
+        ])->redirectTo($this->getRedirectUrl());
     }
 
     /**
@@ -91,5 +91,13 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+    }
+
+    /**
+     * Redirect failed login attempts back to the landing page with the login panel open.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return route('landing', ['panel' => 'login'], absolute: false);
     }
 }
