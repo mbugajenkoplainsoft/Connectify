@@ -761,31 +761,45 @@ class AstrologyService
 
     /**
      * Optional: Geocode location to coordinates if API requires them
-     * Uses Nominatim (OpenStreetMap) as free fallback
+     * Uses a configurable geocoding provider, defaulting to Nominatim.
      */
     public function geocodeLocation(string $location): ?array
     {
-        $cacheKey = 'geocode_' . md5($location);
-        
-        return Cache::remember($cacheKey, 86400, function () use ($location) {
+        $provider = $this->geocodingProvider();
+        $searchUrl = $this->geocodingSearchUrl();
+
+        if (in_array($provider, ['disabled', 'none'], true) || empty($searchUrl)) {
+            return null;
+        }
+
+        $cacheKey = 'geocode_' . md5(json_encode([
+            'provider' => $provider,
+            'search_url' => $searchUrl,
+            'location' => $location,
+            'contact_email' => $this->geocodingConfig('contact_email'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+
+        return Cache::remember($cacheKey, (int) $this->geocodingConfig('cache_ttl', 86400), function () use ($location, $provider, $searchUrl) {
             try {
-                $response = Http::timeout(10)
-                    ->withUserAgent(config('app.name', 'StarluckApp'))
-                    ->get('https://nominatim.openstreetmap.org/search', [
-                        'q' => $location,
-                        'format' => 'json',
-                        'limit' => 1,
-                        'addressdetails' => 0,
-                    ]);
+                if ($provider !== 'nominatim') {
+                    throw new RuntimeException("Unsupported geocoder provider: {$provider}");
+                }
+
+                $response = Http::timeout((float) $this->geocodingConfig('timeout', 10))
+                    ->acceptJson()
+                    ->withUserAgent((string) $this->geocodingConfig('user_agent', config('app.name', 'Connectify').' geocoder/1.0'))
+                    ->get($searchUrl, $this->geocodingQuery($location));
 
                 if ($response->successful() && !empty($response->json()[0])) {
                     $result = $response->json()[0];
+
                     return [
-                        'latitude' => (float)$result['lat'],
-                        'longitude' => (float)$result['lon'],
+                        'latitude' => (float) $result['lat'],
+                        'longitude' => (float) $result['lon'],
                         'display_name' => $result['display_name'] ?? $location,
                     ];
                 }
+
                 return null;
             } catch (\Exception $e) {
                 Log::warning('Geocoding failed', [
@@ -795,5 +809,46 @@ class AstrologyService
                 return null;
             }
         });
+    }
+
+    private function geocodingProvider(): string
+    {
+        return strtolower((string) $this->geocodingConfig('provider', 'nominatim'));
+    }
+
+    private function geocodingSearchUrl(): ?string
+    {
+        $baseUrl = rtrim((string) $this->geocodingConfig('base_url', ''), '/');
+
+        if ($baseUrl === '') {
+            return null;
+        }
+
+        $searchPath = '/'.ltrim((string) $this->geocodingConfig('search_path', '/search'), '/');
+
+        return $baseUrl.$searchPath;
+    }
+
+    private function geocodingQuery(string $location): array
+    {
+        $query = [
+            'q' => $location,
+            'format' => 'json',
+            'limit' => 1,
+            'addressdetails' => 0,
+        ];
+
+        $contactEmail = $this->geocodingConfig('contact_email');
+
+        if (is_string($contactEmail) && trim($contactEmail) !== '') {
+            $query['email'] = trim($contactEmail);
+        }
+
+        return $query;
+    }
+
+    private function geocodingConfig(string $key, mixed $default = null): mixed
+    {
+        return config("services.geocoding.{$key}", $default);
     }
 }
