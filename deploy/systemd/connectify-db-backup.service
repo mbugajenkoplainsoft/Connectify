@@ -1,0 +1,9 @@
+[Unit]
+Description=Create a compressed MariaDB backup for Connectify
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/srv/connectify/Connectify
+ExecStart=/usr/bin/env bash /srv/connectify/Connectify/deploy/scripts/backup-db.sh
