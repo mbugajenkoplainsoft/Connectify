@@ -1,5 +1,7 @@
 @extends('layouts.app')
 
+@section('hide-global-legal-footer', '1')
+
 @section('title','Connectify • Meet Your People')
 @push('head')
     <meta name="description" content="Welcome to Connectify! Meet and connect with people who share your personality, interests, and values. Find real connections that go beyond the surface.">
@@ -206,6 +208,9 @@
     <!-- Footer -->
     <div id="landing-footer" class="mt-8 text-center text-xs text-y2k-violet font-sans" style="position:relative;z-index:2">
         <p>{{ __('ui.auth.footer') }}</p>
+        <div class="mt-3">
+            @include('partials.legal-links')
+        </div>
     </div>
 @endsection
 

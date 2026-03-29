@@ -62,6 +62,13 @@
             @yield('content')
         </div>
 
+        @hasSection('hide-global-legal-footer')
+        @else
+            <footer class="relative z-10 px-4 pb-6">
+                @include('partials.legal-links')
+            </footer>
+        @endif
+
         @stack('scripts')
     </body>
 </html>

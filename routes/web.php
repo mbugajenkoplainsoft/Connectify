@@ -9,9 +9,9 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('auth.index');
-})->middleware('guest')->name('landing');
+Route::view('/', 'auth.index')->middleware('guest')->name('landing');
+Route::view('/impressum', 'legal.imprint')->name('legal.imprint');
+Route::view('/datenschutz', 'legal.privacy')->name('legal.privacy');
 
 // Language switch (accessible to guests and authenticated users)
 Route::post('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
@@ -22,14 +22,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/onboarding', [OnboardingController::class, 'store'])->name('onboarding.store');
 });
 
-Route::get('/hub', function () {
-    return view('hub.index');
-})->middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->name('hub');
+Route::view('/hub', 'hub.index')->middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->name('hub');
 
 // Restricted notice (auth only — no restriction middleware)
-Route::get('/hub/restricted', function () {
-    return view('hub.restricted');
-})->middleware(['auth', 'verified'])->name('hub.restricted');
+Route::view('/hub/restricted', 'hub.restricted')->middleware(['auth', 'verified'])->name('hub.restricted');
 
 Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix('hub/profile')->name('hub.profile.')->group(function () {
     Route::get('/',              [HubProfileController::class, 'index'])->name('index');

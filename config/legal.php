@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'is_school_project' => env('LEGAL_IS_SCHOOL_PROJECT', true),
+    'school_name' => env('LEGAL_SCHOOL_NAME'),
+    'project_team' => env('LEGAL_PROJECT_TEAM'),
+    'project_supervisor' => env('LEGAL_PROJECT_SUPERVISOR'),
+    'project_context' => env('LEGAL_PROJECT_CONTEXT', 'Non-commercial school project'),
+    'editorial_policy' => env('LEGAL_EDITORIAL_POLICY', 'Presentation and documentation of the Connectify school project'),
+    'entity_name' => env('LEGAL_ENTITY_NAME'),
+    'representative' => env('LEGAL_REPRESENTATIVE'),
+    'street' => env('LEGAL_STREET'),
+    'postal_code' => env('LEGAL_POSTAL_CODE'),
+    'city' => env('LEGAL_CITY'),
+    'country' => env('LEGAL_COUNTRY', 'Austria'),
+    'email' => env('LEGAL_EMAIL'),
+    'privacy_email' => env('LEGAL_PRIVACY_EMAIL'),
+    'phone' => env('LEGAL_PHONE'),
+    'business_purpose' => env('LEGAL_BUSINESS_PURPOSE', 'Online dating and friendship platform'),
+    'responsible_for_content' => env('LEGAL_RESPONSIBLE_FOR_CONTENT'),
+    'vat_id' => env('LEGAL_VAT_ID'),
+    'trade_register' => env('LEGAL_TRADE_REGISTER'),
+    'supervisory_authority' => env('LEGAL_SUPERVISORY_AUTHORITY'),
+    'hosting_provider' => env('LEGAL_HOSTING_PROVIDER', 'netcup GmbH'),
+    'company_form' => env('LEGAL_COMPANY_FORM'),
+];
