@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\LocaleCookie;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 
@@ -30,8 +31,6 @@ class LanguageController extends Controller
             }
         }
 
-        return redirect()->back()->withHeaders([
-            'Set-Cookie' => cookie()->forever('locale', $locale)->__toString(),
-        ]);
+        return redirect()->back()->withCookie(LocaleCookie::make($locale));
     }
 }

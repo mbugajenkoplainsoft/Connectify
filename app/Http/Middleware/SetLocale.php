@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\LocaleCookie;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -22,9 +23,10 @@ class SetLocale
 
         // Keep the cookie in sync so the locale persists across sessions
         $response = $next($request);
+        $persistedLocale = $this->resolveLocale($request);
 
         if ($response instanceof \Illuminate\Http\Response || $response instanceof \Illuminate\Http\RedirectResponse) {
-            $response->cookie(cookie()->forever('locale', $locale, '/', null, false, false));
+            $response->cookie(LocaleCookie::make($persistedLocale));
         }
 
         return $response;
