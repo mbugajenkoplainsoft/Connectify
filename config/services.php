@@ -41,6 +41,16 @@ return [
     ],
 
     'giphy' => [
-        'key' => env('GIPHY_API_KEY', ''),
+        'key' => env('GIPHY_API_KEY'),
+    ],
+
+    'geocoding' => [
+        'provider' => env('GEOCODER_PROVIDER', 'nominatim'),
+        'base_url' => env('GEOCODER_BASE_URL', 'https://nominatim.openstreetmap.org'),
+        'search_path' => env('GEOCODER_SEARCH_PATH', '/search'),
+        'timeout' => (float) env('GEOCODER_TIMEOUT', 10),
+        'cache_ttl' => (int) env('GEOCODER_CACHE_TTL', 86400),
+        'user_agent' => env('GEOCODER_USER_AGENT', env('APP_NAME', 'Connectify').' geocoder/1.0'),
+        'contact_email' => env('GEOCODER_CONTACT_EMAIL'),
     ],
 ];
