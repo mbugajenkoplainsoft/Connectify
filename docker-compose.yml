@@ -1,0 +1,135 @@
+name: connectify
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app-runtime
+    env_file:
+      - deploy/.env
+    command: ["php-fpm", "-F"]
+    environment:
+      RUN_MIGRATIONS: "true"
+      RUN_OPTIMIZE: "true"
+      WAIT_FOR_DATABASE: "true"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      starluck:
+        condition: service_healthy
+    volumes:
+      - app_storage:/var/www/html/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "php-fpm -t || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  queue:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: app-runtime
+    env_file:
+      - deploy/.env
+    command: ["php", "artisan", "queue:work", "--verbose", "--tries=3", "--timeout=90", "--sleep=3"]
+    environment:
+      RUN_MIGRATIONS: "false"
+      RUN_OPTIMIZE: "true"
+      WAIT_FOR_DATABASE: "true"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    volumes:
+      - app_storage:/var/www/html/storage
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  caddy:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: caddy-runtime
+    env_file:
+      - deploy/.env
+    depends_on:
+      app:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - app_storage:/var/www/html/storage
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider --header=\"Host: $${APP_DOMAIN}\" http://127.0.0.1/up || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  mariadb:
+    image: mariadb:11.4
+    env_file:
+      - deploy/.env
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  starluck:
+    build:
+      context: ./starluck-epoch
+      dockerfile: Dockerfile
+    env_file:
+      - deploy/.env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/api/v1/health').read()\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  app_storage:
+  caddy_data:
+  caddy_config:
+  mariadb_data:

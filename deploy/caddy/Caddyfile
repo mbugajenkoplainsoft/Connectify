@@ -1,0 +1,25 @@
+{
+    email {$CADDY_EMAIL}
+    auto_https on
+}
+
+www.{$APP_DOMAIN} {
+    redir https://{$APP_DOMAIN}{uri} permanent
+}
+
+{$APP_DOMAIN} {
+    encode zstd gzip
+    root * /var/www/html/public
+    php_fastcgi app:9000
+    file_server
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Robots-Tag "noindex, noarchive"
+    }
+
+    log {
+        output stdout
+        format console
+    }
+}
