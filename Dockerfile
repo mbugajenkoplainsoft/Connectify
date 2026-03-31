@@ -68,7 +68,12 @@ WORKDIR /var/www/html
 
 COPY public ./public
 COPY --from=frontend-builder /app/public/build ./public/build
-COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile
+COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile.template
+COPY deploy/scripts/caddy-entrypoint.sh /usr/local/bin/caddy-entrypoint
 
 RUN mkdir -p /var/www/html/storage/app/public \
-    && ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage
+    && ln -sfn /var/www/html/storage/app/public /var/www/html/public/storage \
+    && chmod +x /usr/local/bin/caddy-entrypoint
+
+ENTRYPOINT ["caddy-entrypoint"]
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

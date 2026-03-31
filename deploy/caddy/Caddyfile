@@ -9,6 +9,7 @@ www.{$APP_DOMAIN} {
 {$APP_DOMAIN} {
     encode zstd gzip
     root * /var/www/html/public
+    # SITE_BASIC_AUTH_BLOCK
     php_fastcgi app:9000
     file_server
 

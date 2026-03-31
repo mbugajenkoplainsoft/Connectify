@@ -87,6 +87,19 @@ if [[ -n "${APP_DOMAIN-}" && -n "${APP_URL-}" && "${APP_URL}" != "https://${APP_
     error "APP_URL should match https://${APP_DOMAIN}."
 fi
 
+if [[ -n "${SITE_BASIC_AUTH_ENABLED-}" && "${SITE_BASIC_AUTH_ENABLED}" != "true" && "${SITE_BASIC_AUTH_ENABLED}" != "false" ]]; then
+    error "SITE_BASIC_AUTH_ENABLED must be either true or false."
+fi
+
+if [[ "${SITE_BASIC_AUTH_ENABLED-}" == "true" ]]; then
+    require_var SITE_BASIC_AUTH_USERNAME
+    require_var SITE_BASIC_AUTH_PASSWORD_HASH
+
+    if [[ -n "${SITE_BASIC_AUTH_PASSWORD_HASH-}" && "${SITE_BASIC_AUTH_PASSWORD_HASH}" != \$2* ]]; then
+        error "SITE_BASIC_AUTH_PASSWORD_HASH must be a bcrypt hash, for example from 'caddy hash-password'."
+    fi
+fi
+
 if [[ -n "${SESSION_DOMAIN-}" && -n "${APP_DOMAIN-}" && "${SESSION_DOMAIN}" != "${APP_DOMAIN}" && "${SESSION_DOMAIN}" != ".${APP_DOMAIN}" ]]; then
     warn "SESSION_DOMAIN should usually match APP_DOMAIN or .APP_DOMAIN."
 fi

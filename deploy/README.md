@@ -100,6 +100,29 @@ Then edit `deploy/.env` and replace every placeholder before the first start. At
 
 Keep `DB_PASSWORD` and `MYSQL_PASSWORD` identical, `DB_ROOT_PASSWORD` and `MYSQL_ROOT_PASSWORD` identical, and use the same secret for `STARLUCK_API_TOKEN` and `STARLUCK_API_KEY`.
 
+If you want a shared site-wide login before Laravel even loads, you can optionally enable Caddy basic auth in `deploy/.env`:
+
+```env
+SITE_BASIC_AUTH_ENABLED=true
+SITE_BASIC_AUTH_USERNAME=preview
+SITE_BASIC_AUTH_PASSWORD_HASH='$2a$14$CHANGE_ME_BCRYPT_HASH'
+```
+
+Generate the bcrypt hash on the server with:
+
+```bash
+docker run --rm caddy:2.8-alpine caddy hash-password --plaintext 'choose-a-strong-password'
+```
+
+Keep the hash wrapped in single quotes in `deploy/.env`, because bcrypt hashes contain `$` characters. When enabled, all public paths except `/up` require the shared login. `/up` stays open so the container health checks continue to work.
+
+For the current `starluck` settings loader, `STARLUCK_ALLOWED_HOSTS` and `STARLUCK_CORS_ORIGINS` must stay in JSON array format, for example:
+
+```env
+STARLUCK_ALLOWED_HOSTS=["app","starluck","127.0.0.1","localhost","172.16.0.0/12"]
+STARLUCK_CORS_ORIGINS=["https://petzi0.at","https://www.petzi0.at"]
+```
+
 Generate an application key with Docker once `deploy/.env` exists:
 
 ```bash
