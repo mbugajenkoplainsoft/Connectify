@@ -1,6 +1,5 @@
 {
     email {$CADDY_EMAIL}
-    auto_https on
 }
 
 www.{$APP_DOMAIN} {
