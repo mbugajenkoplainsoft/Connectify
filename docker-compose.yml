@@ -111,8 +111,8 @@ services:
 
   starluck:
     build:
-      context: ./starluck-epoch
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: deploy/starluck/Dockerfile
     env_file:
       - deploy/.env
     restart: unless-stopped

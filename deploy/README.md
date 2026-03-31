@@ -74,6 +74,8 @@ git clone https://github.com/mbugajenkoplainsoft/starluck-epoch.git /srv/connect
 git -C /srv/connectify/Connectify/starluck-epoch checkout dc075a2119de389a9fd0806405780ca1d6b458d0
 ```
 
+The production Docker build uses the tracked file `deploy/starluck/Dockerfile`, so the `starluck-epoch` checkout only needs its application sources and `requirements.txt`.
+
 ## 4. Configure the production environment
 
 From the repository root on the server:
