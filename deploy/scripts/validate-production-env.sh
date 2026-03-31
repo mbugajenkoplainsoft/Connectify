@@ -131,8 +131,16 @@ if [[ -n "${BACKUP_TARGET-}" && "${BACKUP_TARGET}" != /* ]]; then
     warn "BACKUP_TARGET should be an absolute path on the server."
 fi
 
-if [[ ! -f "$ROOT_DIR/starluck-epoch/Dockerfile" ]]; then
-    error "starluck-epoch/Dockerfile is missing. Clone the starluck repository into the project root before deploying."
+if [[ -n "${STARLUCK_ALLOWED_HOSTS-}" && "${STARLUCK_ALLOWED_HOSTS}" != \[*\] ]]; then
+    error "STARLUCK_ALLOWED_HOSTS must be a JSON array string, for example [\"app\",\"starluck\"]."
+fi
+
+if [[ -n "${STARLUCK_CORS_ORIGINS-}" && "${STARLUCK_CORS_ORIGINS}" != \[*\] ]]; then
+    error "STARLUCK_CORS_ORIGINS must be a JSON array string, for example [\"https://petzi0.at\"]."
+fi
+
+if [[ ! -f "$ROOT_DIR/starluck-epoch/requirements.txt" || ! -f "$ROOT_DIR/starluck-epoch/app/main.py" ]]; then
+    error "starluck-epoch sources are missing. Clone the starluck repository into the project root before deploying."
 fi
 
 if command -v docker >/dev/null 2>&1; then
