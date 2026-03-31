@@ -179,6 +179,48 @@ Then verify manually:
 3. Registration, verification mail, password reset, matching, chat, and birth-chart flows work.
 4. `/impressum` and `/datenschutz` are publicly reachable.
 
+## 6a. Automatic deploys with GitHub Actions
+
+If you want every push to `main` to deploy automatically, this repository includes `.github/workflows/deploy-production.yml` and `deploy/scripts/deploy-production.sh`.
+
+Server-side prerequisites:
+
+1. The server repository at `/srv/connectify/Connectify` must already be set up and able to `git pull`.
+2. The deployment user must be allowed to run Docker commands on the server.
+3. `deploy/.env` must already exist on the server and stay server-local.
+
+GitHub-side prerequisites:
+
+1. Create an SSH keypair for GitHub Actions.
+2. Add the public key to the server user's `~/.ssh/authorized_keys`.
+3. Add these repository secrets in GitHub:
+   - `PRODUCTION_SSH_HOST`
+   - `PRODUCTION_SSH_PORT`
+   - `PRODUCTION_SSH_USER`
+   - `PRODUCTION_SSH_KEY`
+   - `PRODUCTION_SSH_KNOWN_HOSTS`
+4. Optionally add the repository variable `PRODUCTION_DEPLOY_PATH` if the server checkout is not `/srv/connectify/Connectify`.
+
+Example server setup for the SSH key:
+
+```bash
+ssh-keygen -t ed25519 -C "github actions deploy" -f ~/.ssh/github_actions_deploy -N ""
+cat ~/.ssh/github_actions_deploy.pub >> ~/.ssh/authorized_keys
+cat ~/.ssh/github_actions_deploy
+```
+
+Store the printed private key as the GitHub secret `PRODUCTION_SSH_KEY`.
+
+Create the host fingerprint secret from a trusted machine:
+
+```bash
+ssh-keyscan -H petzi0.at
+```
+
+Store that output as `PRODUCTION_SSH_KNOWN_HOSTS`.
+
+The workflow then connects to the server, runs `bash deploy/scripts/deploy-production.sh`, pulls the latest `main`, rebuilds the Docker stack, and runs the production verification script.
+
 ## 7. Backups
 
 Create a netcup snapshot before each release, then wire the database backup timer:
