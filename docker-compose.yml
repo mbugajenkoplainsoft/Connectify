@@ -76,7 +76,7 @@ services:
       - caddy_config:/config
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -T 10 --no-check-certificate -q --spider --header=\"Host: $${APP_DOMAIN}\" https://127.0.0.1/up || exit 1"]
+      test: ["CMD-SHELL", "curl -k --silent --show-error --fail --resolve \"$${APP_DOMAIN}:443:127.0.0.1\" \"https://$${APP_DOMAIN}/up\" >/dev/null || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 5

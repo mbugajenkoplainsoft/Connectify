@@ -66,6 +66,8 @@ FROM caddy:2.8-alpine AS caddy-runtime
 
 WORKDIR /var/www/html
 
+RUN apk add --no-cache curl
+
 COPY public ./public
 COPY --from=frontend-builder /app/public/build ./public/build
 COPY deploy/caddy/Caddyfile /etc/caddy/Caddyfile.template

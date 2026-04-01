@@ -27,11 +27,11 @@ docker compose "${COMPOSE_ARGS[@]}" exec -T app php artisan migrate:status --no-
 
 printf '\n== local health probe via caddy ==\n'
 docker compose "${COMPOSE_ARGS[@]}" exec -T caddy \
-    sh -lc 'wget -T 10 --no-check-certificate -q -O /dev/null --header="Host: $APP_DOMAIN" https://127.0.0.1/up'
+    sh -lc 'curl -k --silent --show-error --fail --resolve "$APP_DOMAIN:443:127.0.0.1" "https://$APP_DOMAIN/up" >/dev/null'
 
 printf '\n== www redirect probe via caddy ==\n'
 docker compose "${COMPOSE_ARGS[@]}" exec -T caddy \
-    sh -lc 'wget -T 10 --no-check-certificate -S -O /dev/null --header="Host: www.$APP_DOMAIN" https://127.0.0.1/ 2>&1 | grep -qi "Location: https://$APP_DOMAIN/"'
+    sh -lc 'curl -k --silent --show-error --head --resolve "www.$APP_DOMAIN:443:127.0.0.1" "https://www.$APP_DOMAIN/" | grep -qi "^location: https://$APP_DOMAIN/"'
 
 printf '\n== starluck health ==\n'
 docker compose "${COMPOSE_ARGS[@]}" exec -T starluck \
