@@ -37,6 +37,10 @@ return [
     // ── Auth / Landing ───────────────────────────────────────────────
     'auth' => [
         'tagline'            => 'Find Your People',
+        'meta_description'   => 'Connectify is a non-commercial school project demo for testing profiles, matching, and chat.',
+        'project_badge'      => 'School Project Demo',
+        'project_notice'     => 'Non-commercial school project. This instance is intended as a demo and test environment.',
+        'project_notice_with_school' => 'Non-commercial school project by :school. This instance is intended as a demo and test environment.',
         'subtitle'           => 'Connect with people who truly get you — by personality, interests, and values',
         'btn_login'          => '🔮 Log In',
         'btn_register'       => '✨ Create Account',

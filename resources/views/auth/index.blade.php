@@ -4,7 +4,7 @@
 
 @section('title','Connectify • Meet Your People')
 @push('head')
-    <meta name="description" content="Welcome to Connectify! Meet and connect with people who share your personality, interests, and values. Find real connections that go beyond the surface.">
+    <meta name="description" content="{{ __('ui.auth.meta_description') }}">
     <style>
         /* Positions for decorative floating stars */
         #deco-1  { top: 7%;  left: 6%;  font-size: 2rem;  }
@@ -21,6 +21,10 @@
 
 @section('content')
     @php
+        $schoolName = config('legal.school_name');
+        $projectNotice = filled($schoolName)
+            ? __('ui.auth.project_notice_with_school', ['school' => $schoolName])
+            : __('ui.auth.project_notice');
         $oldPanel = old('auth_panel');
         $requestedPanel = request()->query('panel');
         $hasRegisterInput = old('fname') !== null || old('lname') !== null;
@@ -47,10 +51,18 @@
         <span id="deco-9" class="deco-star absolute">✦</span>
     </div>
 
+    <p class="inline-flex items-center gap-2 rounded-full border border-y2k-pink/40 bg-white/15 px-4 py-2 text-xs font-subheader uppercase tracking-[0.25em] text-y2k-pink shadow-[0_0_24px_rgba(255,255,255,0.12)]"
+       style="position:relative;z-index:2">
+        {{ __('ui.auth.project_badge') }}
+    </p>
     <h1 id="landing-title" class="text-6xl font-header text-y2k mb-4" style="position:relative;z-index:2">{{ __('ui.common.app_name') }}</h1>
     <p id="landing-subtitle" class="font-subheader text-y2k-pink text-xl" style="position:relative;z-index:2">{{ __('ui.auth.tagline') }}</p>
     <p id="landing-tagline" class="mt-2 font-sans text-y2k-violet/80 text-sm max-w-md mx-auto" style="position:relative;z-index:2">
         {{ __('ui.auth.subtitle') }}
+    </p>
+    <p class="mt-4 max-w-xl rounded-y2k-xl border border-white/25 bg-white/12 px-4 py-3 text-sm font-sans text-y2k-violet/85"
+       style="position:relative;z-index:2">
+        {{ $projectNotice }}
     </p>
 
     <!-- Options + Panels -->
