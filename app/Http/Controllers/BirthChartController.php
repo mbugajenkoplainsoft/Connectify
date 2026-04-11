@@ -14,10 +14,6 @@ use Illuminate\View\View;
 
 class BirthChartController extends Controller
 {
-    private const USER_FACING_ERROR = 'We could not generate your birth chart right now. Please try again later.';
-
-    private const API_ERROR = 'Unable to generate chart right now.';
-
     public function __construct(
         protected AstrologyService $astrologyService
     ) {}
@@ -27,7 +23,27 @@ class BirthChartController extends Controller
      */
     public function create(): View
     {
-        return view('birthchart.input');
+        $prefilledBirthdate = auth()->user()?->profile?->birthdate?->format('Y-m-d');
+
+        return view('birthchart.input', compact('prefilledBirthdate'));
+    }
+
+    /**
+     * Show the last generated birth chart result from session.
+     */
+    public function result(): View|RedirectResponse
+    {
+        $result = session('birthchart_result');
+
+        if (is_array($result) && isset($result['chartData'])) {
+            return view('birthchart.result', $result);
+        }
+
+        if ($this->authenticatedUserHasSavedFullChart()) {
+            return redirect()->route('birthchart.saved');
+        }
+
+        return redirect()->route('birthchart.input');
     }
 
     /**
@@ -78,7 +94,7 @@ class BirthChartController extends Controller
     /**
      * Process birth data and return chart view
      */
-    public function store(Request $request): View|RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $validator = Validator::make($request->all(), [
             'birthdate' => 'required|date|before:today',
@@ -130,14 +146,8 @@ class BirthChartController extends Controller
                 }
             }
 
-            // Store in session for the result page (avoids re-calling API)
-            session()->flash('birthchart_data', [
-                'input' => $validated,
-                'chart' => $chartData,
-                'generated_at' => now(),
-            ]);
-
-            return view('birthchart.result', [
+            // Store in session for the result page (PRG flow).
+            session()->put('birthchart_result', [
                 'chartData'            => $chartData,
                 'input'                => $validated,
                 'svgWheel'             => $svgWheel,
@@ -146,6 +156,8 @@ class BirthChartController extends Controller
                 'genderDistribution'   => $genderDistribution,
                 'savedToProfile'       => $savedToProfile,
             ]);
+
+            return redirect()->route('birthchart.result');
             
         } catch (\Exception $e) {
             Log::error('Birth chart generation failed', [
@@ -154,7 +166,7 @@ class BirthChartController extends Controller
             ]);
 
             return back()
-                ->with('error', self::USER_FACING_ERROR)
+                ->with('error', __('ui.birthchart.generate_failed_user'))
                 ->withInput();
         }
     }
@@ -189,8 +201,21 @@ class BirthChartController extends Controller
             
             return response()->json([
                 'success' => false, 
-                'error' => self::API_ERROR,
+                'error' => __('ui.birthchart.generate_failed_api'),
             ], 500);
         }
+    }
+
+    private function authenticatedUserHasSavedFullChart(): bool
+    {
+        $horoscopeId = auth()->user()?->profile?->horoscope_id;
+
+        if (! $horoscopeId) {
+            return false;
+        }
+
+        $anchor = Horoscope::find($horoscopeId);
+
+        return (bool) ($anchor?->is_full_chart);
     }
 }

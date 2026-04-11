@@ -116,6 +116,8 @@ Route::middleware(['auth', 'verified', 'not.restricted', 'onboarding'])->prefix(
 
 Route::get('/birthchart', [\App\Http\Controllers\BirthChartController::class, 'create'])
     ->name('birthchart.input');
+Route::get('/birthchart/result', [\App\Http\Controllers\BirthChartController::class, 'result'])
+    ->name('birthchart.result');
 Route::get('/birthchart/saved', [\App\Http\Controllers\BirthChartController::class, 'showSaved'])
     ->name('birthchart.saved')
     ->middleware('auth');
