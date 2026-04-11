@@ -79,7 +79,7 @@ test('birth chart post routes share a guest rate limit bucket', function () {
 
     $this->withServerVariables($server)
         ->post(route('birthchart.generate'), birthChartRateLimitPayload())
-        ->assertOk();
+        ->assertRedirect(route('birthchart.result'));
 
     $this->withServerVariables($server)
         ->postJson(route('birthchart.api'), birthChartRateLimitPayload())
@@ -87,7 +87,7 @@ test('birth chart post routes share a guest rate limit bucket', function () {
 
     $this->withServerVariables($server)
         ->post(route('birthchart.generate'), birthChartRateLimitPayload())
-        ->assertOk();
+        ->assertRedirect(route('birthchart.result'));
 
     $this->withServerVariables($server)
         ->postJson(route('birthchart.api'), birthChartRateLimitPayload())
