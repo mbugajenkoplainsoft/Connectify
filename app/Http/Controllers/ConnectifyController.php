@@ -138,9 +138,8 @@ class ConnectifyController extends Controller
             $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profileB);
             $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
 
-            // Interest similarity score (0-100)
-            $interestRaw   = $this->matchService->interestScore($myProfile, $profileB);
-            $interestScore = (int) round($interestRaw * 100);
+            $interestBreakdown = $this->matchService->interestBreakdown($myProfile, $profileB);
+            $interestScore = (int) round($interestBreakdown['interest_score'] * 100);
 
             // Blend scores using the requested weights.
             // MBTI weight is zeroed if either profile has no type.
@@ -164,6 +163,7 @@ class ConnectifyController extends Controller
                 'mbti_score'        => $mbtiScore,
                 'mbti_type'         => $profileB->mbti?->type,
                 'interest_score'    => $interestScore,
+                'interest_breakdown'=> $interestBreakdown,
                 'summary'           => $summary,
                 'harmonious_count'  => $harmoniousCount,
                 'challenging_count' => $challengingCount,
@@ -194,6 +194,7 @@ class ConnectifyController extends Controller
 
         $myHasChart = $myProfile?->horoscope?->is_full_chart ?? false;
         $mbtiScore  = null;
+        $interestBreakdown = null;
 
         if ($myProfile) {
             $myProfile->loadMissing('mbti');
@@ -217,12 +218,14 @@ class ConnectifyController extends Controller
         if ($myProfile && ! $isPrivatePreview) {
             $mbtiRaw   = $this->matchService->mbtiScore($myProfile, $profile);
             $mbtiScore = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
+            $interestBreakdown = $this->matchService->interestBreakdown($myProfile, $profile);
         }
 
         return view('connectify.profile', compact(
             'profile',
             'myHasChart',
             'mbtiScore',
+            'interestBreakdown',
             'matchRecord',
             'isPrivatePreview'
         ));
@@ -340,6 +343,7 @@ class ConnectifyController extends Controller
             $horoscopeScore   = 50;
             $mbtiScore        = null;
             $interestScore    = 0;
+            $interestBreakdown = $this->emptyInterestBreakdown();
             $harmoniousCount  = 0;
             $challengingCount = 0;
 
@@ -368,8 +372,8 @@ class ConnectifyController extends Controller
             if ($myProfile) {
                 $mbtiRaw       = $this->matchService->mbtiScore($myProfile, $profileB);
                 $mbtiScore     = $mbtiRaw !== null ? (int) round($mbtiRaw * 100) : null;
-                $interestRaw   = $this->matchService->interestScore($myProfile, $profileB);
-                $interestScore = (int) round($interestRaw * 100);
+                $interestBreakdown = $this->matchService->interestBreakdown($myProfile, $profileB);
+                $interestScore = (int) round($interestBreakdown['interest_score'] * 100);
             }
 
             $effectiveWZodiac    = ($myHasChart && $profileB->horoscope?->is_full_chart) ? $wZodiac : 0;
@@ -393,6 +397,7 @@ class ConnectifyController extends Controller
                 'mbti_score'        => $mbtiScore,
                 'mbti_type'         => $profileB->mbti?->type,
                 'interest_score'    => $interestScore,
+                'interest_breakdown'=> $interestBreakdown,
                 'harmonious_count'  => $harmoniousCount,
                 'challenging_count' => $challengingCount,
             ];
@@ -436,6 +441,34 @@ class ConnectifyController extends Controller
             'w_zodiac' => 0,
             'w_mbti' => 0,
             'w_interests' => 100,
+        ];
+    }
+
+    /**
+     * @return array{
+     *   interest_score:float,
+     *   tag_jaccard:float,
+     *   category_jaccard:float,
+     *   completeness_factor:float,
+     *   penalty_applied:bool,
+     *   shared_tags:string[],
+     *   only_mine_tags:string[],
+     *   only_theirs_tags:string[],
+     *   notes:string[]
+     * }
+     */
+    private function emptyInterestBreakdown(): array
+    {
+        return [
+            'interest_score' => 0.0,
+            'tag_jaccard' => 0.0,
+            'category_jaccard' => 0.0,
+            'completeness_factor' => 0.0,
+            'penalty_applied' => false,
+            'shared_tags' => [],
+            'only_mine_tags' => [],
+            'only_theirs_tags' => [],
+            'notes' => [],
         ];
     }
 
