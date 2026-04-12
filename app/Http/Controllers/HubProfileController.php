@@ -13,6 +13,7 @@ use App\Models\Matching;
 use App\Models\Message;
 use App\Models\Profile;
 use App\Models\SettingsUser;
+use App\Support\ZodiacSignResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,22 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HubProfileController extends Controller
 {
+    private function resolveDefaultSunHoroscopeId(string $birthdate): int
+    {
+        $signName = ZodiacSignResolver::fromBirthdate($birthdate);
+        $sunType = HoroscopeType::firstOrCreate(['name' => 'Sun']);
+        $sunSign = HoroscopeSign::firstOrCreate(['name' => $signName]);
+
+        $horoscope = Horoscope::firstOrCreate([
+            'hs_id' => $sunSign->id,
+            'ht_id' => $sunType->id,
+            'parent_id' => null,
+            'is_full_chart' => false,
+        ]);
+
+        return $horoscope->id;
+    }
+
     private function getOrCreateProfile(): Profile
     {
         $user = Auth::user();
@@ -349,9 +366,21 @@ class HubProfileController extends Controller
         $user->save();
 
         $profile = $this->getOrCreateProfile();
+        $birthdateChanged = $profile->birthdate?->format('Y-m-d') !== $validated['birthdate'];
+        $nextHoroscopeId = $profile->horoscope_id;
+
+        if ($birthdateChanged) {
+            $hasFullChart = (bool) $profile->horoscope?->is_full_chart;
+
+            if (! $hasFullChart) {
+                $nextHoroscopeId = $this->resolveDefaultSunHoroscopeId($validated['birthdate']);
+            }
+        }
+
         $profile->update([
             'birthdate' => $validated['birthdate'],
             'gender'    => (int) $validated['gender'],
+            'horoscope_id' => $nextHoroscopeId,
         ]);
 
         return redirect()->route('hub.profile.information')->with('status', 'information-updated');
