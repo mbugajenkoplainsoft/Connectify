@@ -68,6 +68,54 @@ function bindFakeSynastryService(): void
     });
 }
 
+test('birthdate updates synchronize default sun sign when no full chart exists', function () {
+    $user = User::factory()->create();
+    $profile = createProfileForUser($user, [
+        'birthdate' => '1995-01-05 00:00:00',
+        'gender' => 1,
+        'horoscope_id' => null,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('hub.profile.information.update'), [
+            'email' => $user->email,
+            'birthdate' => '1999-04-10',
+            'gender' => 1,
+        ])
+        ->assertRedirect(route('hub.profile.information'));
+
+    $profile->refresh()->load('horoscope.horoscope_sign', 'horoscope.horoscope_type');
+
+    expect($profile->horoscope_id)->not->toBeNull();
+    expect($profile->horoscope?->horoscope_type?->name)->toBe('Sun');
+    expect($profile->horoscope?->horoscope_sign?->name)->toBe('Aries');
+    expect((bool) $profile->horoscope?->is_full_chart)->toBeFalse();
+});
+
+test('birthdate updates keep existing full chart horoscope unchanged', function () {
+    $user = User::factory()->create();
+    $fullChart = createFullChartHoroscope('Leo');
+    $profile = createProfileForUser($user, [
+        'birthdate' => '1995-01-05 00:00:00',
+        'gender' => 1,
+        'horoscope_id' => $fullChart->id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('hub.profile.information.update'), [
+            'email' => $user->email,
+            'birthdate' => '1999-04-10',
+            'gender' => 1,
+        ])
+        ->assertRedirect(route('hub.profile.information'));
+
+    $profile->refresh()->load('horoscope.horoscope_sign');
+
+    expect($profile->horoscope_id)->toBe($fullChart->id);
+    expect($profile->horoscope?->horoscope_sign?->name)->toBe('Leo');
+    expect((bool) $profile->horoscope?->is_full_chart)->toBeTrue();
+});
+
 test('settings page creates a settings record when missing', function () {
     $user = User::factory()->create();
     createProfileForUser($user);
