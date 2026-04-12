@@ -4,6 +4,7 @@
 
 @section('body-classes', 'overflow-hidden')
 @section('wrapper-classes', 'fixed inset-0 overflow-hidden')
+@section('legal-footer-classes', 'fixed inset-x-0 bottom-0 z-30 px-4 pb-4')
 
 @push('head')
 <style>
@@ -91,7 +92,7 @@
     /* ── Logout button ── */
     #hub-logout {
         position: fixed;
-        bottom: 1.75rem;
+        bottom: 4.25rem;
         left: 50%;
         transform: translateX(-50%);
         z-index: 20;
