@@ -46,17 +46,25 @@ class DatabaseSeeder extends Seeder
         }
 
         // interest categories & tags
-        $categories = ['Sports','Music','Movies','Art','Technology','Travel'];
-        foreach ($categories as $cat) {
-            \App\Models\InterestCategory::create(['name' => $cat]);
-        }
-        $tags = ['Hiking','Gaming','Cooking','Photography','Reading','Dancing','Coding','Yoga','Cycling','Swimming'];
-        foreach ($tags as $tag) {
-            \App\Models\InterestTag::create([
-                'name' => $tag,
-                'approval_status' => 1,
-                'category_id' => \App\Models\InterestCategory::inRandomOrder()->first()->id,
-            ]);
+        $catalogue = $this->interestCatalogue();
+        foreach ($catalogue as $categoryName => $categoryData) {
+            $category = \App\Models\InterestCategory::query()->firstOrCreate(
+                ['name' => $categoryName],
+                ['definition' => $categoryData['definition']]
+            );
+
+            foreach ($categoryData['tags'] as $tagName) {
+                \App\Models\InterestTag::query()->updateOrCreate(
+                    [
+                        'name' => $tagName,
+                        'category_id' => $category->id,
+                    ],
+                    [
+                        'definition' => null,
+                        'approval_status' => \App\Models\InterestTag::STATUS_APPROVED,
+                    ]
+                );
+            }
         }
 
         // ---------- users and related records ----------
@@ -145,6 +153,75 @@ class DatabaseSeeder extends Seeder
 
         // ---------- matching records ----------
         $this->createGuaranteedDemoMatches($demoUsers);
+    }
+
+    /**
+     * @return array<string, array{definition:string,tags:array<int,string>}>
+     */
+    private function interestCatalogue(): array
+    {
+        return [
+            'Outdoor & Adventure' => [
+                'definition' => 'Outdoor activities and adventure pursuits.',
+                'tags' => ['Hiking', 'Camping', 'Bouldering', 'Trail Running', 'Mountain Biking', 'Kayaking', 'Climbing', 'Backpacking'],
+            ],
+            'Fitness & Movement' => [
+                'definition' => 'Physical training, movement, and exercise habits.',
+                'tags' => ['Strength Training', 'Pilates', 'CrossFit', 'Running', 'Swimming', 'Calisthenics', 'Dance Fitness', 'Mobility Work'],
+            ],
+            'Arts & Creativity' => [
+                'definition' => 'Creative expression across visual and written arts.',
+                'tags' => ['Painting', 'Illustration', 'Pottery', 'Creative Writing', 'Photography', 'Digital Art', 'Filmmaking', 'Graphic Design'],
+            ],
+            'Music & Audio' => [
+                'definition' => 'Music listening, performance, and audio creation.',
+                'tags' => ['Live Music', 'Singing', 'DJing', 'Songwriting', 'Vinyl Collecting', 'Music Production', 'Piano', 'Guitar'],
+            ],
+            'Film & Series' => [
+                'definition' => 'Movies, series, and storytelling on screen.',
+                'tags' => ['Cinema', 'Documentaries', 'Indie Films', 'Sci-Fi Series', 'Anime', 'Short Films', 'Film Analysis', 'Screenwriting'],
+            ],
+            'Gaming & Play' => [
+                'definition' => 'Digital and tabletop games for play and strategy.',
+                'tags' => ['PC Gaming', 'Console Gaming', 'Board Games', 'Tabletop RPG', 'Strategy Games', 'Co-op Games', 'Esports', 'Game Development'],
+            ],
+            'Food & Culinary' => [
+                'definition' => 'Cooking, drinks, and food discovery interests.',
+                'tags' => ['Cooking', 'Baking', 'Coffee Brewing', 'Brunch Spots', 'Vegan Recipes', 'Street Food', 'Mixology', 'Wine Tasting'],
+            ],
+            'Tech & Innovation' => [
+                'definition' => 'Technology trends, tools, and product building.',
+                'tags' => ['Coding', 'AI Tools', 'Startups', 'Cybersecurity', 'Robotics', 'Open Source', 'UX Design', 'Product Building'],
+            ],
+            'Learning & Knowledge' => [
+                'definition' => 'Continuous learning and knowledge exploration.',
+                'tags' => ['Reading', 'Podcasts', 'Language Learning', 'Psychology', 'Philosophy', 'History', 'Science News', 'Book Clubs'],
+            ],
+            'Travel & Culture' => [
+                'definition' => 'Travel experiences and cultural exploration.',
+                'tags' => ['City Trips', 'Backpack Travel', 'Road Trips', 'Museums', 'Cultural Festivals', 'Architecture', 'Local Food Tours', 'Travel Photography'],
+            ],
+            'Community & Social' => [
+                'definition' => 'Social engagement, events, and community work.',
+                'tags' => ['Volunteering', 'Networking Events', 'Meetups', 'Community Projects', 'Mentoring', 'Debate Clubs', 'Public Speaking', 'Charity Runs'],
+            ],
+            'Mindfulness & Wellbeing' => [
+                'definition' => 'Mental wellness, reflection, and mindful routines.',
+                'tags' => ['Meditation', 'Yoga', 'Breathwork', 'Journaling', 'Therapy Awareness', 'Nature Walks', 'Sound Baths', 'Healthy Habits'],
+            ],
+            'Pets & Animals' => [
+                'definition' => 'Pet care and interests around animals.',
+                'tags' => ['Dog Lover', 'Cat Lover', 'Horse Riding', 'Animal Welfare', 'Birdwatching', 'Aquarium Keeping', 'Pet Training', 'Wildlife Conservation'],
+            ],
+            'Sustainability & Nature' => [
+                'definition' => 'Sustainable habits and environmental interests.',
+                'tags' => ['Zero Waste', 'Thrifting', 'Urban Gardening', 'Recycling', 'Climate Action', 'Plant Care', 'Eco Travel', 'Sustainable Fashion'],
+            ],
+            'Lifestyle & Home' => [
+                'definition' => 'Daily lifestyle preferences and home interests.',
+                'tags' => ['Fashion Styling', 'Interior Design', 'DIY Projects', 'Collecting', 'Astrology', 'Tarot', 'Home Improvement', 'Minimalism'],
+            ],
+        ];
     }
 
     private function createGuaranteedDemoMatches(Collection $demoUsers): void
