@@ -137,6 +137,12 @@
             @endif
         </div>
 
+        @if (is_array($interestBreakdown ?? null))
+        <div class="py-5 border-b border-white/10">
+            @include('connectify.partials.interest-breakdown', ['breakdown' => $interestBreakdown])
+        </div>
+        @endif
+
         {{-- Looking For --}}
         @php
             $intention = $profile->connectify_intention;

@@ -219,60 +219,61 @@
                     $ringColor     = $score >= 60 ? '#4421F5' : ($score >= 40 ? '#D625FA' : '#f0abfc');
                     $delay         = 80 + ($i * 35);
                 @endphp
-                <a href="{{ route('connectify.profile.view', $profile->id) }}"
-                   class="card-y2k animate-fade-in flex items-center gap-4 group cursor-pointer hover:border-y2k-pink/40 transition-colors no-underline"
-                   style="animation-delay: {{ $delay }}ms">
+                <div class="card-y2k animate-fade-in hover:border-y2k-pink/40 transition-colors" style="animation-delay: {{ $delay }}ms">
+                    <a href="{{ route('connectify.profile.view', $profile->id) }}"
+                       class="flex items-center gap-4 group cursor-pointer no-underline">
 
-                    {{-- Score ring --}}
-                    <div class="score-ring shrink-0" title="Match score: {{ $score }}">
-                        <svg width="52" height="52" viewBox="0 0 52 52">
-                            <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
-                            <circle cx="26" cy="26" r="22" fill="none"
-                                stroke="{{ $ringColor }}" stroke-width="5"
-                                stroke-linecap="round"
-                                stroke-dasharray="{{ number_format($dash, 2) }} {{ number_format($gap, 2) }}"/>
-                        </svg>
-                        <div class="score-ring-label">
-                            <p class="font-header text-y2k text-xs leading-none">{{ $score }}</p>
+                        {{-- Score ring --}}
+                        <div class="score-ring shrink-0" title="Match score: {{ $score }}">
+                            <svg width="52" height="52" viewBox="0 0 52 52">
+                                <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="5"/>
+                                <circle cx="26" cy="26" r="22" fill="none"
+                                    stroke="{{ $ringColor }}" stroke-width="5"
+                                    stroke-linecap="round"
+                                    stroke-dasharray="{{ number_format($dash, 2) }} {{ number_format($gap, 2) }}"/>
+                            </svg>
+                            <div class="score-ring-label">
+                                <p class="font-header text-y2k text-xs leading-none">{{ $score }}</p>
+                            </div>
                         </div>
-                    </div>
 
-                    {{-- Profile summary --}}
-                    <div class="flex-1 min-w-0">
-                        <p class="font-header text-y2k text-lg leading-tight truncate group-hover:text-y2k-pink transition-colors">
-                            {{ $profile->display_name }}
-                        </p>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                            @if($profile->horoscope?->horoscope_sign)
-                            <span class="font-subheader text-y2k-pink text-sm">
-                                {{ $profile->horoscope->horoscope_sign->name }}
-                            </span>
-                            @endif
-                            @if($entry['mbti_type'])
-                            <span class="font-subheader text-y2k-violet/80 text-sm">
-                                {{ $entry['mbti_type'] }}
-                            </span>
-                            @endif
-                            @php
-                                $scoreDetails = [];
-                                if ($wZodiac > 0 && $entry['horoscope_score'] !== null) $scoreDetails[] = $entry['horoscope_score'].'% synastry';
-                                if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].'% MBTI';
-                                if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].'% interests';
-                            @endphp
-                            @if(count($scoreDetails) > 0)
-                                <span class="font-sans text-y2k-violet/50 text-xs">✦ {{ implode(' · ', $scoreDetails) }}</span>
-                            @else
-                                <span class="font-sans text-y2k-violet/50 text-xs">
-                                    {{ $entry['harmonious_count'] }} harmonious · {{ $entry['challenging_count'] }} challenging
+                        {{-- Profile summary --}}
+                        <div class="flex-1 min-w-0">
+                            <p class="font-header text-y2k text-lg leading-tight truncate group-hover:text-y2k-pink transition-colors">
+                                {{ $profile->display_name }}
+                            </p>
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
+                                @if($profile->horoscope?->horoscope_sign)
+                                <span class="font-subheader text-y2k-pink text-sm">
+                                    {{ $profile->horoscope->horoscope_sign->name }}
                                 </span>
-                            @endif
+                                @endif
+                                @if($entry['mbti_type'])
+                                <span class="font-subheader text-y2k-violet/80 text-sm">
+                                    {{ $entry['mbti_type'] }}
+                                </span>
+                                @endif
+                                @php
+                                    $scoreDetails = [];
+                                    if ($wZodiac > 0 && $entry['horoscope_score'] !== null) $scoreDetails[] = $entry['horoscope_score'].'% synastry';
+                                    if ($wMbti > 0 && $entry['mbti_score'] !== null)        $scoreDetails[] = $entry['mbti_score'].'% MBTI';
+                                    if ($wInterests > 0)                                    $scoreDetails[] = $entry['interest_score'].'% interests';
+                                @endphp
+                                @if(count($scoreDetails) > 0)
+                                    <span class="font-sans text-y2k-violet/50 text-xs">✦ {{ implode(' · ', $scoreDetails) }}</span>
+                                @else
+                                    <span class="font-sans text-y2k-violet/50 text-xs">
+                                        {{ $entry['harmonious_count'] }} harmonious · {{ $entry['challenging_count'] }} challenging
+                                    </span>
+                                @endif
+                            </div>
                         </div>
-                    </div>
 
-                    {{-- Arrow --}}
-                    <span class="shrink-0 font-subheader text-y2k-violet/30 group-hover:text-y2k-pink transition-colors text-lg">→</span>
+                        {{-- Arrow --}}
+                        <span class="shrink-0 font-subheader text-y2k-violet/30 group-hover:text-y2k-pink transition-colors text-lg">→</span>
+                    </a>
 
-                </a>
+                </div>
                 @endforeach
             </div>
             @endif
