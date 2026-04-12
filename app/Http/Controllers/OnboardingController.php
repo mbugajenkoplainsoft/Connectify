@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Horoscope;
+use App\Models\HoroscopeSign;
+use App\Models\HoroscopeType;
 use App\Models\Profile;
 use App\Models\SettingsUser;
+use App\Support\ZodiacSignResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -53,6 +57,15 @@ class OnboardingController extends Controller
 
         /** @var \App\Models\User $user */
         $user = $request->user();
+        $signName = ZodiacSignResolver::fromBirthdate($validated['birthdate']);
+        $sunType = HoroscopeType::firstOrCreate(['name' => 'Sun']);
+        $sunSign = HoroscopeSign::firstOrCreate(['name' => $signName]);
+        $horoscope = Horoscope::firstOrCreate([
+            'hs_id' => $sunSign->id,
+            'ht_id' => $sunType->id,
+            'parent_id' => null,
+            'is_full_chart' => false,
+        ]);
 
         Profile::create([
             'user_id'               => $user->id,
@@ -66,6 +79,7 @@ class OnboardingController extends Controller
             'is_monogamous'         => $validated['is_monogamous'] ?? null,
             'relationship_style'    => $validated['relationship_style'] ?? null,
             'friendship_style'      => $validated['friendship_style'] ?? null,
+            'horoscope_id'          => $horoscope->id,
             'interests_user_id'     => $user->id,
             'match_weight_zodiac'   => $validated['match_weight_zodiac'],
             'match_weight_mbti'     => $validated['match_weight_mbti'],

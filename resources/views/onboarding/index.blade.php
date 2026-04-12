@@ -44,6 +44,7 @@
             relationshipStyles: @js(array_values((array) old('relationship_style', []))),
             friendshipStyles: @js(array_values((array) old('friendship_style', []))),
             preferredGenders: @js(array_values((array) old('preferred_genders', []))),
+            birthdate: @js(old('birthdate', '')),
 
             /* Step 3 reactive state */
             zodiac: {{ old('match_weight_zodiac', 20) }},
@@ -79,6 +80,56 @@
                 return this.normalizeWeight(this.interests)
                     + this.normalizeWeight(this.mbti)
                     + this.normalizeWeight(this.zodiac);
+            },
+            resolveSunSignFromBirthdate(value) {
+                if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+                    return null;
+                }
+
+                const month = Number.parseInt(value.slice(5, 7), 10);
+                const day = Number.parseInt(value.slice(8, 10), 10);
+
+                if (!Number.isInteger(month) || !Number.isInteger(day)) {
+                    return null;
+                }
+
+                const monthDay = (month * 100) + day;
+
+                if (monthDay >= 1222 || monthDay <= 119) return 'Capricorn';
+                if (monthDay <= 218) return 'Aquarius';
+                if (monthDay <= 320) return 'Pisces';
+                if (monthDay <= 419) return 'Aries';
+                if (monthDay <= 520) return 'Taurus';
+                if (monthDay <= 620) return 'Gemini';
+                if (monthDay <= 722) return 'Cancer';
+                if (monthDay <= 822) return 'Leo';
+                if (monthDay <= 922) return 'Virgo';
+                if (monthDay <= 1022) return 'Libra';
+                if (monthDay <= 1121) return 'Scorpio';
+                if (monthDay <= 1221) return 'Sagittarius';
+
+                return null;
+            },
+            get resolvedSunSign() {
+                return this.resolveSunSignFromBirthdate(this.birthdate);
+            },
+            sunSignEmoji(signName) {
+                const map = {
+                    Aries: '♈',
+                    Taurus: '♉',
+                    Gemini: '♊',
+                    Cancer: '♋',
+                    Leo: '♌',
+                    Virgo: '♍',
+                    Libra: '♎',
+                    Scorpio: '♏',
+                    Sagittarius: '♐',
+                    Capricorn: '♑',
+                    Aquarius: '♒',
+                    Pisces: '♓',
+                };
+
+                return map[signName] ?? '✶';
             },
 
             isRelationshipIntent() {
@@ -339,9 +390,18 @@
                     </label>
                     <input id="birthdate" name="birthdate" type="date"
                            value="{{ old('birthdate') }}"
+                           x-model="birthdate"
                            class="input-y2k @error('birthdate') border-red-400 @enderror"
                            required />
                     <p class="mt-1 text-xs font-sans text-y2k-violet/60">{{ __('ui.onboarding.birthdate_hint') }}</p>
+                    <div x-show="resolvedSunSign" x-cloak class="mt-2 rounded-y2k border border-y2k-violet/20 bg-y2k-violet/5 p-3">
+                        <p class="text-xs font-sans text-y2k-violet/65">{{ __('ui.onboarding.birth_sign_preview_label') }}</p>
+                        <p class="mt-1 flex items-center gap-2 text-sm font-subheader text-y2k">
+                            <span x-text="sunSignEmoji(resolvedSunSign)"></span>
+                            <span x-text="resolvedSunSign"></span>
+                        </p>
+                        <p class="mt-1 text-xs font-sans text-y2k-violet/60">{{ __('ui.onboarding.birth_sign_preview_hint') }}</p>
+                    </div>
                     @error('birthdate')
                         <p class="mt-1 text-sm text-red-700 font-subheader">{{ $message }}</p>
                     @enderror
