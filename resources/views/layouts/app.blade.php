@@ -64,7 +64,10 @@
 
         @hasSection('hide-global-legal-footer')
         @else
-            <footer class="relative z-10 px-4 pb-6">
+            @php
+                $legalFooterClasses = trim($__env->yieldContent('legal-footer-classes')) ?: 'relative z-10 px-4 pb-6';
+            @endphp
+            <footer class="{{ $legalFooterClasses }}">
                 @include('partials.legal-links')
             </footer>
         @endif
