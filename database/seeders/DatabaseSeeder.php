@@ -87,15 +87,48 @@ class DatabaseSeeder extends Seeder
             'password' => bcrypt('Kennwort1'),
         ]);
 
-        $demoUserIds = $demoUsers->pluck('id')->all();
-        $demoInterestTagIds = \App\Models\InterestTag::query()
-            ->orderBy('id')
-            ->limit(5)
-            ->pluck('id')
+        $demoCoreTagNames = ['Hiking', 'Coffee Brewing', 'Live Music'];
+        $demoExtraTagNames = [
+            'Coding',
+            'City Trips',
+            'Yoga',
+            'Photography',
+            'Board Games',
+            'Reading',
+            'Dog Lover',
+            'Urban Gardening',
+            'Cinema',
+            'Volunteering',
+            'Meditation',
+            'Language Learning',
+        ];
+
+        $requiredDemoTagNames = array_values(array_unique(array_merge($demoCoreTagNames, $demoExtraTagNames)));
+        $demoTagIdsByName = \App\Models\InterestTag::query()
+            ->whereIn('name', $requiredDemoTagNames)
+            ->pluck('id', 'name')
             ->all();
 
+        $missingDemoTags = array_values(array_diff($requiredDemoTagNames, array_keys($demoTagIdsByName)));
+        if (!empty($missingDemoTags)) {
+            throw new \RuntimeException('Missing seeded demo interest tags: ' . implode(', ', $missingDemoTags));
+        }
+
+        $demoCoreTagIds = array_map(
+            static fn (string $name): int => (int) $demoTagIdsByName[$name],
+            $demoCoreTagNames
+        );
+        $demoExtraTagIds = array_map(
+            static fn (string $name): int => (int) $demoTagIdsByName[$name],
+            $demoExtraTagNames
+        );
+        $demoUserIndexById = [];
+        foreach ($demoUsers->pluck('id')->values()->all() as $index => $id) {
+            $demoUserIndexById[(int) $id] = $index;
+        }
+
         // create profiles and attach interests, settings
-        foreach (User::all() as $user) {
+        foreach (User::query()->orderBy('id')->get() as $user) {
             $uname = strtolower(str_replace(' ', '_', $user->fname));
             $uname = substr($uname, 0, 20); // profile.username column max 20
             $display = substr($user->fname, 0, 25); // display_name column max 25
@@ -130,9 +163,24 @@ class DatabaseSeeder extends Seeder
                 'location' => $chartInput['birthplace'],
             ]);
 
-            $interestTagIds = in_array($user->id, $demoUserIds, true)
-                ? $demoInterestTagIds
-                : \App\Models\InterestTag::inRandomOrder()->limit(5)->pluck('id')->toArray();
+            if (array_key_exists($user->id, $demoUserIndexById)) {
+                $demoIndex = $demoUserIndexById[$user->id];
+                $firstExtra = $demoExtraTagIds[$demoIndex % count($demoExtraTagIds)];
+                $secondExtra = $demoExtraTagIds[($demoIndex + 5) % count($demoExtraTagIds)];
+
+                $interestTagIds = array_values(array_unique([
+                    ...$demoCoreTagIds,
+                    $firstExtra,
+                    $secondExtra,
+                ]));
+            } else {
+                $interestTagIds = \App\Models\InterestTag::query()
+                    ->approved()
+                    ->inRandomOrder()
+                    ->limit(5)
+                    ->pluck('id')
+                    ->toArray();
+            }
 
             $profile->interest_tags()->attach($interestTagIds);
 
