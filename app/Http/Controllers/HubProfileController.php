@@ -417,16 +417,38 @@ class HubProfileController extends Controller
             'mbti_type' => 'required|string|size:4',
         ]);
 
-        $mbti = Mbti::where('type', strtoupper($validated['mbti_type']))->first();
+        $mbtiType = strtoupper(trim((string) $validated['mbti_type']));
+
+        if (!in_array($mbtiType, self::mbtiTypeCatalogue(), true)) {
+            return redirect()->route('hub.profile.mbti')->withErrors(['mbti_type' => 'Invalid MBTI type.']);
+        }
+
+        $mbti = Mbti::query()
+            ->whereRaw('UPPER(TRIM(type)) = ?', [$mbtiType])
+            ->orderBy('id')
+            ->first();
 
         if (!$mbti) {
-            return redirect()->route('hub.profile.mbti')->withErrors(['mbti_type' => 'Invalid MBTI type.']);
+            $mbti = Mbti::create(['type' => $mbtiType]);
         }
 
         $profile = $this->getOrCreateProfile();
         $profile->update(['mbti_id' => $mbti->id]);
 
         return redirect()->route('hub.profile.mbti')->with('status', 'mbti-saved');
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private static function mbtiTypeCatalogue(): array
+    {
+        return [
+            'INTJ', 'INTP', 'ENTJ', 'ENTP',
+            'INFJ', 'INFP', 'ENFJ', 'ENFP',
+            'ISTJ', 'ISFJ', 'ESTJ', 'ESFJ',
+            'ISTP', 'ISFP', 'ESTP', 'ESFP',
+        ];
     }
 
     private static function mbtiQuestions(): array
