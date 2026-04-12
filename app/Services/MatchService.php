@@ -15,7 +15,8 @@ class MatchService
 
     private const MIN_REQUIRED_INTERESTS = 5;
 
-    private const SEMANTIC_CATEGORY_SIMILARITY = 0.7;
+    private const INTEREST_TAG_JACCARD_WEIGHT = 0.7;
+    private const INTEREST_CATEGORY_JACCARD_WEIGHT = 0.3;
 
     /**
      * Calculate match score (0..100) without persisting it.
@@ -40,12 +41,12 @@ class MatchService
         $weightsInput = $this->getUserWeights($a, $overrideWeights);
         $weightsNormalized = $this->normalizeWeights($weightsInput);
 
-        $interestResult = $this->calculateInterestSimilarity($a, $b);
+        $interestBreakdown = $this->interestBreakdown($a, $b);
         $mbtiSimilarity = $this->calculateMbtiSimilarity($a, $b);
         $zodiacSimilarity = $this->calculateZodiacSimilarity($a, $b);
 
         $similarities = [
-            'interests' => $interestResult['value'],
+            'interests' => $interestBreakdown['interest_score'],
             'mbti' => $mbtiSimilarity,
             'zodiac' => $zodiacSimilarity,
         ];
@@ -66,7 +67,7 @@ class MatchService
                 $weightsNormalized,
                 $usedWeights,
                 $skippedFactors,
-                $interestResult['notes']
+                $interestBreakdown['notes']
             ),
         ];
     }
@@ -182,87 +183,134 @@ class MatchService
     }
 
     /**
-     * Interest similarity 0..1 with semantic placeholder strategy.
+     * Centralized interest comparison payload used by scoring and UI.
      *
-     * @return array{value:float,notes:string[]}
+     * @return array{
+     *   interest_score:float,
+     *   tag_jaccard:float,
+     *   category_jaccard:float,
+     *   completeness_factor:float,
+     *   penalty_applied:bool,
+     *   shared_tags:string[],
+     *   only_mine_tags:string[],
+     *   only_theirs_tags:string[],
+     *   notes:string[]
+     * }
      */
-    private function calculateInterestSimilarity(Profile $a, Profile $b): array
+    public function interestBreakdown(Profile $a, Profile $b): array
     {
+        $a->loadMissing('interest_tags');
+        $b->loadMissing('interest_tags');
+
         $tagsA = $a->interest_tags instanceof Collection ? $a->interest_tags : collect();
         $tagsB = $b->interest_tags instanceof Collection ? $b->interest_tags : collect();
 
-        if ($tagsA->isEmpty() || $tagsB->isEmpty()) {
-            return [
-                'value' => 0.0,
-                'notes' => ['At least one profile has no interests; interest similarity set to 0.0.'],
-            ];
-        }
+        $tagNamesA = $tagsA
+            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) $tag->name])
+            ->all();
+        $tagNamesB = $tagsB
+            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) $tag->name])
+            ->all();
+        $allTagNames = $tagNamesA + $tagNamesB;
 
-        $pairScoreAB = $this->averageBestTagMatches($tagsA, $tagsB);
-        $pairScoreBA = $this->averageBestTagMatches($tagsB, $tagsA);
-        $baseSimilarity = ($pairScoreAB + $pairScoreBA) / 2;
+        $tagIdsA = array_keys($tagNamesA);
+        $tagIdsB = array_keys($tagNamesB);
 
-        $countA = $tagsA->count();
-        $countB = $tagsB->count();
+        $sharedTags = collect(array_intersect($tagIdsA, $tagIdsB))
+            ->map(static fn (int|string $id): ?string => $allTagNames[(int) $id] ?? null)
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+        $onlyMineTags = collect(array_diff($tagIdsA, $tagIdsB))
+            ->map(static fn (int|string $id): ?string => $tagNamesA[(int) $id] ?? null)
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+        $onlyTheirsTags = collect(array_diff($tagIdsB, $tagIdsA))
+            ->map(static fn (int|string $id): ?string => $tagNamesB[(int) $id] ?? null)
+            ->filter()
+            ->unique()
+            ->sort(SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+
+        $categoryIdsA = $tagsA
+            ->pluck('category_id')
+            ->filter(static fn ($id): bool => $id !== null)
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+        $categoryIdsB = $tagsB
+            ->pluck('category_id')
+            ->filter(static fn ($id): bool => $id !== null)
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $tagJaccard = $this->jaccardSimilarity($tagIdsA, $tagIdsB);
+        $categoryJaccard = $this->jaccardSimilarity($categoryIdsA, $categoryIdsB);
+        $interestScore = (self::INTEREST_TAG_JACCARD_WEIGHT * $tagJaccard)
+            + (self::INTEREST_CATEGORY_JACCARD_WEIGHT * $categoryJaccard);
+
+        $countA = count($tagIdsA);
+        $countB = count($tagIdsB);
+        $completenessFactor = 1.0;
+        $penaltyApplied = false;
         $notes = [];
 
+        if ($countA === 0 || $countB === 0) {
+            $notes[] = 'At least one profile has no interests; interest similarity set to 0.0.';
+        }
+
         if ($countA < self::MIN_REQUIRED_INTERESTS || $countB < self::MIN_REQUIRED_INTERESTS) {
-            $completenessFactor = min($countA, $countB) / self::MIN_REQUIRED_INTERESTS;
-            $baseSimilarity *= $this->clamp01($completenessFactor);
+            $completenessFactor = $this->clamp01(min($countA, $countB) / self::MIN_REQUIRED_INTERESTS);
+            $interestScore *= $completenessFactor;
+            $penaltyApplied = true;
             $notes[] = sprintf(
                 'Insufficient interests (required: %d). Applied completeness factor %.2f.',
                 self::MIN_REQUIRED_INTERESTS,
-                $this->clamp01($completenessFactor)
+                $completenessFactor
             );
         }
 
         return [
-            'value' => $this->clamp01($baseSimilarity),
+            'interest_score' => $this->clamp01($interestScore),
+            'tag_jaccard' => $this->clamp01($tagJaccard),
+            'category_jaccard' => $this->clamp01($categoryJaccard),
+            'completeness_factor' => $this->clamp01($completenessFactor),
+            'penalty_applied' => $penaltyApplied,
+            'shared_tags' => $sharedTags,
+            'only_mine_tags' => $onlyMineTags,
+            'only_theirs_tags' => $onlyTheirsTags,
             'notes' => $notes,
         ];
     }
 
     /**
-     * Placeholder semantic strategy:
-     * - exact same tag -> 1.0
-     * - same category_id -> 0.7
-     * - otherwise -> 0.0
-     * This is easy to replace later with NLP/embedding similarity.
+     * Jaccard similarity = |intersection| / |union| on unique scalar values.
+     *
+     * @param  array<int, int|string>  $valuesA
+     * @param  array<int, int|string>  $valuesB
      */
-    private function tagToTagSimilarity(object $tagA, object $tagB): float
+    private function jaccardSimilarity(array $valuesA, array $valuesB): float
     {
-        if ((int) ($tagA->id ?? 0) === (int) ($tagB->id ?? -1)) {
-            return 1.0;
-        }
+        $setA = array_values(array_unique($valuesA));
+        $setB = array_values(array_unique($valuesB));
 
-        $categoryA = $tagA->category_id ?? null;
-        $categoryB = $tagB->category_id ?? null;
-        if ($categoryA !== null && $categoryB !== null && (int) $categoryA === (int) $categoryB) {
-            return self::SEMANTIC_CATEGORY_SIMILARITY;
-        }
-
-        return 0.0;
-    }
-
-    private function averageBestTagMatches(Collection $source, Collection $target): float
-    {
-        if ($source->isEmpty() || $target->isEmpty()) {
+        $unionCount = count(array_unique(array_merge($setA, $setB)));
+        if ($unionCount === 0) {
             return 0.0;
         }
 
-        $sum = 0.0;
-        foreach ($source as $sourceTag) {
-            $best = 0.0;
-            foreach ($target as $targetTag) {
-                $score = $this->tagToTagSimilarity($sourceTag, $targetTag);
-                if ($score > $best) {
-                    $best = $score;
-                }
-            }
-            $sum += $best;
-        }
+        $intersectionCount = count(array_intersect($setA, $setB));
 
-        return $sum / $source->count();
+        return $intersectionCount / $unionCount;
     }
 
     /**
@@ -270,9 +318,7 @@ class MatchService
      */
     public function interestScore(Profile $a, Profile $b): float
     {
-        $a->loadMissing('interest_tags');
-        $b->loadMissing('interest_tags');
-        return $this->calculateInterestSimilarity($a, $b)['value'];
+        return $this->interestBreakdown($a, $b)['interest_score'];
     }
 
     /**
