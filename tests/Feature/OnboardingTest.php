@@ -28,9 +28,12 @@ function validOnboardingPayload(array $overrides = []): array
 
 test('completed onboarding creates the profile and settings record', function () {
     $user = User::factory()->create();
+    $birthdate = '1999-04-10';
 
     $this->actingAs($user)
-        ->post(route('onboarding.store'), validOnboardingPayload())
+        ->post(route('onboarding.store'), validOnboardingPayload([
+            'birthdate' => $birthdate,
+        ]))
         ->assertRedirect(route('hub'));
 
     $this->assertDatabaseHas('profiles', [
@@ -45,10 +48,17 @@ test('completed onboarding creates the profile and settings record', function ()
     ]);
 
     $settings = SettingsUser::where('user_id', $user->id)->first();
+    $profile = $user->profile()->with('horoscope.horoscope_sign', 'horoscope.horoscope_type')->first();
 
     expect($settings)->not->toBeNull();
     expect($settings->preferred_genders)->toBe(['woman']);
     expect($settings->connection_type)->toBe('both');
+    expect($profile)->not->toBeNull();
+    expect($profile->horoscope_id)->not->toBeNull();
+    expect($profile->horoscope?->horoscope_type?->name)->toBe('Sun');
+    expect($profile->horoscope?->horoscope_sign?->name)->toBe('Aries');
+    expect((bool) $profile->horoscope?->is_full_chart)->toBeFalse();
+    expect($profile->horoscope?->parent_id)->toBeNull();
 });
 
 test('relationship onboarding requires monogamy and relationship style choices', function () {
