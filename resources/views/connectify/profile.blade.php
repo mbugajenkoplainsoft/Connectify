@@ -92,32 +92,37 @@
         </div>
         @endif
 
-        {{-- Personality badges --}}
+        {{-- Personality + Horoscope --}}
         <div class="py-5 border-b border-white/10">
-            <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.connectify.personality_label') }}</p>
-            <div class="flex flex-wrap gap-3">
-                @if ($profile->mbti)
-                <div class="flex flex-col items-center px-5 py-3 bg-y2k/10 border border-y2k/25 rounded-y2k min-w-24">
-                    <p class="font-subheader text-y2k text-[10px] uppercase tracking-widest mb-1">MBTI</p>
-                    <p class="font-header text-y2k text-2xl">{{ $profile->mbti->type }}</p>
-                    @if ($mbtiScore !== null)
-                    <p class="font-sans text-y2k/70 text-[10px] mt-1">{{ $mbtiScore }}% compatible</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                <div class="flex flex-col h-full">
+                    <p class="font-subheader text-y2k text-xs uppercase tracking-widest mb-3">{{ __('ui.connectify.personality_label') }}</p>
+                    @if ($profile->mbti)
+                    <div class="flex flex-col items-center px-5 py-3 bg-y2k/10 border border-y2k/25 rounded-y2k w-full flex-1">
+                        <p class="font-subheader text-y2k text-[10px] uppercase tracking-widest mb-1">MBTI</p>
+                        <p class="font-header text-y2k text-2xl">{{ $profile->mbti->type }}</p>
+                        @if ($mbtiScore !== null)
+                        <p class="font-sans text-y2k/70 text-[10px] mt-1">{{ $mbtiScore }}% compatible</p>
+                        @endif
+                    </div>
+                    @else
+                    <p class="font-sans text-y2k-violet/40 text-sm">{{ __('ui.connectify.no_personality_data') }}</p>
                     @endif
                 </div>
-                @endif
 
-                @if ($profile->horoscope?->horoscope_sign)
-                <div class="flex flex-col items-center px-5 py-3 bg-y2k-pink/10 border border-y2k-pink/25 rounded-y2k min-w-24">
-                    <p class="font-subheader text-y2k-pink text-[10px] uppercase tracking-widest mb-1">
-                        {{ $profile->horoscope->horoscope_type?->name ?? 'Sign' }}
-                    </p>
-                    <p class="font-header text-y2k-pink text-2xl">{{ $profile->horoscope->horoscope_sign->name }}</p>
+                <div class="flex flex-col h-full">
+                    <p class="font-subheader text-y2k-pink text-xs uppercase tracking-widest mb-3">{{ __('ui.connectify.horoscope_label') }}</p>
+                    @if ($profile->horoscope?->horoscope_sign)
+                    <div class="flex flex-col items-center px-5 py-3 bg-y2k-pink/10 border border-y2k-pink/25 rounded-y2k w-full flex-1">
+                        <p class="font-subheader text-y2k-pink text-[10px] uppercase tracking-widest mb-1">
+                            {{ $profile->horoscope->horoscope_type?->name ?? 'Sign' }}
+                        </p>
+                        <p class="font-header text-y2k-pink text-2xl">{{ $profile->horoscope->horoscope_sign->name }}</p>
+                    </div>
+                    @else
+                    <p class="font-sans text-y2k-violet/40 text-sm">{{ __('ui.connectify.no_horoscope_data') }}</p>
+                    @endif
                 </div>
-                @endif
-
-                @if (!$profile->mbti && !$profile->horoscope?->horoscope_sign)
-                <p class="font-sans text-y2k-violet/40 text-sm">{{ __('ui.connectify.no_personality_data') }}</p>
-                @endif
             </div>
         </div>
 
