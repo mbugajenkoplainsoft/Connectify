@@ -456,6 +456,8 @@ return [
         'private_profile_hint'   => 'This profile is set to private. No public profile details are available here.',
         'personality_label'      => 'Personality',
         'no_personality_data'    => 'No personality data set yet.',
+        'horoscope_label'        => 'Horoscope',
+        'no_horoscope_data'      => 'No horoscope data set yet.',
         'synastry_cta_title'     => 'Explore your astrological connection',
         'synastry_cta_hint'      => 'Run a full synastry chart to see how your planetary placements align with theirs.',
         'connect_title'          => 'Interested in connecting?',

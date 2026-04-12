@@ -454,6 +454,8 @@ return [
         'private_profile_hint'   => 'Dieses Profil ist auf privat gestellt. Hier sind keine oeffentlichen Profildetails verfuegbar.',
         'personality_label'      => "Pers\u{00F6}nlichkeit",
         'no_personality_data'    => "Noch keine Pers\u{00F6}nlichkeitsdaten gesetzt.",
+        'horoscope_label'        => 'Horoskop',
+        'no_horoscope_data'      => 'Noch keine Horoskopdaten gesetzt.',
         'synastry_cta_title'     => 'Entdecke deine astrologische Verbindung',
         'synastry_cta_hint'      => "Berechne ein vollst\u{00E4}ndiges Synastrie-Chart, um zu sehen, wie deine Planetenkonstellationen mit denen der anderen Person \u{00FC}bereinstimmen.",
         'connect_title'          => 'Interesse, dich zu verbinden?',
