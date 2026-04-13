@@ -27,10 +27,10 @@
 | 03.03.2026 | 1.3.7 | 07:30-11:05   | 3h35min | LBS | Projektdoku Struktur |   |   |
 | 04.03.2026 | 1.4.2 | 10:50-12:20   | 1h30min | LBS | Authentifikation ergänzt (Breeze) |   |   |
 | 05.03.2026 | 1.3.7 | 07:30-11:05   | 3h35min | LBS | Projektdoku-stuktur nachgebessert bzw. Seiteanzahl ergänzt, Ausgemacht wer was macht |   |   |
-| 06.03.2026 | 1.4.5 | 10:15-13:50   | 3h35min | LBS | MatchingService mit Testing angelegt | Was sind Tests? Recherge |  [Laravel Testing](https://laravel.com/docs/12.x/testing)  |
-| 09.03.2026 | 1.4.5, 1.6.2 | 11:00-12:20   | 1h20min | LBS | Neuen Code-Stand verstehen (matching) / lokal aufsetzten/testen | Cache Probleme, Datenbank ungleich |    |
+| 06.03.2026 | 1.4.5, 1.6.3 | 10:15-13:50   | 3h35min | LBS | MatchingService mit Testing angelegt | Was sind Tests? Recherge |  [Laravel Testing](https://laravel.com/docs/12.x/testing)  |
+| 09.03.2026 | 1.4.5, 1.6.2, 1.6.3 | 11:00-12:20   | 1h20min | LBS | Neuen Code-Stand verstehen (matching) / lokal aufsetzten/testen | Cache Probleme, Datenbank ungleich |    |
 | 10.03.2026 | 1.4.9 | 07:30-10:00   | 2h30min | LBS | Benutzer-Einstellungen implementieren & diese in Doku anpassen (PSP, APS, Ganttchart) |    |    |
-| 11.03.2026 | 1.4.5 | 10:00-16:25   | 6h25min | LBS | Neuen Code-Stand verstehen, Seeder ergänzt / Matching angepasst | Matching nicht wie erwartet funktioniert, weil lokal falsche Testdaten, API (Starluck) Errors |    |
+| 11.03.2026 | 1.4.5, 1.4.6, 1.6.1 | 10:00-16:25   | 6h25min | LBS | Neuen Code-Stand verstehen, Seeder ergänzt / Matching angepasst | Matching nicht wie erwartet funktioniert, weil lokal falsche Testdaten, API (Starluck) Errors |    |
 | 11.03.2026 | 1.4.5 | 21:20-22:40   | 1h20min | Zuhause | Matching anpassen an Sonderfälle / Tagebuch aufräumen |    |    |
 | 16.03.2026 | 1.4.16, 1.5.8, 1.5.10, 1.6.2 | 11:40-16:30   | 4h50min | LBS | Filter für Matches verbessert, Hub-Einstellungen erweitert, Profilsichtbarkeit angepasst und Fehler in Ansicht/Tests behoben | Abhängigkeiten zwischen Filterlogik und bestehenden Einstellungen | [Laravel Queries](https://laravel.com/docs/12.x/queries) |
 | 17.03.2026 | 1.6.4 | 07:30-08:40   | 1h10min | LBS | Lesbarkeit im Dark Mode verbessert und Standardwerte für Testdaten angepasst | Kontrast im vorhandenen Farbschema war teilweise zu gering |    |
@@ -38,7 +38,7 @@
 | 26.03.2026 | 1.6.4 | 09:20-10:10   | 0h50min | LBS | Sonderzeichen in den Übersetzungen richtig angezeigt |     |     |
 | 27.03.2026 | 1.4.2, 1.4.13 | 11:50-14:40   | 2h50min | LBS | Login und Registrierung verbessert, Fehlermeldungen sauber behandelt und Onboarding-Einstellungen abgeglichen | Weiterleitungen und Formularzustand bei Validierungsfehlern haben teilweise keinen Sinn gemacht | [Laravel Validation](https://laravel.com/docs/12.x/validation), [Laravel Redirects](https://laravel.com/docs/12.x/redirects) |
 | 28.03.2026 | 1.4.7, 1.4.8, 1.6.2, 1.6.5 | 17:10-21:50   | 4h40min | Zuhause | Datenschutz und Sicherheit verbessert: Profilsichtbarkeit, Chat-Ausgabe, Logs und passende Tests überarbeitet |     |     |
-| 29.03.2026 | 1.4.7, 1.6.5, 1.6.7 | 10:10-11:20   | 1h10min | Zuhause | Sichere Server- und Spracheinstellungen verbessert, Rechtsseiten/Giphy-Weiterleitung umgesetzt und Deployment vorbereitet | Unterschiede zwischen lokaler und produktiver Konfiguration, Giphy war nicht sicher |     |
+| 29.03.2026 | 1.4.7, 1.5.15, 1.6.5, 1.6.7 | 10:10-11:20   | 1h10min | Zuhause | Sichere Server- und Spracheinstellungen verbessert, Rechtsseiten/Giphy-Weiterleitung umgesetzt und Deployment vorbereitet | Unterschiede zwischen lokaler und produktiver Konfiguration, Giphy war nicht sicher |     |
 | 31.03.2026 | 1.6.7 | 15:40-17:10   | 1h30min | Zuhause | Hilfsskripte für das Deployment erstellt | Deployment war zu manuell und fehleranfällig | [Docker Compose Docs](https://docs.docker.com/compose/) |
 | 31.03.2026 | 1.6.7 | 23:00-00:00   | 1h00min | Zuhause | Deployment stabilisiert: Warten auf Datenbank, HTTPS-Prüfung, Shared Login und Logging-Fix | Startreihenfolge der Services führte zu instabilem Start | [Docker depends_on](https://docs.docker.com/compose/compose-file/05-services/#depends_on), [Caddy Docs](https://caddyserver.com/docs/) |
 | 01.04.2026 | 1.6.7 | 00:00-02:20   | 2h20min | Zuhause | Automatisches Deployment vorbereitet und Build/Test-Einstellungen verbessert | Hat mehrere Anläufe gebraucht - CI Fehler waren nicht nachvollziehbar | [GitHub Actions Docs](https://docs.github.com/actions) |
@@ -47,6 +47,11 @@
 | 08.04.2026 | 1.6.4, 1.6.6 | 10:20-12:20   | 2h00min | LBS | Hinweis eingefügt, dass die Landing Page ein Schulprojekt-Demo ist | Fortiguard hat meine Domain geblockt, weil zu frisch - hab einen neuen Scan mit Kategorie "Education" beantragt | [Fortiguard beheben](https://www.fortiguard.com/faq/wfratingsubmit?url=petzi0.at) |
 | 08.04.2026 | 1.6.2, 1.6.5 | 12:20-13:20   | 1h00min | LBS | Kontakt-E-Mail im Impressum aktualisiert und Test für Rechtsseiten stabilisiert | Änderungen wurden nicht automatisch übernommen | [WKO Impressum](https://www.wko.at/oe/information-consulting/unternehmensrecht-gewerberecht/impressumspflicht) |
 | 09.04.2026 | 1.4.14, 1.6.2, 1.6.7 | 10:00-12:00   | 2h00min | Zuhause | Admin-User am Server eingerichtet, Resend für die Domain konfiguriert und Mail-Authentifizierung getestet | Musste noch die DNS-Einträge hinterlegen und warten, bis es übernommen wurde | [Resend Domains](https://resend.com/docs/dashboard/domains/introduction), [Laravel Mail](https://laravel.com/docs/12.x/mail) |
+| 12.04.2026 | 1.4.17, 1.5.15, 1.6.2 | 01:45-02:25 | 0h40min | Zuhause | Birthchart-Texte angepasst, Standard-Sternzeichen gesetzt und Tests dafür ergänzt. | Sternzeichen-Logik war zwischen Onboarding und Profil nicht überall gleich. |  |
+| 12.04.2026 | 1.6.5, 1.4.3, 1.6.2 | 10:10-10:55 | 0h45min | Zuhause | Footer/Rechtsseiten korrigiert, Seeder-Katalog erweitert und Seeder-Test gemacht. |  |  |
+| 12.04.2026 | 1.4.6, 1.4.17, 1.5.15, 1.5.16, 1.6.2, 1.6.3, 1.6.4 | 13:00-14:00 | 1h00min | Zuhause | Matching-Berechnung und Interessen-Aufschlüsselung eingebaut, Persönlichkeitsbereich erweitert und DE/EN-Texte angepasst. | Darstellung der Aufschlüsselung war zuerst nicht in allen Ansichten einheitlich. |  |
+| 12.04.2026 | 1.4.18, 1.5.15 | 15:15-16:20 | 1h05min | Zuhause | MBTI- und Interessenkatalog per Migration aktualisiert und deutsche Texte sprachlich nachgebessert. |  |  |
+
 
 ### [Miriam]
 
