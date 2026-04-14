@@ -2,7 +2,7 @@
 
 @section('title', __('ui.mbti.title') . ' • ' . config('app.name'))
 @push('head')
-    <meta name="description" content="Discover your MBTI personality type with a quick quiz.">
+    <meta name="description" content="{{ __('ui.mbti.meta_description') }}">
 @endpush
 
 @section('body-classes', 'relative')
@@ -27,7 +27,7 @@
     {{-- Current MBTI badge --}}
     @if($profile->mbti)
         <div class="mb-6 text-center animate-fade-in">
-            <p class="font-sans text-y2k-violet/60 text-sm mb-1">Your current type</p>
+            <p class="font-sans text-y2k-violet/60 text-sm mb-1">{{ __('ui.mbti.current_type_label') }}</p>
             <span class="inline-block px-5 py-2 font-header text-white text-xl rounded-y2k-full"
                   style="background: linear-gradient(135deg, #4421F5, #9B42F5)">
                 {{ $profile->mbti->type }}
@@ -67,7 +67,7 @@
         {{-- Progress bar --}}
         <div x-show="step < questions.length" class="mb-6">
             <div class="flex justify-between text-xs font-subheader text-y2k-violet/60 mb-2">
-                <span x-text="'Question ' + (step+1) + ' of ' + questions.length"></span>
+                <span x-text="progressLabel()"></span>
                 <span x-text="progressPercent() + '%'" :style="progressTextStyle()"></span>
             </div>
             <div class="h-2 bg-white/30 rounded-y2k-full overflow-hidden"
@@ -94,13 +94,13 @@
                 <button @click="answer('A')"
                         class="w-full text-left p-4 rounded-y2k bg-white/40 border-2 border-transparent
                                hover:border-y2k hover:bg-y2k/10 transition font-sans text-sm text-y2k-violet">
-                    <span class="font-subheader text-y2k mr-2">A</span>
+                    <span class="font-subheader text-y2k mr-2">{{ __('ui.mbti.choice_a') }}</span>
                     <span x-text="questions[step].a.label"></span>
                 </button>
                 <button @click="answer('B')"
                         class="w-full text-left p-4 rounded-y2k bg-white/40 border-2 border-transparent
                                hover:border-y2k-pink hover:bg-y2k-pink/10 transition font-sans text-sm text-y2k-violet">
-                    <span class="font-subheader text-y2k-pink mr-2">B</span>
+                    <span class="font-subheader text-y2k-pink mr-2">{{ __('ui.mbti.choice_b') }}</span>
                     <span x-text="questions[step].b.label"></span>
                 </button>
             </div>
@@ -108,7 +108,7 @@
 
         {{-- Result card --}}
         <div x-show="step >= questions.length && result" class="card-y2k animate-fade-in text-center">
-            <p class="font-subheader text-y2k-violet/70 text-sm mb-2">Your personality type is</p>
+            <p class="font-subheader text-y2k-violet/70 text-sm mb-2">{{ __('ui.mbti.result_title') }}</p>
             <div class="text-6xl font-header text-y2k mb-2" x-text="result"></div>
             <p class="font-sans text-y2k-violet/60 text-sm mb-6" x-text="mbtiDesc[result] || ''"></p>
 
@@ -176,32 +176,10 @@ function mbtiTest() {
         picked: '{{ $profile->mbti?->type ?? '' }}',
 
         questions: @json($questions),
+        progressTemplate: @json(__('ui.mbti.progress')),
 
-        dimLabels: {
-            EI: 'Energy  ·  Extraversion vs Introversion',
-            NS: 'Perception  ·  Intuition vs Sensing',
-            TF: 'Judgment  ·  Thinking vs Feeling',
-            JP: 'Lifestyle  ·  Judging vs Perceiving',
-        },
-
-        mbtiDesc: {
-            INTJ: 'Architect — Strategic and fiercely independent',
-            INTP: 'Logician — Innovative, curious, and analytical',
-            ENTJ: 'Commander — Bold, decisive, and natural-born leader',
-            ENTP: 'Debater — Smart, curious, loves a good argument',
-            INFJ: 'Advocate — Insightful, principled, quietly intense',
-            INFP: 'Mediator — Idealistic, empathetic, deeply creative',
-            ENFJ: 'Protagonist — Charismatic, inspiring, born connector',
-            ENFP: 'Campaigner — Enthusiastic, creative, free-spirited',
-            ISTJ: 'Logistician — Reliable, factual, responsible to a fault',
-            ISFJ: 'Defender — Devoted, caring, always there for you',
-            ESTJ: 'Executive — Organised, direct, gets things done',
-            ESFJ: 'Consul — Caring, social, loves to bring people together',
-            ISTP: 'Virtuoso — Bold, practical, loves tinkering',
-            ISFP: 'Adventurer — Flexible, charming, lives in the moment',
-            ESTP: 'Entrepreneur — Bold, perceptive, thrives on action',
-            ESFP: 'Entertainer — Spontaneous, energetic, life of the party',
-        },
+        dimLabels: @json(trans('ui.mbti.dim_labels')),
+        mbtiDesc: @json(trans('ui.mbti.descriptions')),
 
         init() {
             this.mode = this.justSaved ? 'pick' : 'quiz';
@@ -215,6 +193,15 @@ function mbtiTest() {
 
             const clampedStep = Math.min(Math.max(this.step, 0), total);
             return Math.round((clampedStep / total) * 100);
+        },
+
+        progressLabel() {
+            const total = Array.isArray(this.questions) ? this.questions.length : 0;
+            const current = total > 0 ? Math.min(this.step + 1, total) : 0;
+
+            return this.progressTemplate
+                .replace(':current', String(current))
+                .replace(':total', String(total));
         },
 
         progressTone(percent = this.progressPercent()) {

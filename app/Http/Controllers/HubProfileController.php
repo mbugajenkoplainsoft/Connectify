@@ -452,32 +452,9 @@ class HubProfileController extends Controller
 
     private static function mbtiQuestions(): array
     {
-        return [
-            // E vs I
-            ['id' => 1,  'dim' => 'EI', 'text' => 'At a party, you tend to...', 'a' => ['label' => 'Talk to many different people', 'letter' => 'E'], 'b' => ['label' => 'Spend time with a few close friends', 'letter' => 'I']],
-            ['id' => 2,  'dim' => 'EI', 'text' => 'After a long day, you recharge by...', 'a' => ['label' => 'Going out and being social', 'letter' => 'E'], 'b' => ['label' => 'Having quiet alone time', 'letter' => 'I']],
-            ['id' => 3,  'dim' => 'EI', 'text' => 'When solving a problem, you prefer to...', 'a' => ['label' => 'Talk it through with others', 'letter' => 'E'], 'b' => ['label' => 'Think it over privately first', 'letter' => 'I']],
-            ['id' => 4,  'dim' => 'EI', 'text' => 'You feel most comfortable in...', 'a' => ['label' => 'Group settings and team environments', 'letter' => 'E'], 'b' => ['label' => 'One-on-one conversations', 'letter' => 'I']],
-            ['id' => 5,  'dim' => 'EI', 'text' => 'When you meet someone new, you...', 'a' => ['label' => 'Start conversations easily', 'letter' => 'E'], 'b' => ['label' => 'Wait for them to approach you', 'letter' => 'I']],
-            // N vs S
-            ['id' => 6,  'dim' => 'NS', 'text' => 'You are more drawn to...', 'a' => ['label' => 'Abstract ideas and future possibilities', 'letter' => 'N'], 'b' => ['label' => 'Concrete facts and present realities', 'letter' => 'S']],
-            ['id' => 7,  'dim' => 'NS', 'text' => 'When learning something new, you prefer...', 'a' => ['label' => 'Understanding the big concept first', 'letter' => 'N'], 'b' => ['label' => 'Clear step-by-step instructions', 'letter' => 'S']],
-            ['id' => 8,  'dim' => 'NS', 'text' => 'In conversations, you tend to...', 'a' => ['label' => 'Jump between ideas and explore connections', 'letter' => 'N'], 'b' => ['label' => 'Stay focused on the topic at hand', 'letter' => 'S']],
-            ['id' => 9,  'dim' => 'NS', 'text' => 'You trust more in...', 'a' => ['label' => 'Gut feelings and hunches', 'letter' => 'N'], 'b' => ['label' => 'Direct experience and solid evidence', 'letter' => 'S']],
-            ['id' => 10, 'dim' => 'NS', 'text' => 'You prefer stories that...', 'a' => ['label' => 'Explore metaphors, symbols and big ideas', 'letter' => 'N'], 'b' => ['label' => 'Describe events and facts vividly', 'letter' => 'S']],
-            // T vs F
-            ['id' => 11, 'dim' => 'TF', 'text' => 'When making a decision, you prioritise...', 'a' => ['label' => 'Logic and objective analysis', 'letter' => 'T'], 'b' => ['label' => 'People\'s feelings and personal values', 'letter' => 'F']],
-            ['id' => 12, 'dim' => 'TF', 'text' => 'In a disagreement, you focus on...', 'a' => ['label' => 'What is factually correct', 'letter' => 'T'], 'b' => ['label' => 'Preserving the relationship and harmony', 'letter' => 'F']],
-            ['id' => 13, 'dim' => 'TF', 'text' => 'Others would describe you as...', 'a' => ['label' => 'Direct, analytical and decisive', 'letter' => 'T'], 'b' => ['label' => 'Warm, empathetic and supportive', 'letter' => 'F']],
-            ['id' => 14, 'dim' => 'TF', 'text' => 'You believe it is more important to be...', 'a' => ['label' => 'Honest and truthful, even if it stings', 'letter' => 'T'], 'b' => ['label' => 'Tactful and considerate of feelings', 'letter' => 'F']],
-            ['id' => 15, 'dim' => 'TF', 'text' => 'When giving feedback, you tend to be...', 'a' => ['label' => 'Straightforward and to the point', 'letter' => 'T'], 'b' => ['label' => 'Gentle and encouraging', 'letter' => 'F']],
-            // J vs P
-            ['id' => 16, 'dim' => 'JP', 'text' => 'You prefer your daily schedule to be...', 'a' => ['label' => 'Planned and structured', 'letter' => 'J'], 'b' => ['label' => 'Flexible and open-ended', 'letter' => 'P']],
-            ['id' => 17, 'dim' => 'JP', 'text' => 'When starting a project, you...', 'a' => ['label' => 'Plan it all out before starting', 'letter' => 'J'], 'b' => ['label' => 'Dive in and figure it out as you go', 'letter' => 'P']],
-            ['id' => 18, 'dim' => 'JP', 'text' => 'Deadlines make you feel...', 'a' => ['label' => 'Focused and motivated', 'letter' => 'J'], 'b' => ['label' => 'Restricted and under pressure', 'letter' => 'P']],
-            ['id' => 19, 'dim' => 'JP', 'text' => 'You prefer to...', 'a' => ['label' => 'Make decisions and stick to them', 'letter' => 'J'], 'b' => ['label' => 'Keep your options open as long as possible', 'letter' => 'P']],
-            ['id' => 20, 'dim' => 'JP', 'text' => 'Your living space is usually...', 'a' => ['label' => 'Organised and tidy', 'letter' => 'J'], 'b' => ['label' => 'A bit scattered — you know where things are', 'letter' => 'P']],
-        ];
+        $questions = trans('ui.mbti.questions');
+
+        return is_array($questions) ? $questions : [];
     }
 
     public function horoscope(): View
