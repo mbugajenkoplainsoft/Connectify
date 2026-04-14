@@ -2,7 +2,7 @@
 
 @section('title', __('ui.interests.title') . ' • ' . config('app.name'))
 @push('head')
-    <meta name="description" content="Select your interests to find better matches on Connectify.">
+    <meta name="description" content="{{ __('ui.interests.meta_description') }}">
 @endpush
 
 @section('body-classes', 'relative')
@@ -31,7 +31,7 @@
 
     @if(session('status') === 'tag-suggested')
         <div class="mb-6 p-4 card-y2k border-y2k/40 animate-fade-in" role="alert">
-            <p class="font-subheader text-y2k">✅ Tag suggestion submitted! It will appear once an admin approves it.</p>
+            <p class="font-subheader text-y2k">✅ {{ __('ui.interests.suggest_status') }}</p>
         </div>
     @endif
 
@@ -47,7 +47,7 @@
         <div class="flex items-center justify-between mb-6 animate-fade-in">
             <p class="font-subheader text-y2k-violet text-sm">
                 <span x-text="selected.length" class="text-y2k font-header text-lg"></span>
-                <span class="text-y2k-violet/60"> / 15 {{ __('ui.interests.subtitle') }}</span>
+                <span class="text-y2k-violet/60"> {{ __('ui.interests.counter_suffix') }}</span>
             </p>
             <button type="submit"
                     class="btn-gradient py-2 px-6 text-sm"
@@ -67,7 +67,7 @@
             @if($category->interest_tags->count())
                 <div class="card-y2k animate-fade-in mb-4" style="animation-delay: {{ $loop->index * 60 }}ms">
                     <h2 class="font-subheader text-y2k text-sm mb-3 border-b border-y2k-violet/10 pb-2">
-                        {{ $category->name }}
+                        {{ $category->localized_name }}
                     </h2>
                     <div class="flex flex-wrap gap-2">
                         @foreach($category->interest_tags as $tag)
@@ -85,7 +85,7 @@
                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-sans rounded-y2k-full border-2 transition-all duration-150 cursor-pointer"
                                       :class="!isSelected({{ $tag->id }}) && selected.length >= 15 ? 'opacity-40 cursor-not-allowed' : ''">
                                     <span x-show="isSelected({{ $tag->id }})" class="text-xs leading-none">✓</span>
-                                    {{ $tag->name }}
+                                    {{ $tag->localized_name }}
                                 </span>
                             </label>
                         @endforeach
@@ -116,26 +116,26 @@
                     @csrf
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block font-subheader text-y2k-violet text-xs mb-1">Tag name <span class="text-red-400">*</span></label>
+                            <label class="block font-subheader text-y2k-violet text-xs mb-1">{{ __('ui.interests.tag_name_label') }} <span class="text-red-400">*</span></label>
                             <input type="text" name="name" required maxlength="100"
-                                   placeholder="e.g. Bouldering"
+                                   placeholder="{{ __('ui.interests.tag_name_placeholder') }}"
                                    class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
                         </div>
                         <div>
-                            <label class="block font-subheader text-y2k-violet text-xs mb-1">Category <span class="text-red-400">*</span></label>
+                            <label class="block font-subheader text-y2k-violet text-xs mb-1">{{ __('ui.interests.category_label') }} <span class="text-red-400">*</span></label>
                             <select name="category_id" required
                                     class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
-                                <option value="">Select a category</option>
+                                <option value="">{{ __('ui.interests.category_placeholder') }}</option>
                                 @foreach($categories as $cat)
-                                    <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                                    <option value="{{ $cat->id }}">{{ $cat->localized_name }}</option>
                                 @endforeach
                             </select>
                         </div>
                     </div>
                     <div>
-                        <label class="block font-subheader text-y2k-violet text-xs mb-1">Short description (optional)</label>
+                        <label class="block font-subheader text-y2k-violet text-xs mb-1">{{ __('ui.interests.definition_label') }}</label>
                         <input type="text" name="definition" maxlength="100"
-                               placeholder="A brief description of this tag"
+                               placeholder="{{ __('ui.interests.definition_placeholder') }}"
                                class="w-full px-3 py-2 font-sans text-sm bg-white/70 border border-y2k-violet/30 rounded-y2k focus:outline-none focus:border-y2k-violet/60">
                     </div>
                     <div class="flex justify-end">

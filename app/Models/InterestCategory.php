@@ -30,6 +30,34 @@ class InterestCategory extends Model
 		'definition'
 	];
 
+    public function getLocalizedNameAttribute(): string
+    {
+        return $this->translatedCatalogueValue('categories', $this->name) ?? (string) $this->name;
+    }
+
+    public function getLocalizedDefinitionAttribute(): ?string
+    {
+        return $this->translatedCatalogueValue('category_definitions', $this->definition);
+    }
+
+    private function translatedCatalogueValue(string $section, ?string $source): ?string
+    {
+        if (!is_string($source) || $source === '') {
+            return $source;
+        }
+
+        $map = trans("ui.interest_catalogue.$section");
+        if (!is_array($map)) {
+            return $source;
+        }
+
+        $translated = $map[$source] ?? null;
+
+        return is_string($translated) && $translated !== ''
+            ? $translated
+            : $source;
+    }
+
 	public function interest_tags()
 	{
 		return $this->hasMany(InterestTag::class, 'category_id');

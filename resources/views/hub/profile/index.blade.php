@@ -35,7 +35,7 @@
                             <span class="px-2 py-0.5 bg-y2k-pink/20 border border-y2k-pink/30 rounded-y2k-full text-xs font-subheader text-y2k-pink">{{ $profile->horoscope->horoscope_sign->name }}</span>
                         @endif
                         @if($profile->interest_tags->count())
-                            <span class="px-2 py-0.5 bg-y2k-violet/20 border border-y2k-violet/30 rounded-y2k-full text-xs font-subheader text-y2k-violet">{{ $profile->interest_tags->count() }} interests</span>
+                            <span class="px-2 py-0.5 bg-y2k-violet/20 border border-y2k-violet/30 rounded-y2k-full text-xs font-subheader text-y2k-violet">{{ __('ui.common.interests_count', ['count' => $profile->interest_tags->count()]) }}</span>
                         @endif
                     </div>
                 </div>
@@ -108,7 +108,7 @@
                     <p class="font-sans text-y2k-violet/70 text-sm mt-1">{{ __('ui.profile.tile_interests_desc') }}</p>
                     @if($profile->interest_tags->count())
                         <span class="inline-block mt-1 px-2 py-0.5 text-xs font-subheader text-y2k-violet bg-y2k-violet/10 border border-y2k-violet/20 rounded-y2k-full">
-                            {{ $profile->interest_tags->count() }} selected
+                            {{ __('ui.common.selected', ['count' => $profile->interest_tags->count()]) }}
                         </span>
                     @endif
                 </div>

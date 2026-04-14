@@ -137,3 +137,26 @@ test('interest seeder builds curated catalogue and demo profile interests', func
         expect($sharedAcrossGroups)->toBeLessThanOrEqual(2);
     }
 });
+
+test('german interest catalogue translations are complete for curated categories and tags', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $deCategoryMap = __('ui.interest_catalogue.categories', [], 'de');
+    $deCategoryDefinitionMap = __('ui.interest_catalogue.category_definitions', [], 'de');
+    $deTagMap = __('ui.interest_catalogue.tags', [], 'de');
+
+    expect($deCategoryMap)->toBeArray()
+        ->and($deCategoryDefinitionMap)->toBeArray()
+        ->and($deTagMap)->toBeArray();
+
+    $categoryNames = InterestCategory::query()->pluck('name')->all();
+    foreach ($categoryNames as $categoryName) {
+        expect(array_key_exists($categoryName, $deCategoryMap))->toBeTrue();
+        expect(array_key_exists($categoryName, $deCategoryDefinitionMap))->toBeTrue();
+    }
+
+    $tagNames = InterestTag::query()->pluck('name')->all();
+    foreach ($tagNames as $tagName) {
+        expect(array_key_exists($tagName, $deTagMap))->toBeTrue();
+    }
+});

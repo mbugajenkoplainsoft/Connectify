@@ -206,10 +206,10 @@ class MatchService
         $tagsB = $b->interest_tags instanceof Collection ? $b->interest_tags : collect();
 
         $tagNamesA = $tagsA
-            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) $tag->name])
+            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) ($tag->localized_name ?? $tag->name)])
             ->all();
         $tagNamesB = $tagsB
-            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) $tag->name])
+            ->mapWithKeys(static fn ($tag): array => [(int) $tag->id => (string) ($tag->localized_name ?? $tag->name)])
             ->all();
         $allTagNames = $tagNamesA + $tagNamesB;
 

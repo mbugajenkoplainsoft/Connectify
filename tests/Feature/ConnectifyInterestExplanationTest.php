@@ -81,7 +81,7 @@ function connectifyExplanationAttachInterestSets(Profile $mine, Profile $theirs,
     $theirs->interest_tags()->attach($theirTagIds);
 }
 
-test('matching renders interest explanation with comparison sections and tag limit', function () {
+test('matching does not render interest explanation block', function () {
     [$viewer, $viewerProfile] = connectifyExplanationCreatePublicUser('Viewer Match', 'viewer_match');
     [, $targetProfile] = connectifyExplanationCreatePublicUser('Target Match', 'target_match');
 
@@ -91,18 +91,11 @@ test('matching renders interest explanation with comparison sections and tag lim
     $response = $this->actingAs($viewer)->get(route('connectify.matching', ['min_match' => 0]));
 
     $response->assertOk()
-        ->assertSee(__('ui.connectify.interest_breakdown_title'))
-        ->assertSee('class="grid gap-3 md:grid-cols-3"', false)
-        ->assertSee(__('ui.connectify.interest_breakdown_shared'))
-        ->assertSee(__('ui.connectify.interest_breakdown_only_me'))
-        ->assertSee(__('ui.connectify.interest_breakdown_only_theirs'))
-        ->assertSee(__('ui.connectify.interest_breakdown_more', ['count' => 1]))
-        ->assertSee('Shared A')
-        ->assertSee('Shared F')
-        ->assertDontSee('Shared G');
+        ->assertDontSee(__('ui.connectify.interest_breakdown_title'))
+        ->assertDontSee('class="grid gap-3 md:grid-cols-3"', false);
 });
 
-test('waiting area renders the same interest explanation block', function () {
+test('waiting area does not render interest explanation block', function () {
     [$viewer, $viewerProfile] = connectifyExplanationCreatePublicUser('Viewer Waiting', 'viewer_waiting');
     [$targetUser, $targetProfile] = connectifyExplanationCreatePublicUser('Target Waiting', 'target_waiting');
 
@@ -120,15 +113,8 @@ test('waiting area renders the same interest explanation block', function () {
     $response = $this->actingAs($viewer)->get(route('connectify.waiting'));
 
     $response->assertOk()
-        ->assertSee(__('ui.connectify.interest_breakdown_title'))
-        ->assertSee('class="grid gap-3 md:grid-cols-3"', false)
-        ->assertSee(__('ui.connectify.interest_breakdown_shared'))
-        ->assertSee(__('ui.connectify.interest_breakdown_only_me'))
-        ->assertSee(__('ui.connectify.interest_breakdown_only_theirs'))
-        ->assertSee(__('ui.connectify.interest_breakdown_more', ['count' => 1]))
-        ->assertSee('Shared A')
-        ->assertSee('Shared F')
-        ->assertDontSee('Shared G');
+        ->assertDontSee(__('ui.connectify.interest_breakdown_title'))
+        ->assertDontSee('class="grid gap-3 md:grid-cols-3"', false);
 });
 
 test('profile view shows the interest explanation comparison', function () {

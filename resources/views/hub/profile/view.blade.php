@@ -186,7 +186,7 @@
             <div class="flex flex-wrap gap-2">
                 @foreach($profile->interest_tags as $tag)
                     <span class="px-3 py-1 text-sm font-sans text-y2k-violet bg-white/50 rounded-y2k-full border border-y2k-violet/20">
-                        {{ $tag->name }}
+                        {{ $tag->localized_name }}
                     </span>
                 @endforeach
             </div>
