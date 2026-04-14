@@ -6,6 +6,11 @@
 
 @section('content')
     <div class="max-w-3xl mx-auto relative z-10">
+        @include('partials.back-link', [
+            'href' => route('hub'),
+            'label' => __('ui.common.back_to_hub'),
+        ])
+
         {{-- Header --}}
         <div class="text-center mb-8 animate-fade-in">
             <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">{{ __('ui.profile.title') }}</h1>
@@ -160,11 +165,5 @@
             </a>
         </div>
 
-        {{-- Back nav --}}
-        <div class="mt-8 text-center animate-fade-in" style="animation-delay:450ms">
-            <a href="{{ route('hub') }}" class="font-subheader text-y2k-pink hover:text-y2k transition px-4 py-2 rounded-y2k hover:bg-white/10">
-                {{ __('ui.common.back_to_hub') }}
-            </a>
-        </div>
     </div>
 @endsection

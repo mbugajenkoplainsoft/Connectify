@@ -7,11 +7,10 @@
 @section('content')
 <div class="max-w-xl mx-auto relative z-10">
 
-    {{-- Back --}}
-    <a href="{{ route('hub.admin.users') }}"
-       class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        ← Back to Users
-    </a>
+    @include('partials.back-link', [
+        'href' => route('hub.admin.users'),
+        'label' => __('ui.admin.back_to_users'),
+    ])
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">

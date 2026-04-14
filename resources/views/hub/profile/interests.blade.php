@@ -11,11 +11,10 @@
 @section('content')
 <div class="max-w-3xl mx-auto relative z-10">
 
-    {{-- Back --}}
-    <a href="{{ route('hub.profile.index') }}"
-       class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        {{ __('ui.common.back_to_profile') }}
-    </a>
+    @include('partials.back-link', [
+        'href' => route('hub.profile.index'),
+        'label' => __('ui.common.back_to_profile'),
+    ])
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
@@ -149,11 +148,11 @@
             </div>
         </div>
         {{-- Bottom sticky save button for long pages --}}
-        <div class="sticky bottom-6 mt-6 flex justify-center animate-fade-in">
+        <div class="sticky bottom-6 mt-10 flex justify-center animate-fade-in">
             <button type="submit" form="interests-form"
-                    class="btn-gradient py-3 px-10 text-base shadow-xl"
+                    class="btn-gradient py-2 px-6 text-sm"
                     :disabled="selected.length === 0">
-                <span x-text="'Save ' + selected.length + ' Interest' + (selected.length !== 1 ? 's' : '')"></span>
+                {{ __('ui.interests.save_btn') }}
             </button>
         </div>
 

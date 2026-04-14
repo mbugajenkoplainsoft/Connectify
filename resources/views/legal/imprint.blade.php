@@ -38,8 +38,14 @@
 @section('wrapper-classes', 'min-h-screen px-4 py-12 relative z-10')
 
 @section('content')
-    <div class="max-w-3xl mx-auto card-y2k space-y-8">
-        <header class="space-y-2">
+    <div class="max-w-3xl mx-auto">
+        @include('partials.back-link', [
+            'href' => auth()->check() ? route('hub') : route('landing'),
+            'label' => __('ui.common.back'),
+        ])
+
+        <div class="card-y2k space-y-8">
+            <header class="space-y-2">
             <p class="font-sans text-xs uppercase tracking-[0.3em] text-y2k-violet/50">{{ config('app.name') }}</p>
             <h1 class="font-header text-4xl text-y2k">{{ $isGerman ? 'Impressum' : 'Imprint' }}</h1>
             <p class="font-sans text-sm text-y2k-violet/75">
@@ -57,7 +63,7 @@
             </section>
         @endif
 
-        <section class="space-y-2">
+            <section class="space-y-2">
             <h2 class="font-subheader text-lg text-y2k">{{ $isGerman ? 'Medieninhaber / Verantwortliche Stelle' : 'Media owner / responsible party' }}</h2>
             <div class="font-sans text-sm text-y2k-violet/80 space-y-1">
                 <p>{{ $legal['entity_name'] ?: ($isGerman ? 'Bitte ergänzen' : 'Please complete') }}</p>
@@ -146,6 +152,7 @@
                 <p>{{ $isGerman ? 'Wir bemühen uns um aktuelle und korrekte Inhalte, übernehmen jedoch keine Gewähr für Vollständigkeit, Richtigkeit und ständige Verfügbarkeit dieser Website.' : 'We strive to keep the content accurate and up to date, but do not guarantee completeness, accuracy, or uninterrupted availability of this website.' }}</p>
                 <p>{{ $isGerman ? 'Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.' : 'The operators of external sites are solely responsible for the content behind external links.' }}</p>
             </div>
-        </section>
+            </section>
+        </div>
     </div>
 @endsection

@@ -7,6 +7,10 @@
 
 @section('content')
     <div class="max-w-2xl mx-auto relative z-10">
+        @include('partials.back-link', [
+            'href' => route('hub'),
+            'label' => __('ui.common.back_to_hub'),
+        ])
         <!-- Header -->
         <div class="text-center mb-12 animate-fade-in">
             <h1 class="text-5xl font-header text-y2k drop-shadow-lg mb-2">✨ Profile Settings</h1>
@@ -43,12 +47,8 @@
             </div>
         </div>
 
-        <!-- Navigation Back -->
+        <!-- Navigation Actions -->
         <div class="mt-8 flex flex-col gap-3 justify-center animate-fade-in" style="animation-delay: 250ms">
-            <a href="{{ route('hub') }}" 
-               class="text-y2k-pink hover:text-y2k font-subheader transition flex items-center gap-1 justify-center rounded-y2k hover:bg-white/10 px-4 py-2">
-                ← Back to Hub
-            </a>
             
             <form method="POST" action="{{ route('logout') }}" class="w-full">
                 @csrf

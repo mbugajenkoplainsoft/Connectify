@@ -18,8 +18,14 @@
 @section('wrapper-classes', 'min-h-screen px-4 py-12 relative z-10')
 
 @section('content')
-    <div class="max-w-4xl mx-auto card-y2k space-y-8">
-        <header class="space-y-2">
+    <div class="max-w-4xl mx-auto">
+        @include('partials.back-link', [
+            'href' => auth()->check() ? route('hub') : route('landing'),
+            'label' => __('ui.common.back'),
+        ])
+
+        <div class="card-y2k space-y-8">
+            <header class="space-y-2">
             <p class="font-sans text-xs uppercase tracking-[0.3em] text-y2k-violet/50">{{ config('app.name') }}</p>
             <h1 class="font-header text-4xl text-y2k">{{ $isGerman ? 'Datenschutzerklärung' : 'Privacy Notice' }}</h1>
             <p class="font-sans text-sm text-y2k-violet/75">
@@ -37,7 +43,7 @@
             </section>
         @endif
 
-        <section class="space-y-2">
+            <section class="space-y-2">
             <h2 class="font-subheader text-lg text-y2k">{{ $isGerman ? 'Verantwortliche Stelle' : 'Controller' }}</h2>
             <div class="font-sans text-sm text-y2k-violet/80 space-y-1">
                 <p>{{ $legal['entity_name'] ?: ($isGerman ? 'Bitte ergänzen' : 'Please complete') }}</p>
@@ -111,6 +117,7 @@
                 <p>{{ $isGerman ? 'Wenn ihr der Ansicht seid, dass die Verarbeitung eurer personenbezogenen Daten gegen Datenschutzrecht verstößt, könnt ihr euch an die österreichische Datenschutzbehörde wenden.' : 'If you believe that the processing of your personal data violates data protection law, you may contact the Austrian Data Protection Authority.' }}</p>
                 <p>{{ $isGerman ? 'Österreichische Datenschutzbehörde, Barichgasse 40-42, 1030 Wien, dsb@dsb.gv.at, www.dsb.gv.at' : 'Austrian Data Protection Authority, Barichgasse 40-42, 1030 Vienna, dsb@dsb.gv.at, www.dsb.gv.at' }}</p>
             </div>
-        </section>
+            </section>
+        </div>
     </div>
 @endsection

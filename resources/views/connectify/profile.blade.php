@@ -18,6 +18,10 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto relative z-10">
+    @include('partials.back-link', [
+        'href' => route('connectify.matching'),
+        'label' => __('ui.connectify.back_to_matches'),
+    ])
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
@@ -310,13 +314,6 @@
         <p class="font-sans text-y2k-pink text-sm">{{ session('error') }}</p>
     </div>
     @endif
-
-    {{-- ── Back nav ─────────────────────────────────────────────────── --}}
-    <div class="mt-6 text-center animate-fade-in" style="animation-delay: 260ms">
-        <a href="{{ route('connectify.matching') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            {{ __('ui.connectify.back_to_matches') }}
-        </a>
-    </div>
 
 </div>
 @endsection

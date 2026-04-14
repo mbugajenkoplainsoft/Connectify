@@ -10,10 +10,10 @@
 
 @section('content')
 <main class="max-w-3xl mx-auto relative z-10" aria-labelledby="settings-title">
-    <a href="{{ route('hub.profile.index') }}"
-       class="inline-flex items-center gap-2 font-subheader text-y2k-violet/80 hover:text-y2k text-sm mb-8 transition-colors">
-        {{ __('ui.common.back_to_profile') }}
-    </a>
+    @include('partials.back-link', [
+        'href' => route('hub.profile.index'),
+        'label' => __('ui.common.back_to_profile'),
+    ])
 
     <header class="text-center mb-10 animate-fade-in">
         <h1 id="settings-title" class="text-4xl font-header text-y2k drop-shadow-lg">{{ __('ui.settings.title') }}</h1>

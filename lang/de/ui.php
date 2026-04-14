@@ -4,6 +4,7 @@ return [
 
     // ── Common / Geteilt ─────────────────────────────────────────────
     'common' => [
+        'back'            => '← Zurück',
         'back_to_hub'     => '← Zurück zum Hub',
         'back_to_profile' => '← Zurück zum Profil',
         'save'            => 'Speichern',
@@ -498,6 +499,8 @@ return [
     'admin' => [
         'title'              => 'ADMIN-PANEL',
         'subtitle'           => 'Seitenverwaltung und Moderation',
+        'back_to_admin_panel'=> '← Zurück zum Admin-Panel',
+        'back_to_users'      => '← Zurück zu Nutzern',
         'total_users'        => 'Nutzer gesamt',
         'pending_tags'       => 'Ausstehende Tags',
         'categories'         => 'Kategorien',

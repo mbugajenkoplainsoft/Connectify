@@ -15,6 +15,10 @@
 
 @section('content')
 <div class="max-w-2xl mx-auto relative z-10">
+    @include('partials.back-link', [
+        'href' => route('hub'),
+        'label' => __('ui.common.back_to_hub'),
+    ])
 
     {{-- Header --}}
     <div class="text-center mb-8 animate-fade-in">
@@ -33,13 +37,6 @@
             {{ session('error') }}
         </div>
     @endif
-
-    {{-- Back to Hub --}}
-    <div class="mb-6 animate-fade-in">
-        <a href="{{ route('hub') }}" class="font-sans text-sm text-y2k-violet/60 hover:text-y2k-violet transition">
-            {{ __('ui.common.back_to_hub') }}
-        </a>
-    </div>
 
     {{-- Conversation list --}}
     @if($conversations->isEmpty())

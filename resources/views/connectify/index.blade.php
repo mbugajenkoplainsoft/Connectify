@@ -10,6 +10,10 @@
 
 @section('content')
 <div class="max-w-3xl mx-auto relative z-10">
+    @include('partials.back-link', [
+        'href' => route('hub'),
+        'label' => __('ui.common.back_to_hub'),
+    ])
 
     {{-- Header --}}
     <div class="text-center mb-10 animate-fade-in">
@@ -66,13 +70,6 @@
             </a>
         </div>
 
-    </div>
-
-    {{-- Back link --}}
-    <div class="mt-8 text-center animate-fade-in" style="animation-delay: 200ms">
-        <a href="{{ route('hub') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            {{ __('ui.common.back_to_hub') }}
-        </a>
     </div>
 
 </div>

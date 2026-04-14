@@ -63,6 +63,11 @@
 @section('wrapper-classes','max-w-7xl mx-auto px-4 py-8 relative z-10')
 
 @section('content')
+    @include('partials.back-link', [
+        'href' => auth()->check() ? route('hub.profile.horoscope') : route('birthchart.input'),
+        'label' => auth()->check() ? __('ui.birthchart.back_to_profile') : __('ui.birthchart.go_back'),
+    ])
+
     <!-- Header Section -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 pb-6 border-b border-white/20 animate-fade-in">
         <div>
@@ -79,12 +84,6 @@
             @endif
         </div>
         <div class="flex flex-wrap items-center justify-start gap-2 no-print">
-            @if(auth()->check())
-            <a href="{{ route('hub.profile.horoscope') }}"
-               class="px-4 py-2 text-y2k-pink hover:text-y2k font-subheader transition inline-flex items-center gap-1 rounded-y2k hover:bg-white/10 whitespace-nowrap">
-                ← {{ __('ui.birthchart.profile_link') }}
-            </a>
-            @endif
             <a href="{{ route('birthchart.input') }}"
                class="px-4 py-2 text-y2k-pink hover:text-y2k font-subheader transition inline-flex items-center gap-1 rounded-y2k hover:bg-white/10 whitespace-nowrap">
                 ↺ {{ __('ui.birthchart.new_chart_link') }}
@@ -455,12 +454,6 @@
                class="px-6 py-3 border border-y2k-violet/40 text-y2k rounded-y2k-xl hover:bg-y2k-blue/20 transition inline-flex items-center gap-2 font-subheader whitespace-nowrap">
                 <span>↺</span> {{ __('ui.birthchart.new_chart_link') }}
             </a>
-            @if(auth()->check())
-            <a href="{{ route('hub.profile.horoscope') }}"
-               class="px-6 py-3 border border-y2k-violet/40 text-y2k rounded-y2k-xl hover:bg-y2k-blue/20 transition inline-flex items-center gap-2 font-subheader whitespace-nowrap">
-                <span>←</span> {{ __('ui.birthchart.back_to_profile') }}
-            </a>
-            @endif
         </div>
 
     @else
@@ -468,10 +461,6 @@
         <div class="card-y2k border-red-400/50 text-center animate-fade-in">
             <p class="text-red-200 font-subheader text-lg">⚠️ {{ __('ui.birthchart.error_title') }}</p>
             <p class="text-red-300/90 mt-2 font-sans">{{ __('ui.birthchart.error_subtitle') }}</p>
-            <a href="{{ route('birthchart.input') }}" 
-               class="inline-block mt-4 px-6 py-2 bg-red-500/80 text-white rounded-y2k-xl hover:bg-red-500 transition font-subheader">
-                ← {{ __('ui.birthchart.go_back') }}
-            </a>
         </div>
     @endif
 

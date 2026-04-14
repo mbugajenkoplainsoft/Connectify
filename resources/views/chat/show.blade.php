@@ -119,13 +119,13 @@
     $otherUserBlockName = $otherUser?->profile?->display_name ?? $otherUser?->fname ?? 'this user';
 @endphp
 <div class="max-w-2xl mx-auto w-full relative z-10 flex flex-col flex-1">
+    @include('partials.back-link', [
+        'href' => route('hub.chat.index'),
+        'label' => __('ui.chat.back'),
+    ])
 
     {{-- ── Header ───────────────────────────────────────────────── --}}
     <div class="flex items-center gap-3 mb-4 animate-fade-in">
-        <a href="{{ route('hub.chat.index') }}" class="font-sans text-sm text-y2k-violet/60 hover:text-y2k-violet transition shrink-0">
-            ← {{ __('ui.chat.back') }}
-        </a>
-
         {{-- Avatar --}}
         <div class="w-10 h-10 rounded-full bg-linear-to-br from-y2k-violet to-y2k-pink flex items-center justify-center font-header text-white text-base shadow-lg shrink-0">
             {{ strtoupper(substr($otherUserName, 0, 1)) }}

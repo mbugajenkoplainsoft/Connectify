@@ -24,6 +24,10 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto relative z-10">
+    @include('partials.back-link', [
+        'href' => route('connectify.index'),
+        'label' => __('ui.connectify.back_connectify'),
+    ])
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <div class="text-center mb-8 animate-fade-in">
@@ -202,13 +206,6 @@
     </div>
     @endif
     @endisset
-
-    {{-- ── Back nav ─────────────────────────────────────────────────── --}}
-    <div class="mt-8 text-center animate-fade-in" style="animation-delay: 250ms">
-        <a href="{{ route('connectify.index') }}" class="font-subheader text-y2k-violet/60 hover:text-y2k-violet text-sm transition">
-            {{ __('ui.connectify.back_connectify') }}
-        </a>
-    </div>
 
 </div>
 @endsection
