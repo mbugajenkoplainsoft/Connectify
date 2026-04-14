@@ -53,29 +53,6 @@ class DemoAccountProvisioner
         25 => ['fname' => 'DJ', 'lname' => 'Oetzi', 'gender' => 1],
     ];
 
-    /**
-     * @var array<int, string>
-     */
-    private const DEMO_CORE_TAG_NAMES = ['Hiking', 'Coffee Brewing', 'Live Music'];
-
-    /**
-     * @var array<int, string>
-     */
-    private const DEMO_EXTRA_TAG_NAMES = [
-        'Coding',
-        'City Trips',
-        'Yoga',
-        'Photography',
-        'Board Games',
-        'Reading',
-        'Dog Lover',
-        'Urban Gardening',
-        'Cinema',
-        'Volunteering',
-        'Meditation',
-        'Language Learning',
-    ];
-
     public function provision(string $plainPassword, bool $includeAdmin = true): void
     {
         DB::transaction(function () use ($plainPassword, $includeAdmin): void {
@@ -143,20 +120,6 @@ class DemoAccountProvisioner
      */
     private function provisionProfilesAndSettings(Collection $demoUsers, Collection $managedUsers): void
     {
-        $requiredTagNames = array_values(array_unique(array_merge(self::DEMO_CORE_TAG_NAMES, self::DEMO_EXTRA_TAG_NAMES)));
-        $tagIdsByName = InterestTag::query()
-            ->whereIn('name', $requiredTagNames)
-            ->pluck('id', 'name')
-            ->all();
-
-        $missingTags = array_values(array_diff($requiredTagNames, array_keys($tagIdsByName)));
-        if (!empty($missingTags)) {
-            throw new RuntimeException('Missing required demo interest tags: ' . implode(', ', $missingTags));
-        }
-
-        $coreTagIds = array_map(static fn (string $name): int => (int) $tagIdsByName[$name], self::DEMO_CORE_TAG_NAMES);
-        $extraTagIds = array_map(static fn (string $name): int => (int) $tagIdsByName[$name], self::DEMO_EXTRA_TAG_NAMES);
-
         $approvedTagIds = InterestTag::query()
             ->approved()
             ->orderBy('id')
@@ -167,6 +130,8 @@ class DemoAccountProvisioner
         if (count($approvedTagIds) < 5) {
             throw new RuntimeException('At least 5 approved interest tags are required to provision demo users.');
         }
+
+        $demoInterestAssignments = $this->buildDemoInterestAssignments($demoUsers->count(), $approvedTagIds);
 
         $mbtiIds = Mbti::query()
             ->orderBy('id')
@@ -218,7 +183,7 @@ class DemoAccountProvisioner
 
             if (array_key_exists((int) $user->id, $demoUserIndexById)) {
                 $demoIndex = $demoUserIndexById[(int) $user->id];
-                $interestTagIds = $this->demoInterestTagIdsForIndex($demoIndex, $coreTagIds, $extraTagIds);
+                $interestTagIds = $demoInterestAssignments[$demoIndex] ?? array_slice($approvedTagIds, 0, 5);
             } else {
                 $interestTagIds = array_slice($approvedTagIds, 0, 5);
             }
@@ -265,18 +230,33 @@ class DemoAccountProvisioner
             ->delete();
 
         $baseMatchedAt = CarbonImmutable::create(2026, 1, 15, 12, 0, 0, 'UTC');
+        $matchIndex = 0;
+        $offset = 0;
 
-        for ($index = 0; $index < $count; $index++) {
-            $matchedAt = $baseMatchedAt->addMinutes($index);
+        foreach ($this->demoGroupSizes($count) as $groupSize) {
+            if ($groupSize < 2) {
+                $offset += $groupSize;
+                continue;
+            }
 
-            Matching::query()->create([
-                'user_id_1' => $demoUserIds[$index],
-                'user_id_2' => $demoUserIds[($index + 1) % $count],
-                'status' => Matching::STATUS_ACCEPTED,
-                'matched_at' => $matchedAt,
-                'initiated_at' => $matchedAt->subMinutes(10),
-                'match_points' => 82 + ($index % 8),
-            ]);
+            for ($index = 0; $index < $groupSize; $index++) {
+                $matchedAt = $baseMatchedAt->addMinutes($matchIndex);
+                $fromUserId = $demoUserIds[$offset + $index];
+                $toUserId = $demoUserIds[$offset + (($index + 1) % $groupSize)];
+
+                Matching::query()->create([
+                    'user_id_1' => $fromUserId,
+                    'user_id_2' => $toUserId,
+                    'status' => Matching::STATUS_ACCEPTED,
+                    'matched_at' => $matchedAt,
+                    'initiated_at' => $matchedAt->subMinutes(10),
+                    'match_points' => 82 + ($matchIndex % 8),
+                ]);
+
+                $matchIndex++;
+            }
+
+            $offset += $groupSize;
         }
     }
 
@@ -338,32 +318,119 @@ class DemoAccountProvisioner
     }
 
     /**
-     * @param  array<int, int>  $coreTagIds
-     * @param  array<int, int>  $extraTagIds
-     * @return array<int, int>
+     * Build deterministic "random looking" demo interests:
+     * - per group: 3 shared core tags (better matching inside 3er groups)
+     * - per user: 2 private tags (all demo profiles have different 5-tag signatures)
+     *
+     * @param  array<int, int>  $approvedTagIds
+     * @return array<int, array<int, int>>
      */
-    private function demoInterestTagIdsForIndex(int $demoIndex, array $coreTagIds, array $extraTagIds): array
+    private function buildDemoInterestAssignments(int $demoUserCount, array $approvedTagIds): array
     {
-        $pairs = [];
-        $extraCount = count($extraTagIds);
+        if ($demoUserCount <= 0) {
+            return [];
+        }
 
-        for ($i = 0; $i < $extraCount; $i++) {
-            for ($j = $i + 1; $j < $extraCount; $j++) {
-                $pairs[] = [$extraTagIds[$i], $extraTagIds[$j]];
+        $groupSizes = $this->demoGroupSizes($demoUserCount);
+        $groupCount = count($groupSizes);
+        $requiredTagCount = ($groupCount * 3) + ($demoUserCount * 2);
+
+        $tagIds = $this->pseudoRandomizedTagIds($approvedTagIds);
+        if (count($tagIds) < $requiredTagCount) {
+            throw new RuntimeException(
+                "Not enough approved interest tags for grouped demo assignment. Need {$requiredTagCount}, found " . count($tagIds) . '.'
+            );
+        }
+
+        $cursor = 0;
+        $groupCoreTagIds = [];
+        foreach (range(0, $groupCount - 1) as $groupId) {
+            $core = array_slice($tagIds, $cursor, 3);
+            if (count($core) < 3) {
+                throw new RuntimeException('Could not allocate 3 core tags for every demo group.');
+            }
+
+            $groupCoreTagIds[$groupId] = $core;
+            $cursor += 3;
+        }
+
+        $assignments = [];
+        $demoIndex = 0;
+        foreach ($groupSizes as $groupId => $groupSize) {
+            for ($position = 0; $position < $groupSize; $position++) {
+                $extras = array_slice($tagIds, $cursor, 2);
+                if (count($extras) < 2) {
+                    throw new RuntimeException('Could not allocate 2 unique extra tags for every demo user.');
+                }
+
+                $assignments[$demoIndex] = array_values(array_unique([
+                    ...$groupCoreTagIds[$groupId],
+                    ...$extras,
+                ]));
+                $cursor += 2;
+                $demoIndex++;
             }
         }
 
-        if (empty($pairs)) {
-            throw new RuntimeException('Unable to build demo interest pairs: not enough extra tags.');
+        return $assignments;
+    }
+
+    /**
+     * Demo groups are primarily triplets.
+     * If one user would remain, create one final 4-group instead of a 1-group.
+     *
+     * @return array<int, int>
+     */
+    private function demoGroupSizes(int $count): array
+    {
+        if ($count <= 0) {
+            return [];
         }
 
-        $pair = $pairs[$demoIndex % count($pairs)];
+        $groupsOfThree = intdiv($count, 3);
+        $remainder = $count % 3;
 
-        return array_values(array_unique([
-            ...$coreTagIds,
-            (int) $pair[0],
-            (int) $pair[1],
-        ]));
+        if ($remainder === 0) {
+            return array_fill(0, $groupsOfThree, 3);
+        }
+
+        if ($remainder === 1 && $groupsOfThree >= 1) {
+            $sizes = array_fill(0, $groupsOfThree - 1, 3);
+            $sizes[] = 4;
+
+            return $sizes;
+        }
+
+        if ($remainder === 2) {
+            $sizes = array_fill(0, $groupsOfThree, 3);
+            $sizes[] = 2;
+
+            return $sizes;
+        }
+
+        return [$count];
+    }
+
+    /**
+     * Deterministic shuffle so data is stable between runs but still distributed.
+     *
+     * @param  array<int, int>  $tagIds
+     * @return array<int, int>
+     */
+    private function pseudoRandomizedTagIds(array $tagIds): array
+    {
+        usort($tagIds, static function (int $a, int $b): int {
+            $scoreA = sprintf('%u', crc32('connectify-demo-tag-' . $a));
+            $scoreB = sprintf('%u', crc32('connectify-demo-tag-' . $b));
+
+            if ($scoreA === $scoreB) {
+                return $a <=> $b;
+            }
+
+            return $scoreA <=> $scoreB;
+        });
+
+        return array_values($tagIds);
     }
 
     private function genderForUser(User $user, int $seed): int
