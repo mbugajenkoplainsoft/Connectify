@@ -50,19 +50,21 @@
     @endif
 
     {{-- Mode toggle --}}
-    <div class="flex justify-center gap-3 mb-8 animate-fade-in">
+    <div class="flex justify-center gap-3 mb-8 animate-fade-in" x-cloak>
         <button @click="mode='quiz'; step=0; answers=[]"
-                :class="mode==='quiz' ? 'btn-gradient py-2 px-6 text-sm' : 'py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30'">
+                :class="mode==='quiz' ? 'btn-gradient' : ''"
+                class="py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30">
             {{ __('ui.mbti.mode_quiz') }}
         </button>
         <button @click="mode='pick'"
-                :class="mode==='pick' ? 'btn-gradient py-2 px-6 text-sm' : 'py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30'">
+                :class="mode==='pick' ? 'btn-gradient' : ''"
+                class="py-2 px-6 text-sm font-subheader text-y2k-violet border-2 border-y2k-violet/30 rounded-y2k-xl hover:border-y2k-violet/60 transition bg-white/30">
             {{ __('ui.mbti.mode_pick') }}
         </button>
     </div>
 
     {{-- ── QUIZ MODE ─────────────────────────────────────────── --}}
-    <div x-show="mode==='quiz'" x-transition>
+    <div x-show="mode==='quiz'" x-transition x-cloak>
 
         {{-- Progress bar --}}
         <div x-show="step < questions.length" class="mb-6">
@@ -127,7 +129,7 @@
     </div>
 
     {{-- ── PICK MODE ─────────────────────────────────────────── --}}
-    <div x-show="mode==='pick'" x-transition>
+    <div x-show="mode==='pick'" x-transition x-cloak>
         <form action="{{ route('hub.profile.mbti.save') }}" method="POST">
             @csrf
             <input type="hidden" name="mbti_type" :value="picked">
@@ -147,7 +149,7 @@
                                 :class="picked === '{{ $type }}'
                                     ? 'border-y2k bg-y2k/10 text-y2k'
                                     : 'border-y2k-violet/20 text-y2k-violet/70 hover:border-y2k-violet/50'"
-                                class="py-2 font-subheader text-sm rounded-y2k border-2 transition bg-white/30">
+                                class="py-2 font-subheader text-sm rounded-y2k border-2 border-y2k-violet/20 transition bg-white/30">
                             {{ $type }}
                         </button>
                     @endforeach
