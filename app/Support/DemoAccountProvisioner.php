@@ -17,6 +17,8 @@ use RuntimeException;
 
 class DemoAccountProvisioner
 {
+    private const DEMO_USER_COUNT = 25;
+
     /**
      * Gender codes in profiles:
      * 0 = prefer not to say, 1 = man, 2 = woman, 3 = non-binary.
@@ -33,6 +35,22 @@ class DemoAccountProvisioner
         7 => ['fname' => 'Roland', 'lname' => 'Kaiser', 'gender' => 1],
         8 => ['fname' => 'Matthias', 'lname' => 'Reim', 'gender' => 1],
         9 => ['fname' => 'Kerstin', 'lname' => 'Ott', 'gender' => 2],
+        10 => ['fname' => 'Beatrice', 'lname' => 'Egli', 'gender' => 2],
+        11 => ['fname' => 'Maite', 'lname' => 'Kelly', 'gender' => 2],
+        12 => ['fname' => 'Marianne', 'lname' => 'Rosenberg', 'gender' => 2],
+        13 => ['fname' => 'Udo', 'lname' => 'Juergens', 'gender' => 1],
+        14 => ['fname' => 'Howard', 'lname' => 'Carpendale', 'gender' => 1],
+        15 => ['fname' => 'Nino', 'lname' => 'DeAngelo', 'gender' => 1],
+        16 => ['fname' => 'Semino', 'lname' => 'Rossi', 'gender' => 1],
+        17 => ['fname' => 'Christina', 'lname' => 'Stuermer', 'gender' => 2],
+        18 => ['fname' => 'Rainhard', 'lname' => 'Fendrich', 'gender' => 1],
+        19 => ['fname' => 'Wolfgang', 'lname' => 'Ambros', 'gender' => 1],
+        20 => ['fname' => 'Vicky', 'lname' => 'Leandros', 'gender' => 2],
+        21 => ['fname' => 'Francine', 'lname' => 'Jordi', 'gender' => 2],
+        22 => ['fname' => 'Michelle', 'lname' => 'Singt', 'gender' => 2],
+        23 => ['fname' => 'Ramon', 'lname' => 'Roselly', 'gender' => 1],
+        24 => ['fname' => 'Ben', 'lname' => 'Zucker', 'gender' => 1],
+        25 => ['fname' => 'DJ', 'lname' => 'Oetzi', 'gender' => 1],
     ];
 
     /**
@@ -81,7 +99,7 @@ class DemoAccountProvisioner
         $users = collect();
         $verifiedAt = now();
 
-        foreach (range(1, 9) as $index) {
+        foreach (range(1, self::DEMO_USER_COUNT) as $index) {
             $identity = $this->demoIdentityForIndex($index);
 
             $users->push(
@@ -173,7 +191,7 @@ class DemoAccountProvisioner
             $profile->fill([
                 'username' => $this->usernameFor($user, $seed),
                 'display_name' => $this->displayNameFor($user, $seed),
-                'biography' => 'Demo account for deployment verification.',
+                'biography' => 'Mein Beruf ist Musiker und außerdem bin ich ein Demo-Benutzerprofil, das automatisch erstellt wurde.',
                 'birthdate' => $birthInput['birthdate'] . ' ' . $birthInput['birthtime'],
                 'gender' => $this->genderForUser($user, $seed),
                 'pronouns' => null,
@@ -200,14 +218,7 @@ class DemoAccountProvisioner
 
             if (array_key_exists((int) $user->id, $demoUserIndexById)) {
                 $demoIndex = $demoUserIndexById[(int) $user->id];
-                $firstExtra = $extraTagIds[$demoIndex % count($extraTagIds)];
-                $secondExtra = $extraTagIds[($demoIndex + 5) % count($extraTagIds)];
-
-                $interestTagIds = array_values(array_unique([
-                    ...$coreTagIds,
-                    $firstExtra,
-                    $secondExtra,
-                ]));
+                $interestTagIds = $this->demoInterestTagIdsForIndex($demoIndex, $coreTagIds, $extraTagIds);
             } else {
                 $interestTagIds = array_slice($approvedTagIds, 0, 5);
             }
@@ -317,13 +328,42 @@ class DemoAccountProvisioner
      */
     private function demoIdentityForUser(User $user): ?array
     {
-        if (preg_match('/^user([1-9])@test\\.com$/', $user->email, $matches) !== 1) {
+        if (preg_match('/^user([1-9][0-9]*)@test\\.com$/', $user->email, $matches) !== 1) {
             return null;
         }
 
         $index = (int) $matches[1];
 
         return $this->demoIdentityForIndex($index);
+    }
+
+    /**
+     * @param  array<int, int>  $coreTagIds
+     * @param  array<int, int>  $extraTagIds
+     * @return array<int, int>
+     */
+    private function demoInterestTagIdsForIndex(int $demoIndex, array $coreTagIds, array $extraTagIds): array
+    {
+        $pairs = [];
+        $extraCount = count($extraTagIds);
+
+        for ($i = 0; $i < $extraCount; $i++) {
+            for ($j = $i + 1; $j < $extraCount; $j++) {
+                $pairs[] = [$extraTagIds[$i], $extraTagIds[$j]];
+            }
+        }
+
+        if (empty($pairs)) {
+            throw new RuntimeException('Unable to build demo interest pairs: not enough extra tags.');
+        }
+
+        $pair = $pairs[$demoIndex % count($pairs)];
+
+        return array_values(array_unique([
+            ...$coreTagIds,
+            (int) $pair[0],
+            (int) $pair[1],
+        ]));
     }
 
     private function genderForUser(User $user, int $seed): int

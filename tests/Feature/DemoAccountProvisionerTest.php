@@ -13,7 +13,7 @@ test('demo account provisioner creates full deterministic demo set', function ()
         ->orderBy('email')
         ->get();
 
-    expect($demoUsers)->toHaveCount(9);
+    expect($demoUsers)->toHaveCount(25);
     expect(User::query()->where('email', 'admin@example.com')->exists())->toBeFalse();
 
     foreach ($demoUsers as $user) {
@@ -41,7 +41,7 @@ test('demo account provisioner creates full deterministic demo set', function ()
         expect($acceptedMatches)->toBe(2);
     }
 
-    expect(Matching::query()->count())->toBe(9);
+    expect(Matching::query()->count())->toBe(25);
 });
 
 test('demo account provisioner restores demo users back to target state', function () {
@@ -105,5 +105,5 @@ test('demo account provisioner restores demo users back to target state', functi
         expect($acceptedMatches)->toBe(2);
     }
 
-    expect(Matching::query()->count())->toBe(9);
+    expect(Matching::query()->count())->toBe(25);
 });

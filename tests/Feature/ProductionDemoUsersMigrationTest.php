@@ -51,7 +51,7 @@ test('production demo migration provisions users outside production with fallbac
     $migration = require productionDemoUsersMigrationPath();
     $migration->up();
 
-    expect(User::query()->where('email', 'like', 'user%@test.com')->count())->toBe(9);
+    expect(User::query()->where('email', 'like', 'user%@test.com')->count())->toBe(25);
     expect(User::query()->where('email', 'admin@example.com')->exists())->toBeFalse();
 });
 
@@ -64,7 +64,7 @@ test('production demo migration provisions users in production when password is 
 
     $demoCount = User::query()->where('email', 'like', 'user%@test.com')->count();
 
-    expect($demoCount)->toBe(9);
+    expect($demoCount)->toBe(25);
     expect(User::query()->where('email', 'admin@example.com')->exists())->toBeFalse();
 });
 

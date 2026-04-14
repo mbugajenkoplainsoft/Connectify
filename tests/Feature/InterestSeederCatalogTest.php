@@ -33,7 +33,7 @@ test('interest seeder builds curated catalogue and demo profile interests', func
         ->orderBy('id')
         ->get();
 
-    expect($demoUsers)->toHaveCount(9);
+    expect($demoUsers)->toHaveCount(25);
 
     $coreTagIds = InterestTag::query()
         ->whereIn('name', ['Hiking', 'Coffee Brewing', 'Live Music'])

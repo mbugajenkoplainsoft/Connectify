@@ -12,7 +12,7 @@ test('demo seeder gives every demo user at least two accepted matches', function
         ->orderBy('id')
         ->get();
 
-    expect($demoUsers)->toHaveCount(9);
+    expect($demoUsers)->toHaveCount(25);
 
     foreach ($demoUsers as $user) {
         $acceptedMatches = Matching::query()
