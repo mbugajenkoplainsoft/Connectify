@@ -68,12 +68,16 @@
         <div x-show="step < questions.length" class="mb-6">
             <div class="flex justify-between text-xs font-subheader text-y2k-violet/60 mb-2">
                 <span x-text="'Question ' + (step+1) + ' of ' + questions.length"></span>
-                <span x-text="Math.round((step/questions.length)*100) + '%'"></span>
+                <span x-text="progressPercent() + '%'" :style="progressTextStyle()"></span>
             </div>
-            <div class="h-2 bg-white/30 rounded-y2k-full overflow-hidden">
+            <div class="h-2 bg-white/30 rounded-y2k-full overflow-hidden"
+                 role="progressbar"
+                 aria-valuemin="0"
+                 aria-valuemax="100"
+                 :aria-valuenow="progressPercent()"
+                 :aria-valuetext="progressPercent() + '%'">
                 <div class="h-full rounded-y2k-full transition-all duration-500"
-                     style="background: linear-gradient(90deg, #4421F5, #D625FA)"
-                     :style="'width: ' + Math.round((step/questions.length)*100) + '%'"></div>
+                     :style="progressBarStyle()"></div>
             </div>
         </div>
 
@@ -150,12 +154,6 @@
                 </div>
             </div>
 
-            {{-- Description of picked type --}}
-            <div x-show="picked" class="card-y2k mb-6 animate-fade-in">
-                <p class="font-sans text-y2k-violet/70 text-sm text-center"
-                   x-text="'\"' + (mbtiDesc[picked] || '') + '\"'"></p>
-            </div>
-
             <button type="submit" :disabled="!picked"
                     class="btn-gradient w-full py-4 text-base disabled:opacity-40 disabled:cursor-not-allowed">
                 {{ __('ui.mbti.save_type') }}
@@ -171,6 +169,7 @@
 function mbtiTest() {
     return {
         mode: 'quiz',
+        justSaved: @json(session('status') === 'mbti-saved'),
         step: 0,
         answers: [],
         result: '',
@@ -202,6 +201,59 @@ function mbtiTest() {
             ISFP: 'Adventurer — Flexible, charming, lives in the moment',
             ESTP: 'Entrepreneur — Bold, perceptive, thrives on action',
             ESFP: 'Entertainer — Spontaneous, energetic, life of the party',
+        },
+
+        init() {
+            this.mode = this.justSaved ? 'pick' : 'quiz';
+        },
+
+        progressPercent() {
+            const total = Array.isArray(this.questions) ? this.questions.length : 0;
+            if (total <= 0) {
+                return 0;
+            }
+
+            const clampedStep = Math.min(Math.max(this.step, 0), total);
+            return Math.round((clampedStep / total) * 100);
+        },
+
+        progressTone(percent = this.progressPercent()) {
+            if (percent <= 33) {
+                return {
+                    text: '#7C3AED',
+                    gradient: 'linear-gradient(90deg, #4421F5 0%, #D625FA 100%)',
+                };
+            }
+
+            if (percent <= 66) {
+                return {
+                    text: '#DB2777',
+                    gradient: 'linear-gradient(90deg, #D625FA 0%, #DB2777 100%)',
+                };
+            }
+
+            return {
+                text: '#06B6D4',
+                gradient: 'linear-gradient(90deg, #6D28D9 0%, #06B6D4 100%)',
+            };
+        },
+
+        progressBarStyle() {
+            const percent = this.progressPercent();
+            const tone = this.progressTone(percent);
+
+            return {
+                width: percent + '%',
+                background: tone.gradient,
+            };
+        },
+
+        progressTextStyle() {
+            const tone = this.progressTone();
+
+            return {
+                color: tone.text,
+            };
         },
 
         answer(choice) {

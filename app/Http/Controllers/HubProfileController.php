@@ -405,10 +405,9 @@ class HubProfileController extends Controller
     public function mbtiTest(): View
     {
         $profile   = $this->getOrCreateProfile();
-        $mbtis     = Mbti::orderBy('type')->get();
         $questions = self::mbtiQuestions();
 
-        return view('hub.profile.mbti', compact('profile', 'mbtis', 'questions'));
+        return view('hub.profile.mbti', compact('profile', 'questions'));
     }
 
     public function saveMbti(Request $request): RedirectResponse
