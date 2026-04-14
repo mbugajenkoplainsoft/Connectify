@@ -11,7 +11,7 @@
 
     /* Message bubbles */
     .bubble-me    { background: linear-gradient(135deg, #4421F5, #9333ea, #D625FA); color: #fff; border-radius: 18px 18px 4px 18px; }
-    .bubble-them  { background: rgba(155,66,245,0.12); border: 1px solid rgba(155,66,245,0.25); color: #d4bbff; border-radius: 18px 18px 18px 4px; }
+    .bubble-them  { background: rgba(155,66,245,0.35); border: 1px solid rgba(155,66,245,0.55); color: #4421F5; border-radius: 18px 18px 18px 4px; }
 
     /* Markdown rendered output */
     .md-content strong {
@@ -211,7 +211,7 @@
                                  data-raw="{{ $msg->body }}"></div>
                         @endif
 
-                        <div class="text-[10px] mt-1 {{ $isMe ? 'text-white/50 text-right' : 'text-y2k-violet/35' }}">
+                        <div class="text-[10px] mt-1 {{ $isMe ? 'text-white/50 text-right' : 'text-y2k-violet/60' }}">
                             {{ $msg->created_at->format('g:i A') }}
                             @if($isMe && $msg->read_at)
                                 · {{ __('ui.chat.read_indicator') }}
