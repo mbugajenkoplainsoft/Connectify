@@ -66,6 +66,7 @@ for variable in \
     STARLUCK_API_TOKEN \
     STARLUCK_API_KEY \
     GIPHY_API_KEY \
+    DEMO_USERS_PASSWORD \
     BACKUP_TARGET \
     BACKUP_RETENTION_DAYS; do
     require_var "$variable"
