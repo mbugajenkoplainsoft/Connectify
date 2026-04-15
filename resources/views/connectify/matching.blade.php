@@ -59,7 +59,7 @@
             {{-- ── Filters card ─────────────────────────────────────── --}}
             <div class="card-y2k animate-fade-in" style="animation-delay: 60ms"
                  x-data="{
-                     minMatch:   {{ $minMatch ?? 70 }},
+                     minMatch:   {{ $minMatch ?? 30 }},
                      wZodiac:    {{ $wZodiac }},
                      wMbti:      {{ $wMbti }},
                      wInterests: {{ $wInterests }},
@@ -67,7 +67,7 @@
                  }">
                 <form method="GET" action="{{ route('connectify.matching') }}" class="flex flex-col gap-5" x-ref="filtersForm">
 
-@if(($minMatch ?? 70) !== 70 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
+@if(($minMatch ?? 30) !== 30 || $wZodiac !== $defaultWZodiac || $wMbti !== $defaultWMbti || $wInterests !== $defaultWInterests)
                     <div>
                         <a href="{{ route('connectify.matching') }}" class="inline-block px-5 py-2 text-sm font-subheader text-y2k-violet/70 hover:text-y2k-violet border border-y2k-violet/20 rounded-y2k transition">
                             {{ __('ui.connectify.reset_filters') }}

@@ -51,7 +51,7 @@ class ConnectifyController extends Controller
 
         $allSigns   = HoroscopeSign::orderBy('name')->pluck('name');
         $filterSign = $myHasChart ? $request->query('sign') : null;
-        $minMatch   = (int) $request->query('min_match', 70);
+        $minMatch   = (int) $request->query('min_match', 30);
         $wZodiac    = $myHasChart ? (int) $request->query('w_zodiac', $defaultWZodiac) : 0;
         $wMbti      = $myHasMbti ? (int) $request->query('w_mbti', $defaultWMbti) : 0;
         $wInterests = (int) $request->query('w_interests', $defaultWInterests);
