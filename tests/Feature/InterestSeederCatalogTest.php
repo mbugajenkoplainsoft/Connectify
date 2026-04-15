@@ -3,6 +3,7 @@
 use App\Models\InterestCategory;
 use App\Models\InterestTag;
 use App\Models\User;
+use App\Services\MatchService;
 use Database\Seeders\DatabaseSeeder;
 
 /**
@@ -81,24 +82,26 @@ test('interest seeder builds curated catalogue and demo profile interests', func
     expect($demoUsers)->toHaveCount(25);
 
     $demoTagsByNumber = [];
+    $profilesByDemoNumber = [];
     $demoInterestSignatures = [];
     foreach ($demoUsers as $user) {
         expect(preg_match('/^user([1-9][0-9]*)@test\.com$/', $user->email, $matches))->toBe(1);
         $demoNumber = (int) $matches[1];
 
         $profile = $user->profile()->with('interest_tags')->firstOrFail();
+        $profilesByDemoNumber[$demoNumber] = $profile;
         $selectedTagIds = $profile->interest_tags
             ->pluck('id')
             ->map(static fn ($id): int => (int) $id)
             ->all();
         sort($selectedTagIds);
 
-        expect($selectedTagIds)->toHaveCount(5);
+        expect($selectedTagIds)->toHaveCount(12);
         $demoTagsByNumber[$demoNumber] = $selectedTagIds;
         $demoInterestSignatures[] = implode('-', $selectedTagIds);
     }
 
-    // Every demo user should have a different full 5-tag signature.
+    // Every demo user should have a different full 12-tag signature.
     expect(count(array_unique($demoInterestSignatures)))->toBe(count($demoUsers));
 
     // Within each 3er/4er demo group, users share stronger overlap than across groups.
@@ -119,7 +122,7 @@ test('interest seeder builds curated catalogue and demo profile interests', func
                     $demoTagsByNumber[$groupNumbers[$i]],
                     $demoTagsByNumber[$groupNumbers[$j]]
                 );
-                expect($sharedWithinGroup)->toBeGreaterThanOrEqual(3);
+                expect($sharedWithinGroup)->toBeGreaterThanOrEqual(9);
             }
         }
 
@@ -134,8 +137,28 @@ test('interest seeder builds curated catalogue and demo profile interests', func
             $demoTagsByNumber[$nextAnchor]
         );
 
-        expect($sharedAcrossGroups)->toBeLessThanOrEqual(2);
+        $sharedWithinAnchorPair = sharedTagCount(
+            $demoTagsByNumber[$groupNumbers[0]],
+            $demoTagsByNumber[$groupNumbers[1]]
+        );
+
+        expect($sharedWithinAnchorPair)->toBeGreaterThan($sharedAcrossGroups);
     }
+
+    $matchService = app(MatchService::class);
+    $firstGroup = $groupedNumbers[0];
+    $secondGroup = $groupedNumbers[1];
+
+    $withinScore = $matchService->interestBreakdown(
+        $profilesByDemoNumber[$firstGroup[0]],
+        $profilesByDemoNumber[$firstGroup[1]]
+    )['interest_score'];
+    $acrossScore = $matchService->interestBreakdown(
+        $profilesByDemoNumber[$firstGroup[0]],
+        $profilesByDemoNumber[$secondGroup[0]]
+    )['interest_score'];
+
+    expect($withinScore)->toBeGreaterThan($acrossScore + 0.20);
 });
 
 test('german interest catalogue translations are complete for curated categories and tags', function () {

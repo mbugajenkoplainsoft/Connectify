@@ -18,6 +18,10 @@ use RuntimeException;
 class DemoAccountProvisioner
 {
     private const DEMO_USER_COUNT = 25;
+    private const DEMO_INTERESTS_PER_USER = 12;
+    private const GROUP_SHARED_TAG_COUNT = 8;
+    private const GROUP_EXTRA_POOL_SIZE = 7;
+    private const USER_EXTRA_TAG_COUNT = 4;
 
     /**
      * Gender codes in profiles:
@@ -127,8 +131,10 @@ class DemoAccountProvisioner
             ->map(static fn ($id): int => (int) $id)
             ->all();
 
-        if (count($approvedTagIds) < 5) {
-            throw new RuntimeException('At least 5 approved interest tags are required to provision demo users.');
+        if (count($approvedTagIds) < self::DEMO_INTERESTS_PER_USER) {
+            throw new RuntimeException(
+                'At least ' . self::DEMO_INTERESTS_PER_USER . ' approved interest tags are required to provision demo users.'
+            );
         }
 
         $demoInterestAssignments = $this->buildDemoInterestAssignments($demoUsers->count(), $approvedTagIds);
@@ -183,9 +189,9 @@ class DemoAccountProvisioner
 
             if (array_key_exists((int) $user->id, $demoUserIndexById)) {
                 $demoIndex = $demoUserIndexById[(int) $user->id];
-                $interestTagIds = $demoInterestAssignments[$demoIndex] ?? array_slice($approvedTagIds, 0, 5);
+                $interestTagIds = $demoInterestAssignments[$demoIndex] ?? array_slice($approvedTagIds, 0, self::DEMO_INTERESTS_PER_USER);
             } else {
-                $interestTagIds = array_slice($approvedTagIds, 0, 5);
+                $interestTagIds = array_slice($approvedTagIds, 0, self::DEMO_INTERESTS_PER_USER);
             }
 
             $profile->interest_tags()->sync($interestTagIds);
@@ -319,8 +325,9 @@ class DemoAccountProvisioner
 
     /**
      * Build deterministic "random looking" demo interests:
-     * - per group: 3 shared core tags (better matching inside 3er groups)
-     * - per user: 2 private tags (all demo profiles have different 5-tag signatures)
+     * - per group: shared tags for stronger in-group similarity
+     * - per user: rotating extras from a per-group extra pool
+     *   so every user has a unique signature while keeping group cohesion.
      *
      * @param  array<int, int>  $approvedTagIds
      * @return array<int, array<int, int>>
@@ -333,7 +340,7 @@ class DemoAccountProvisioner
 
         $groupSizes = $this->demoGroupSizes($demoUserCount);
         $groupCount = count($groupSizes);
-        $requiredTagCount = ($groupCount * 3) + ($demoUserCount * 2);
+        $requiredTagCount = $groupCount * (self::GROUP_SHARED_TAG_COUNT + self::GROUP_EXTRA_POOL_SIZE);
 
         $tagIds = $this->pseudoRandomizedTagIds($approvedTagIds);
         if (count($tagIds) < $requiredTagCount) {
@@ -343,31 +350,40 @@ class DemoAccountProvisioner
         }
 
         $cursor = 0;
-        $groupCoreTagIds = [];
-        foreach (range(0, $groupCount - 1) as $groupId) {
-            $core = array_slice($tagIds, $cursor, 3);
-            if (count($core) < 3) {
-                throw new RuntimeException('Could not allocate 3 core tags for every demo group.');
-            }
-
-            $groupCoreTagIds[$groupId] = $core;
-            $cursor += 3;
-        }
-
         $assignments = [];
         $demoIndex = 0;
+
         foreach ($groupSizes as $groupId => $groupSize) {
+            $sharedTags = array_slice($tagIds, $cursor, self::GROUP_SHARED_TAG_COUNT);
+            if (count($sharedTags) < self::GROUP_SHARED_TAG_COUNT) {
+                throw new RuntimeException('Could not allocate shared interest tags for demo group #' . $groupId . '.');
+            }
+            $cursor += self::GROUP_SHARED_TAG_COUNT;
+
+            $extraPool = array_slice($tagIds, $cursor, self::GROUP_EXTRA_POOL_SIZE);
+            if (count($extraPool) < self::GROUP_EXTRA_POOL_SIZE) {
+                throw new RuntimeException('Could not allocate extra interest pool for demo group #' . $groupId . '.');
+            }
+            $cursor += self::GROUP_EXTRA_POOL_SIZE;
+
             for ($position = 0; $position < $groupSize; $position++) {
-                $extras = array_slice($tagIds, $cursor, 2);
-                if (count($extras) < 2) {
-                    throw new RuntimeException('Could not allocate 2 unique extra tags for every demo user.');
+                $userExtras = [];
+                for ($offset = 0; $offset < self::USER_EXTRA_TAG_COUNT; $offset++) {
+                    $userExtras[] = $extraPool[($position + $offset) % self::GROUP_EXTRA_POOL_SIZE];
                 }
 
-                $assignments[$demoIndex] = array_values(array_unique([
-                    ...$groupCoreTagIds[$groupId],
-                    ...$extras,
+                $userTags = array_values(array_unique([
+                    ...$sharedTags,
+                    ...$userExtras,
                 ]));
-                $cursor += 2;
+
+                if (count($userTags) !== self::DEMO_INTERESTS_PER_USER) {
+                    throw new RuntimeException(
+                        'Demo interest assignment produced ' . count($userTags) . ' tags, expected ' . self::DEMO_INTERESTS_PER_USER . '.'
+                    );
+                }
+
+                $assignments[$demoIndex] = $userTags;
                 $demoIndex++;
             }
         }

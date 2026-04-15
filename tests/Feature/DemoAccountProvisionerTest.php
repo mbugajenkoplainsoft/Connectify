@@ -25,7 +25,7 @@ test('demo account provisioner creates full deterministic demo set', function ()
         $settings = $user->settings()->first();
 
         expect($profile)->not->toBeNull();
-        expect($profile->interest_tags)->toHaveCount(5);
+        expect($profile->interest_tags)->toHaveCount(12);
         expect($settings)->not->toBeNull();
         expect($settings->connection_type)->toBe('both');
         expect($settings->locale)->toBe('de');
@@ -86,7 +86,7 @@ test('demo account provisioner restores demo users back to target state', functi
     expect($profile->match_weight_interests)->toBe(70);
     expect($profile->match_weight_mbti)->toBe(20);
     expect($profile->match_weight_zodiac)->toBe(10);
-    expect($profile->interest_tags()->count())->toBe(5);
+    expect($profile->interest_tags()->count())->toBe(12);
 
     $settings->refresh();
     expect($settings->locale)->toBe('de');
