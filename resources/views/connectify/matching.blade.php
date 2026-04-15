@@ -113,7 +113,7 @@
                                     <label for="w_interests" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                         ✦ Interests
                                     </label>
-                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wInterests + '% — ' + label(wInterests)"></span>
+                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="label(wInterests)"></span>
                                 </div>
                                 <input
                                     id="w_interests"
@@ -136,7 +136,7 @@
                                     <label for="w_zodiac" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                         ✦ Horoscope
                                     </label>
-                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wZodiac + '% — ' + label(wZodiac)"></span>
+                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="label(wZodiac)"></span>
                                 </div>
                                 <input
                                     id="w_zodiac"
@@ -163,7 +163,7 @@
                                     <label for="w_mbti" class="font-subheader text-y2k-violet text-sm flex items-center gap-1.5">
                                         ✦ MBTI
                                     </label>
-                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="wMbti + '% — ' + label(wMbti)"></span>
+                                    <span class="font-header text-y2k-pink text-sm tabular-nums" x-text="label(wMbti)"></span>
                                 </div>
                                 <input
                                     id="w_mbti"
