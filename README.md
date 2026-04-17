@@ -47,11 +47,18 @@
 | 08.04.2026 | 1.6.4, 1.6.6 | 10:20-12:20   | 2h00min | LBS | Hinweis eingefügt, dass die Landing Page ein Schulprojekt-Demo ist | Fortiguard hat meine Domain geblockt, weil zu frisch - hab einen neuen Scan mit Kategorie "Education" beantragt | [Fortiguard beheben](https://www.fortiguard.com/faq/wfratingsubmit?url=petzi0.at) |
 | 08.04.2026 | 1.6.2, 1.6.5 | 12:20-13:20   | 1h00min | LBS | Kontakt-E-Mail im Impressum aktualisiert und Test für Rechtsseiten stabilisiert | Änderungen wurden nicht automatisch übernommen | [WKO Impressum](https://www.wko.at/oe/information-consulting/unternehmensrecht-gewerberecht/impressumspflicht) |
 | 09.04.2026 | 1.4.14, 1.6.2, 1.6.7 | 10:00-12:00   | 2h00min | Zuhause | Admin-User am Server eingerichtet, Resend für die Domain konfiguriert und Mail-Authentifizierung getestet | Musste noch die DNS-Einträge hinterlegen und warten, bis es übernommen wurde | [Resend Domains](https://resend.com/docs/dashboard/domains/introduction), [Laravel Mail](https://laravel.com/docs/12.x/mail) |
+| 10.04.2026 | 1.7.3 | 12:40-13:30   | 0h50min | Zuhause | Projekttagebuch aktualisiert und erledigte Commits verständlich dokumentiert | Nachträgliche Zuordnung der Commits zu Zeitblöcken war aufwändig |   |
 | 12.04.2026 | 1.4.17, 1.5.15, 1.6.2 | 00:45-02:25 | 1h40min | Zuhause | Birthchart-Texte angepasst, Standard-Sternzeichen gesetzt und Tests dafür ergänzt. | Sternzeichen-Logik war zwischen Onboarding und Profil nicht überall gleich. |  |
 | 12.04.2026 | 1.6.5, 1.4.3, 1.6.2 | 09:10-10:55 | 1h45min | Zuhause | Footer/Rechtsseiten korrigiert, Seeder-Katalog erweitert und Seeder-Test gemacht. |  |  |
 | 12.04.2026 | 1.4.6, 1.4.17, 1.5.15, 1.5.16, 1.6.2, 1.6.3, 1.6.4 | 12:00-14:00 | 2h00min | Zuhause | Matching-Berechnung und Interessen-Aufschlüsselung eingebaut, Persönlichkeitsbereich erweitert und DE/EN-Texte angepasst. | Darstellung der Aufschlüsselung war zuerst nicht in allen Ansichten einheitlich. |  |
 | 12.04.2026 | 1.4.18, 1.5.15 | 15:00-16:20 | 1h20min | Zuhause | MBTI- und Interessenkatalog per Migration aktualisiert und deutsche Texte sprachlich nachgebessert. |  |  |
-
+| 12.04.2026 | 1.7.3 | 22:00-02:40 | 4h40min | Zuhause | Projektdokumentation angepasst und sprachlich ausgebessert. | Plötzlich neue PSP Punkte... |   |
+| 13.04.2026 | 1.7.3 | 14:50-15:30   | 0h40min | LBS | Projekttagebuch nachgepflegt und neue Änderungen eingetragen | Mehrere kleine Commits mussten zu einem klaren Eintrag zusammengeführt werden |   |
+| 14.04.2026 | 1.5.4, 1.6.2, 1.6.4, 1.6.7 | 08:40-10:20   | 1h40min | LBS | Demo-Nutzer für den Server verbessert und MBTI-Quiz mit klareren Texten und besserer Bedienung überarbeitet | Seed-Daten mussten stabil bleiben und trotzdem realistisch wirken |   |
+| 14.04.2026 | 1.5.1, 1.5.15, 1.6.4 | 20:50-21:40   | 0h50min | LBS | Zurück-Navigation ergänzt und deutsche Übersetzungen für Interessen vervollständigt |   |   |
+| 15.04.2026 | 1.4.5, 1.6.4, 1.6.7 | 13:40-15:00   | 1h20min | Zuhause | Demo-Nutzer-Verteilung verbessert, Prozentanzeigen in Labels entfernt und Mindest-Matchwert angepasst | Balance zwischen einfacher UI und sinnvollen Matching-Infos |   |
+| 16.04.2026 | 1.7.5 | 09:00-12:50   | 3h50min | LBS | Praesentation durchgefuehrt und Projektstand vorgestellt | Nervositaet vor Beginn, Zeitmanagement bei Fragen |   |
+| 17.04.2026 | 1.7.3 | 14:40-16:25   | 1h45min | LBS | Dokumente fuer DTSM aktualisiert |   |   |
 
 ### [Miriam]
 
