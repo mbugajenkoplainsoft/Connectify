@@ -1,0 +1,3 @@
+[submodule "starluck-epoch"]
+	path = starluck-epoch
+	url = https://github.com/mbugajenkoplainsoft/starluck-epoch.git

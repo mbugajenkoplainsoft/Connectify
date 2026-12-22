@@ -63,9 +63,10 @@
 }
 
 /* 🎨 Font Imports */
+/* The font files are proprietary and not part of this public copy. An installed font is used, otherwise the fallback. */
 @font-face {
 	font-family: "Philologic XP";
-	src: url('../fonts/PhiloLogicXP-ExpandedRegular.ttf') format('truetype');
+	src: local('PhiloLogicXP');
 	font-weight: 700;
 	font-style: normal;
 	font-display: swap;
@@ -73,7 +74,7 @@
 
 @font-face {
 	font-family: "DotGothic16";
-	src: url('../fonts/Ndot-57.otf') format('opentype');
+	src: local('Ndot 57'), local('Ndot-57');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
@@ -81,7 +82,7 @@
 
 @font-face {
 	font-family: "NType82";
-	src: url('../fonts/NType82-Regular.otf') format('opentype');
+	src: local('NType 82 Regular'), local('NType82-Regular');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;

@@ -1,3 +1,24 @@
+# Connectify
+
+Connectify is a dating and friendship web app that matches people by interests, MBTI type and birth chart. It has profiles, connection requests, chat, an admin panel, and a German and English interface.
+
+## Team
+
+Connectify was built together by two people as a school project at LBS Eibiswald (February to April 2026):
+
+- **Petronella "Petzi" Kratzer** ([@Petzi-Koerbler](https://github.com/Petzi-Koerbler))
+- **Miriam Bugajenko** ([@mbugajenkoplainsoft](https://github.com/mbugajenkoplainsoft))
+
+The commit history shows who built what, and the project diary below lists both people's work.
+
+## About this copy
+
+This is a public copy of the private class repository, with its commit history. API keys, work email addresses, private design links and proprietary font files were removed, so commit ids differ from the original. The automatic production deployment is turned off here.
+
+**Tech stack:** PHP 8.2+, Laravel 12, Blade, Tailwind CSS 4, Vite, SQLite or MariaDB. Birth charts use the separate [starluck-epoch](https://github.com/mbugajenkoplainsoft/starluck-epoch) API, included as a submodule.
+
+---
+
 # Projekttagebuch
 
 ## [Connectify]
