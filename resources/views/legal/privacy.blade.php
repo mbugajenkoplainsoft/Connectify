@@ -3,13 +3,13 @@
 @php
     $isGerman = app()->getLocale() === 'de';
     $legal = array_replace([
-        'is_school_project' => false,
-        'project_context' => $isGerman ? 'Nicht-kommerzielles Schulprojekt' : 'Non-commercial school project',
+        'is_demo_project' => false,
+        'project_context' => $isGerman ? 'Nicht-kommerzielles Projekt' : 'Non-commercial project',
         'entity_name' => null,
         'email' => null,
         'privacy_email' => null,
     ], (array) config('legal', []));
-    $isSchoolProject = (bool) ($legal['is_school_project'] ?? false);
+    $isDemoProject = (bool) ($legal['is_demo_project'] ?? false);
     $privacyContact = $legal['privacy_email'] ?: $legal['email'];
     $missingPrivacyContact = blank($legal['entity_name']) || blank($privacyContact);
 @endphp
@@ -30,8 +30,8 @@
             <h1 class="font-header text-4xl text-y2k">{{ $isGerman ? 'Datenschutzerklärung' : 'Privacy Notice' }}</h1>
             <p class="font-sans text-sm text-y2k-violet/75">
                 {{ $isGerman
-                    ? 'Diese Datenschutzerklärung ist auf ein österreichisches, nicht-kommerzielles Schulprojekt zugeschnitten. Vor einem öffentlichen Livebetrieb solltet ihr sie mit euren realen Datenverarbeitungen und Kontaktdaten final abstimmen.'
-                    : 'This privacy notice is tailored to an Austrian non-commercial school project. Before operating publicly, align it with your actual processing activities and contact details.' }}
+                    ? 'Diese Datenschutzerklärung ist auf ein österreichisches, nicht-kommerzielles Projekt zugeschnitten. Vor einem öffentlichen Livebetrieb solltet ihr sie mit euren realen Datenverarbeitungen und Kontaktdaten final abstimmen.'
+                    : 'This privacy notice is tailored to an Austrian non-commercial project. Before operating publicly, align it with your actual processing activities and contact details.' }}
             </p>
         </header>
 
@@ -48,9 +48,9 @@
             <div class="font-sans text-sm text-y2k-violet/80 space-y-1">
                 <p>{{ $legal['entity_name'] ?: ($isGerman ? 'Bitte ergänzen' : 'Please complete') }}</p>
                 <p>{{ $privacyContact ?: ($isGerman ? 'Bitte ergänzen' : 'Please complete') }}</p>
-                @if ($isSchoolProject)
+                @if ($isDemoProject)
                     <p>{{ $isGerman ? 'Projektkontext:' : 'Project context:' }} {{ $legal['project_context'] }}</p>
-                    <p>{{ $isGerman ? 'Diese Stelle gilt als Kontakt für Datenschutzanfragen im Rahmen des Schulprojekts.' : 'This contact acts as the privacy point of contact for the school project.' }}</p>
+                    <p>{{ $isGerman ? 'Diese Stelle gilt als Kontakt für Datenschutzanfragen im Rahmen des Projekts.' : 'This contact acts as the privacy point of contact for the project.' }}</p>
                 @endif
             </div>
         </section>
@@ -79,9 +79,9 @@
         <section class="space-y-2">
             <h2 class="font-subheader text-lg text-y2k">{{ $isGerman ? 'Rechtsgrundlagen' : 'Legal bases' }}</h2>
             <div class="font-sans text-sm text-y2k-violet/80 space-y-2">
-                <p>{{ $isGerman ? 'Die Verarbeitung erfolgt je nach Funktion insbesondere zur Bereitstellung und Nutzung der Plattform, auf Basis technisch notwendiger Verarbeitungsschritte, eurer Eingaben innerhalb des Schulprojekts sowie unseres berechtigten Interesses an einem sicheren und stabilen Betrieb.' : 'Depending on the feature, processing takes place to provide and operate the platform, on the basis of technically necessary processing, your inputs within the school project, and our legitimate interest in secure and stable operation.' }}</p>
+                <p>{{ $isGerman ? 'Die Verarbeitung erfolgt je nach Funktion insbesondere zur Bereitstellung und Nutzung der Plattform, auf Basis technisch notwendiger Verarbeitungsschritte, eurer Eingaben innerhalb des Projekts sowie unseres berechtigten Interesses an einem sicheren und stabilen Betrieb.' : 'Depending on the feature, processing takes place to provide and operate the platform, on the basis of technically necessary processing, your inputs within the project, and our legitimate interest in secure and stable operation.' }}</p>
                 <p>{{ $isGerman ? 'Soweit Funktionen freiwillig genutzt werden, erfolgt die Verarbeitung außerdem im Rahmen eurer eigenen Eingaben und Anfragen innerhalb des Projektbetriebs.' : 'Where features are used voluntarily, processing also takes place as part of your own inputs and requests within the project operation.' }}</p>
-                <p>{{ $isGerman ? 'Falls ihr das Projekt später außerhalb des Schulkontexts oder kommerziell betreibt, müssen diese Rechtsgrundlagen und Hinweise neu geprüft werden.' : 'If the project is later operated outside the school context or commercially, these legal bases and notices must be reviewed again.' }}</p>
+                <p>{{ $isGerman ? 'Falls ihr das Projekt später öffentlich oder kommerziell betreibt, müssen diese Rechtsgrundlagen und Hinweise neu geprüft werden.' : 'If the project is later operated publicly or commercially, these legal bases and notices must be reviewed again.' }}</p>
             </div>
         </section>
 

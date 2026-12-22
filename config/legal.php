@@ -1,12 +1,11 @@
 <?php
 
 return [
-    'is_school_project' => env('LEGAL_IS_SCHOOL_PROJECT', true),
-    'school_name' => env('LEGAL_SCHOOL_NAME'),
+    'is_demo_project' => env('LEGAL_IS_DEMO_PROJECT', true),
     'project_team' => env('LEGAL_PROJECT_TEAM'),
     'project_supervisor' => env('LEGAL_PROJECT_SUPERVISOR'),
-    'project_context' => env('LEGAL_PROJECT_CONTEXT', 'Non-commercial school project'),
-    'editorial_policy' => env('LEGAL_EDITORIAL_POLICY', 'Presentation and documentation of the Connectify school project'),
+    'project_context' => env('LEGAL_PROJECT_CONTEXT', 'Non-commercial project'),
+    'editorial_policy' => env('LEGAL_EDITORIAL_POLICY', 'Presentation and documentation of the Connectify project'),
     'entity_name' => env('LEGAL_ENTITY_NAME'),
     'representative' => env('LEGAL_REPRESENTATIVE'),
     'street' => env('LEGAL_STREET'),

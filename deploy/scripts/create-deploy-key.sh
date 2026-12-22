@@ -34,7 +34,7 @@ Add the public key as a read-only deploy key in GitHub, then test access with:
 
 After that you can clone the repository with:
   GIT_SSH_COMMAND='ssh -i $KEY_PATH -o IdentitiesOnly=yes' \\
-    git clone git@github.com:LBS-Eibiswald-APC/projekt-4-klasse-2025-26-Petzi-Koerbler.git
+    git clone git@github.com:mbugajenkoplainsoft/Connectify.git
 
 Public key contents:
 $(cat "${KEY_PATH}.pub")

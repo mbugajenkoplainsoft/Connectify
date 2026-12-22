@@ -38,10 +38,9 @@ return [
     // ── Authentifizierung / Landingpage ──────────────────────────────
     'auth' => [
         'tagline'            => 'Finde deine Menschen',
-        'meta_description'   => 'Connectify ist eine nicht-kommerzielle Schulprojekt-Demo zum Testen von Profilen, Matching und Chat.',
-        'project_badge'      => 'Schulprojekt-Demo',
-        'project_notice'     => 'Nicht-kommerzielles Schulprojekt. Diese Instanz dient als Demo und Testumgebung.',
-        'project_notice_with_school' => 'Nicht-kommerzielles Schulprojekt von :school. Diese Instanz dient als Demo und Testumgebung.',
+        'meta_description'   => 'Connectify ist eine nicht-kommerzielle Projekt-Demo zum Testen von Profilen, Matching und Chat.',
+        'project_badge'      => 'Projekt-Demo',
+        'project_notice'     => 'Nicht-kommerzielles Projekt. Diese Instanz dient als Demo und Testumgebung.',
         'subtitle'           => 'Verbinde dich mit Menschen, die wirklich zu dir passen — durch Persönlichkeit, Interessen und Werte',
         'btn_login'          => '🔮 Anmelden',
         'btn_register'       => '✨ Konto erstellen',

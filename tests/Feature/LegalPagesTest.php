@@ -11,14 +11,14 @@ test('landing page links to the public legal pages', function () {
 test('imprint page is publicly accessible', function () {
     config()->set('app.locale', 'de');
     app()->setLocale('de');
-    $expectedEmail = 'kratzer.petronella@lbs-eibiswald.ac.at';
+    $expectedEmail = 'kontakt@example.com';
     config()->set('legal.email', $expectedEmail);
 
     $this->get(route('legal.imprint'))
         ->assertOk()
         ->assertSee('Impressum')
         ->assertSee('Projektteam Connectify')
-        ->assertSee('LBS Eibiswald')
+        ->assertSee('Nicht-kommerzielles Projekt')
         ->assertSee($expectedEmail);
 });
 

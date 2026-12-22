@@ -21,10 +21,7 @@
 
 @section('content')
     @php
-        $schoolName = config('legal.school_name');
-        $projectNotice = filled($schoolName)
-            ? __('ui.auth.project_notice_with_school', ['school' => $schoolName])
-            : __('ui.auth.project_notice');
+        $projectNotice = __('ui.auth.project_notice');
         $oldPanel = old('auth_panel');
         $requestedPanel = request()->query('panel');
         $hasRegisterInput = old('fname') !== null || old('lname') !== null;
