@@ -45,7 +45,7 @@ Create the deployment root and clone the repository into `/srv/connectify/Connec
 ```bash
 mkdir -p /srv/connectify
 cd /srv/connectify
-git clone https://github.com/LBS-Eibiswald-APC/projekt-4-klasse-2025-26-Petzi-Koerbler.git Connectify
+git clone https://github.com/mbugajenkoplainsoft/Connectify.git Connectify
 cd /srv/connectify/Connectify
 ```
 
@@ -62,7 +62,7 @@ Add the printed public key as a GitHub deploy key, then clone via SSH:
 
 ```bash
 GIT_SSH_COMMAND='ssh -i ~/.ssh/connectify_deploy_ed25519 -o IdentitiesOnly=yes' \
-  git clone git@github.com:LBS-Eibiswald-APC/projekt-4-klasse-2025-26-Petzi-Koerbler.git Connectify
+  git clone git@github.com:mbugajenkoplainsoft/Connectify.git Connectify
 ```
 
 After the repository is present, `bash deploy/scripts/create-deploy-key.sh` can be used for future key rotations on other hosts.
