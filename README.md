@@ -6,7 +6,7 @@ Connectify is a dating and friendship web app that matches people by interests, 
 
 Connectify was built together by two people as a school project at LBS Eibiswald (February to April 2026):
 
-- **Petronella "Petzi" Kratzer** ([@Petzi-Koerbler](https://github.com/Petzi-Koerbler))
+- **Petronella Kratzer** ([@Petzi-Koerbler](https://github.com/Petzi-Koerbler))
 - **Miriam Bugajenko** ([@mbugajenkoplainsoft](https://github.com/mbugajenkoplainsoft))
 
 The commit history shows who built what, and the project diary below lists both people's work.
